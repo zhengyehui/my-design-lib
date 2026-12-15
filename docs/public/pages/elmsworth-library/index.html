@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elmsworth Public Library — A library for the restless reader</title>
+<meta name="description" content="The Elmsworth Public Library, est. 1898. Catalogue, events, reading rooms and free membership — the city's reading room since 1898.">
+<link rel="stylesheet" href="/tokens/tokens.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ============================================================
+   ELMSWORTH PUBLIC LIBRARY — warm archival editorial
+   All page styling is self-contained; system fonts only.
+   ============================================================ */
+:root{
+  --paper:        #F6F1E7;
+  --paper-deep:   #EFE8D8;
+  --ink:          #22372E;
+  --ink-soft:     #46584E;
+  --burgundy:     #8C2F39;
+  --burgundy-dark:#71242C;
+  --brass:        #B08D57;
+  --sage:         #E4E9DE;
+  --hairline:     rgba(34,55,46,0.22);
+  --hairline-soft:rgba(34,55,46,0.12);
+  --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+  --sans:  'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --mono:  'SF Mono', 'Menlo', 'Consolas', monospace;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;}
+a{color:inherit;}
+h1,h2,h3,h4{margin:0;font-weight:400;line-height:1.05;}
+p{margin:0;}
+ul{margin:0;padding:0;list-style:none;}
+
+/* ── utilities ─────────────────────────────────────────── */
+.wrap{width:min(1200px, calc(100% - 96px));margin:0 auto;}
+.micro{
+  font-family:var(--sans);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:0.18em;
+  font-weight:500;
+}
+.rule{border:0;border-top:1px solid var(--hairline);margin:0;}
+.it{font-style:italic;}
+
+/* ── reveal (guarded: only hidden when JS present) ─────── */
+.reveal{transition:opacity 0.8s ease, transform 0.8s ease;}
+html.js .reveal:not(.in){opacity:0;transform:translateY(26px);}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  .reveal{transition:none;}
+  html.js .reveal:not(.in){opacity:1;transform:none;}
+  .marquee-track{animation:none !important;}
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.site-head{
+  position:sticky;top:0;z-index:50;
+  background:rgba(246,241,231,0.94);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--hairline);
+}
+.head-inner{
+  display:flex;align-items:center;gap:32px;
+  padding:18px 0;
+}
+.brand{display:flex;flex-direction:column;gap:3px;text-decoration:none;flex-shrink:0;}
+.brand .wordmark{font-family:var(--serif);font-size:26px;letter-spacing:0.01em;}
+.brand .micro{color:var(--ink-soft);font-size:9.5px;letter-spacing:0.22em;}
+.main-nav{margin-left:auto;}
+.main-nav ul{display:flex;gap:28px;}
+.main-nav a{
+  text-decoration:none;color:var(--ink-soft);
+  padding:4px 0;border-bottom:1px solid transparent;
+  transition:color 0.25s ease, border-color 0.25s ease;
+}
+.main-nav a:hover{color:var(--burgundy);border-bottom-color:var(--burgundy);}
+.btn{
+  display:inline-block;
+  font-family:var(--sans);font-size:11px;
+  text-transform:uppercase;letter-spacing:0.18em;font-weight:600;
+  background:var(--burgundy);color:var(--paper);
+  padding:13px 22px;border:1px solid var(--burgundy);
+  text-decoration:none;cursor:pointer;
+  transition:background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+.btn:hover{background:var(--burgundy-dark);border-color:var(--burgundy-dark);transform:translateY(-1px);}
+.btn-ghost{
+  background:transparent;color:var(--ink);border:1px solid var(--ink);
+}
+.btn-ghost:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.btn-light{background:transparent;color:var(--paper);border-color:rgba(246,241,231,0.5);}
+.btn-light:hover{background:var(--paper);color:var(--ink);border-color:var(--paper);}
+
+/* ── marquee: now shelving ─────────────────────────────── */
+.marquee{
+  overflow:hidden;white-space:nowrap;
+  background:var(--ink);color:var(--paper);
+  padding:9px 0;
+}
+.marquee-track{
+  display:inline-block;
+  animation:slide 38s linear infinite;
+}
+.marquee-track span{margin-right:2.6em;}
+.marquee-track .dot{color:var(--brass);}
+@keyframes slide{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{padding:84px 0 96px;}
+.hero-grid{
+  display:grid;grid-template-columns:1.15fr 0.85fr;gap:72px;align-items:center;
+}
+.hero-label{color:var(--burgundy);display:flex;align-items:center;gap:14px;}
+.hero-label::after{content:"";height:1px;flex:1;background:var(--hairline);}
+.hero h1{
+  font-size:clamp(3.2rem, 6.4vw, 5.6rem);
+  letter-spacing:-0.015em;
+  margin:26px 0 30px;
+}
+.hero h1 .it{color:var(--burgundy);}
+.hero-lede{
+  font-size:1.22rem;line-height:1.7;color:var(--ink-soft);
+  max-width:34em;margin-bottom:36px;
+}
+.hero-meta{display:flex;align-items:center;gap:26px;flex-wrap:wrap;}
+.hours-chip{
+  display:inline-flex;align-items:center;gap:10px;
+  border:1px solid var(--hairline);
+  padding:10px 16px;background:var(--paper-deep);
+}
+.hours-chip .dot{width:8px;height:8px;border-radius:50%;background:var(--burgundy);}
+.hours-chip .micro{color:var(--ink);}
+.hours-chip b{font-family:var(--serif);font-size:15px;font-weight:400;font-variant-numeric:tabular-nums;}
+.hero-links{display:flex;gap:24px;}
+.tlink{
+  font-family:var(--sans);font-size:11px;text-transform:uppercase;
+  letter-spacing:0.18em;text-decoration:none;color:var(--ink);
+  border-bottom:1px solid var(--hairline);padding-bottom:3px;
+  transition:border-color 0.25s ease, color 0.25s ease;
+}
+.tlink:hover{color:var(--burgundy);border-bottom-color:var(--burgundy);}
+.tlink .arrow{color:var(--brass);margin-left:6px;}
+
+/* book shelf illustration (CSS only) */
+.shelf-scene{
+  position:relative;
+  background:linear-gradient(180deg, var(--sage) 0%, var(--paper-deep) 100%);
+  border:1px solid var(--hairline);
+  padding:44px 36px 0;
+}
+.shelf-scene .shelf-caption{
+  position:absolute;top:14px;left:18px;color:var(--ink-soft);
+}
+.shelf-scene .call-no{
+  position:absolute;top:14px;right:18px;color:var(--brass);
+  font-family:var(--mono);font-size:10px;letter-spacing:0.12em;
+}
+.book-row{
+  display:flex;align-items:flex-end;justify-content:center;gap:7px;
+  padding-bottom:0;
+}
+.spine{
+  writing-mode:vertical-rl;
+  display:flex;align-items:center;justify-content:flex-start;
+  padding:12px 0 14px;
+  font-family:var(--serif);
+  color:#F2ECDD;
+  box-shadow:3px 0 8px rgba(34,55,46,0.18);
+  letter-spacing:0.06em;
+  font-size:13px;
+  position:relative;
+}
+.spine::after{
+  content:"";position:absolute;top:7px;left:22%;right:22%;height:1px;
+  background:rgba(242,236,221,0.5);
+}
+.spine.em{font-style:italic;}
+.spine.s1{width:38px;height:252px;background:#2E4A3B;}
+.spine.s2{width:46px;height:236px;background:#8C2F39;}
+.spine.s3{width:32px;height:262px;background:#B08D57;color:#3A2E1B;}
+.spine.s4{width:52px;height:228px;background:#33463F;}
+.spine.s5{width:36px;height:252px;background:#6E2731;}
+.spine.s6{width:44px;height:242px;background:#22372E;}
+.spine.s7{width:34px;height:258px;background:#9C7A45;color:#2B2110;}
+.spine.s8{width:48px;height:232px;background:#5A2A31;}
+.spine.s9{width:38px;height:256px;background:#2F4438;}
+.shelf-plank{
+  height:14px;background:var(--ink);
+  box-shadow:0 10px 22px rgba(34,55,46,0.28);
+}
+.shelf-base{
+  height:64px;background:linear-gradient(180deg, var(--paper-deep), var(--sage));
+  border-top:1px solid var(--hairline-soft);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2px;
+}
+.shelf-base .micro{color:var(--ink-soft);font-size:9.5px;}
+.shelf-base .dew{font-family:var(--mono);font-size:10px;color:var(--brass);letter-spacing:0.14em;}
+
+/* ============================================================
+   SECTION HEADER (shared)
+   ============================================================ */
+.section{padding:96px 0;}
+.section--sage{background:var(--sage);}
+.sec-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:40px;
+  padding-bottom:34px;margin-bottom:56px;
+  border-bottom:1px solid var(--hairline);
+}
+.sec-head .index{
+  font-family:var(--mono);font-size:11px;letter-spacing:0.22em;color:var(--brass);
+  display:block;margin-bottom:16px;
+}
+.sec-head h2{
+  font-size:clamp(2.1rem, 3.6vw, 3.1rem);letter-spacing:-0.01em;
+}
+.sec-head h2 .it{color:var(--burgundy);}
+.sec-head p{color:var(--ink-soft);max-width:30em;font-size:1.02rem;}
+
+/* ============================================================
+   CATALOGUE CARDS
+   ============================================================ */
+.card-grid{
+  display:grid;grid-template-columns:repeat(5, 1fr);gap:22px;
+}
+.cat-card{
+  position:relative;
+  background:var(--paper);
+  border:1px solid var(--hairline);
+  padding:44px 22px 24px;
+  display:flex;flex-direction:column;min-height:322px;
+  transition:transform 0.35s ease, box-shadow 0.35s ease;
+}
+.section--sage .cat-card{background:#FBF8F1;}
+.cat-card:hover{
+  transform:translateY(-8px);
+  box-shadow:0 22px 40px rgba(34,55,46,0.16);
+}
+.cat-card::before{ /* punch hole */
+  content:"";position:absolute;top:13px;left:50%;transform:translateX(-50%);
+  width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%, rgba(34,55,46,0.38), rgba(34,55,46,0.18) 62%, transparent 66%);
+  box-shadow:inset 0 1px 2px rgba(34,55,46,0.35);
+}
+.cat-card .dew{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:0.14em;
+  color:var(--ink-soft);text-transform:uppercase;
+  padding-bottom:12px;border-bottom:1px solid var(--hairline-soft);
+}
+.cat-card h3{
+  font-size:1.32rem;line-height:1.18;margin:18px 0 8px;
+}
+.cat-card .author{
+  font-family:var(--sans);font-size:11px;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--brass);
+}
+.cat-card .note{
+  margin-top:14px;font-size:0.92rem;font-style:italic;color:var(--ink-soft);line-height:1.55;
+}
+.cat-card .foot{
+  margin-top:auto;padding-top:22px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+}
+.cat-card .acq{
+  font-family:var(--mono);font-size:9px;letter-spacing:0.1em;color:var(--ink-soft);opacity:0.75;
+}
+.stamp{
+  font-family:var(--sans);font-size:9.5px;font-weight:600;
+  letter-spacing:0.16em;text-transform:uppercase;
+  border:1px solid var(--ink);color:var(--ink);
+  box-shadow:0 0 0 3px var(--paper), 0 0 0 4px var(--ink);
+  padding:5px 9px;transform:rotate(-6deg);
+  transition:color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  white-space:nowrap;
+}
+.section--sage .stamp{box-shadow:0 0 0 3px #FBF8F1, 0 0 0 4px var(--ink);}
+.stamp.on-loan{transform:rotate(4deg);}
+.cat-card:hover .stamp{
+  color:var(--burgundy);border-color:var(--burgundy);
+  box-shadow:0 0 0 3px var(--paper), 0 0 0 4px var(--burgundy);
+}
+.section--sage .cat-card:hover .stamp{box-shadow:0 0 0 3px #FBF8F1, 0 0 0 4px var(--burgundy);}
+
+/* ============================================================
+   SERVICES — numbered rows
+   ============================================================ */
+.svc-row{
+  display:grid;grid-template-columns:110px 1.1fr 1.6fr 130px;
+  gap:32px;align-items:baseline;
+  padding:34px 12px;
+  border-top:1px solid var(--hairline);
+  transition:background 0.3s ease, padding-left 0.3s ease;
+}
+.svc-row:last-child{border-bottom:1px solid var(--hairline);}
+.svc-row:hover{background:rgba(176,141,87,0.10);padding-left:24px;}
+.svc-row .num{
+  font-family:var(--serif);font-size:2.5rem;color:var(--brass);line-height:1;
+}
+.svc-row h3{font-size:1.75rem;}
+.svc-row h3 .it{color:var(--burgundy);}
+.svc-row p{color:var(--ink-soft);font-size:1.02rem;}
+.svc-row .go{
+  justify-self:end;align-self:center;
+  font-family:var(--sans);font-size:10px;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--ink-soft);text-decoration:none;border-bottom:1px solid transparent;
+  transition:color 0.25s, border-color 0.25s;
+}
+.svc-row .go:hover{color:var(--burgundy);border-bottom-color:var(--burgundy);}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+.events-wrap{position:relative;}
+.event-row{
+  display:grid;
+  grid-template-columns:96px 64px 1fr 84px 190px 96px;
+  gap:24px;align-items:baseline;
+  padding:28px 12px;
+  border-top:1px solid var(--hairline);
+  transition:background 0.3s ease;
+}
+.event-row:last-child{border-bottom:1px solid var(--hairline);}
+.event-row:hover{background:rgba(228,233,222,0.55);}
+.event-row .date{
+  font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:0.14em;
+  text-transform:uppercase;font-variant-numeric:tabular-nums;
+}
+.event-row .day{font-family:var(--sans);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--brass);}
+.event-row h3{font-size:1.32rem;line-height:1.3;}
+.event-row .time,.event-row .place{
+  font-family:var(--sans);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--ink-soft);font-variant-numeric:tabular-nums;
+}
+.event-row .price{
+  justify-self:end;
+  font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:0.18em;
+  border:1px solid var(--hairline);padding:5px 10px;
+}
+.event-row .price.free{color:var(--burgundy);border-color:rgba(140,47,57,0.45);}
+.rsvp{
+  display:inline-block;margin-top:8px;
+  font-family:var(--sans);font-size:10px;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--ink);text-decoration:none;
+  background-image:linear-gradient(var(--burgundy), var(--burgundy));
+  background-size:0% 1px;background-repeat:no-repeat;background-position:0 100%;
+  padding-bottom:3px;transition:background-size 0.3s ease, color 0.3s ease;
+}
+.rsvp:hover{color:var(--burgundy);background-size:100% 1px;}
+.date-due{
+  position:absolute;right:-14px;top:-46px;
+  font-family:var(--sans);text-align:center;
+  border:2px solid var(--burgundy);
+  outline:1px solid var(--burgundy);outline-offset:3px;
+  color:var(--burgundy);
+  padding:10px 18px;transform:rotate(-6deg);
+  background:rgba(246,241,231,0.85);
+  line-height:1.5;
+}
+.date-due .big{
+  display:block;font-family:var(--serif);font-size:19px;letter-spacing:0.06em;
+  font-variant-numeric:tabular-nums;
+}
+.date-due .micro{font-size:8.5px;}
+
+/* ============================================================
+   SPACES — arch panels
+   ============================================================ */
+.spaces-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:38px;}
+.space-panel figure{margin:0;}
+.arch{
+  position:relative;overflow:hidden;
+  border:1px solid var(--hairline);
+  border-radius:140px 140px 4px 4px;
+  min-height:380px;
+  background:linear-gradient(180deg, var(--sage) 0%, var(--paper-deep) 100%);
+  display:flex;align-items:flex-end;
+  transition:transform 0.35s ease, box-shadow 0.35s ease;
+}
+.space-panel:hover .arch{transform:translateY(-6px);box-shadow:0 22px 40px rgba(34,55,46,0.14);}
+.arch--b{background:linear-gradient(180deg, var(--paper-deep) 0%, var(--sage) 100%);}
+.arch--c{background:linear-gradient(180deg, var(--sage) 0%, #D8DFD1 100%);}
+.arch .window{
+  position:absolute;top:52px;left:50%;transform:translateX(-50%);
+  width:64%;height:210px;
+  border-radius:90px 90px 3px 3px;
+  background:linear-gradient(180deg, rgba(176,141,87,0.42), rgba(246,241,231,0.9));
+  border:1px solid rgba(34,55,46,0.28);
+}
+.arch .window::before{ /* mullion vertical */
+  content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;
+  background:rgba(34,55,46,0.28);
+}
+.arch .window::after{ /* mullion horizontal */
+  content:"";position:absolute;left:0;right:0;top:46%;height:1px;
+  background:rgba(34,55,46,0.28);
+}
+.arch .desk{
+  position:absolute;bottom:0;left:0;right:0;height:84px;
+  background:linear-gradient(180deg, rgba(34,55,46,0.14), rgba(34,55,46,0.30));
+  border-top:1px solid rgba(34,55,46,0.3);
+}
+.arch .lamp{
+  position:absolute;bottom:76px;left:22%;
+  width:44px;height:3px;background:var(--burgundy);opacity:0.65;
+}
+.arch .lamp::before{
+  content:"";position:absolute;left:50%;transform:translateX(-50%);
+  bottom:2px;width:26px;height:15px;
+  background:var(--burgundy);opacity:0.85;
+  border-radius:14px 14px 2px 2px;
+}
+.arch .stack{
+  position:absolute;bottom:76px;right:16%;
+  width:70px;height:26px;
+  background:
+    linear-gradient(var(--brass), var(--brass)) 0 0/100% 7px no-repeat,
+    linear-gradient(var(--burgundy), var(--burgundy)) 0 9px/88% 7px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 18px/94% 7px no-repeat;
+}
+.arch .plate{
+  position:relative;z-index:2;width:100%;
+  background:rgba(246,241,231,0.92);
+  border-top:1px solid var(--hairline);
+  padding:16px 20px;
+}
+.arch .plate .micro{color:var(--brass);}
+.space-panel h3{font-size:1.55rem;margin:14px 0 8px;}
+.space-panel p{color:var(--ink-soft);font-size:0.98rem;}
+
+/* ============================================================
+   STATS BAND
+   ============================================================ */
+.stats{
+  background:var(--ink);color:var(--paper);
+  padding:88px 0;
+}
+.stats .sec-head{border-bottom-color:rgba(246,241,231,0.2);}
+.stats .sec-head h2{color:var(--paper);}
+.stats .sec-head p{color:rgba(246,241,231,0.72);}
+.stats .sec-head .index{color:var(--brass);}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+}
+.stat{
+  padding:20px 32px;
+  border-left:1px solid rgba(246,241,231,0.18);
+}
+.stat:first-child{border-left:0;padding-left:0;}
+.stat .figure{
+  font-family:var(--serif);
+  font-size:clamp(2.8rem, 5vw, 4.4rem);
+  line-height:1;letter-spacing:-0.01em;
+  font-variant-numeric:tabular-nums;
+}
+.stat .figure .unit{font-size:0.42em;color:var(--brass);letter-spacing:0.04em;}
+.stat .label{margin-top:14px;color:rgba(246,241,231,0.7);}
+.stat .sub{margin-top:6px;font-style:italic;font-size:0.92rem;color:rgba(246,241,231,0.5);}
+
+/* ============================================================
+   LIBRARY CARD FEATURE
+   ============================================================ */
+.card-feature{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.borrow-card{
+  position:relative;
+  background:#FBF7EC;
+  border:1px solid var(--ink);
+  outline:6px solid var(--paper-deep);
+  padding:30px 32px 26px;
+  max-width:520px;
+  box-shadow:0 26px 50px rgba(34,55,46,0.18);
+  transform:rotate(-1.2deg);
+}
+.borrow-card .bc-top{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding-bottom:14px;border-bottom:2px solid var(--ink);
+}
+.borrow-card .bc-top .micro{font-size:9px;color:var(--ink);}
+.borrow-card .bc-top .est{font-family:var(--mono);font-size:9px;color:var(--brass);letter-spacing:0.14em;}
+.borrow-card .bc-rule{
+  display:grid;grid-template-columns:88px 1fr;gap:14px;align-items:baseline;
+  padding:13px 0;border-bottom:1px solid var(--hairline);
+}
+.borrow-card .bc-rule .micro{color:var(--ink-soft);font-size:9px;}
+.borrow-card .bc-rule .val{
+  font-family:var(--serif);font-size:1.22rem;letter-spacing:0.02em;
+}
+.borrow-card .bc-rule .val.mono{
+  font-family:var(--mono);font-size:1.02rem;letter-spacing:0.12em;
+}
+.barcode{
+  margin-top:18px;height:44px;
+  background:repeating-linear-gradient(90deg,
+    var(--ink) 0 2px, transparent 2px 5px,
+    var(--ink) 5px 8px, transparent 8px 10px,
+    var(--ink) 10px 11px, transparent 11px 15px,
+    var(--ink) 15px 19px, transparent 19px 21px);
+  border:1px solid var(--hairline);
+}
+.barcode-no{
+  margin-top:6px;font-family:var(--mono);font-size:10px;
+  letter-spacing:0.32em;color:var(--ink-soft);text-align:center;
+}
+.bc-stamps{position:absolute;right:-26px;bottom:34px;display:flex;gap:2px;}
+.bc-stamp{
+  font-family:var(--sans);text-align:center;line-height:1.5;
+  border:2px solid var(--burgundy);outline:1px solid var(--burgundy);outline-offset:3px;
+  color:var(--burgundy);background:rgba(251,247,236,0.82);
+  padding:8px 13px;transform:rotate(-6deg);
+}
+.bc-stamp:nth-child(2){transform:rotate(7deg) translate(-12px, 10px);opacity:0.85;}
+.bc-stamp .micro{font-size:8px;}
+.bc-stamp .dd{
+  display:block;font-family:var(--serif);font-size:13px;
+  font-variant-numeric:tabular-nums;letter-spacing:0.05em;
+}
+.card-copy h2{font-size:clamp(2.1rem, 3.6vw, 3.1rem);margin:18px 0 24px;}
+.card-copy h2 .it{color:var(--burgundy);}
+.card-copy p{color:var(--ink-soft);margin-bottom:20px;font-size:1.08rem;max-width:34em;}
+.card-copy .perks{
+  margin:28px 0 36px;border-top:1px solid var(--hairline);
+}
+.card-copy .perks li{
+  display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:baseline;
+  padding:13px 0;border-bottom:1px solid var(--hairline-soft);
+}
+.card-copy .perks .k{
+  font-family:var(--mono);font-size:10px;letter-spacing:0.16em;color:var(--brass);
+}
+.card-copy .perks .v{color:var(--ink);font-size:1.02rem;}
+
+/* ============================================================
+   SUPPORT / NEWSLETTER
+   ============================================================ */
+.support{
+  background:var(--burgundy);color:var(--paper);
+  padding:88px 0;
+}
+.support-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:80px;align-items:center;}
+.support h2{font-size:clamp(2.1rem, 3.8vw, 3.2rem);margin:18px 0 22px;}
+.support h2 .it{color:#EAC9A8;}
+.support .lead{color:rgba(246,241,231,0.82);font-size:1.12rem;max-width:32em;}
+.support .ways{
+  display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:30px;
+}
+.support .ways span{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--sans);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;
+}
+.support .ways span::before{content:"·";color:#EAC9A8;font-size:18px;line-height:0;}
+.support .ways span:first-child::before{content:"";}
+.news .micro{color:rgba(246,241,231,0.7);}
+.news h3{font-size:1.65rem;margin:14px 0 26px;}
+.snap-form{display:flex;align-items:flex-end;gap:18px;max-width:420px;}
+.snap-form .field{flex:1;}
+.snap-form input{
+  width:100%;background:transparent;border:0;
+  border-bottom:1px solid rgba(246,241,231,0.55);
+  color:var(--paper);
+  font-family:var(--serif);font-size:1.12rem;
+  padding:10px 2px;outline:none;
+  transition:border-color 0.25s ease;
+}
+.snap-form input::placeholder{color:rgba(246,241,231,0.5);font-style:italic;}
+.snap-form input:focus{border-bottom:2px solid var(--paper);}
+.news .fine{margin-top:18px;font-size:0.88rem;color:rgba(246,241,231,0.62);font-style:italic;}
+.news .thanks{
+  margin-top:18px;font-size:0.98rem;color:#F2DDBE;display:none;
+}
+.news .thanks.show{display:block;}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.site-foot{background:var(--paper);padding:92px 0 40px;}
+.foot-mark{
+  font-family:var(--serif);
+  font-size:clamp(3.4rem, 12vw, 10.5rem);
+  line-height:0.92;letter-spacing:-0.02em;
+  margin-bottom:12px;
+}
+.foot-mark .it{color:var(--burgundy);}
+.foot-tag{
+  display:flex;align-items:center;gap:18px;
+  color:var(--ink-soft);
+  padding-bottom:46px;border-bottom:1px solid var(--hairline);
+}
+.foot-tag::after{content:"";height:1px;flex:1;background:var(--hairline);}
+.foot-grid{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:48px;
+  padding:52px 0;
+}
+.foot-col h4{
+  font-family:var(--sans);font-size:10px;letter-spacing:0.22em;text-transform:uppercase;
+  color:var(--brass);margin-bottom:18px;
+}
+.foot-col p{color:var(--ink-soft);font-size:1rem;line-height:1.8;}
+.foot-col a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--hairline-soft);transition:border-color 0.25s, color 0.25s;}
+.foot-col a:hover{color:var(--burgundy);border-bottom-color:var(--burgundy);}
+.hours-table{width:100%;border-collapse:collapse;}
+.hours-table td{
+  padding:8px 0;border-bottom:1px solid var(--hairline-soft);
+  font-family:var(--sans);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--ink-soft);font-variant-numeric:tabular-nums;
+}
+.hours-table td:last-child{text-align:right;color:var(--ink);}
+.hours-table tr.closed td:last-child{color:var(--burgundy);}
+.social{display:flex;gap:14px;margin-top:22px;}
+.social a{
+  font-family:var(--sans);font-size:10px;letter-spacing:0.18em;
+  border:1px solid var(--hairline);padding:8px 13px;text-decoration:none;
+  transition:background 0.25s, color 0.25s, border-color 0.25s;
+}
+.social a:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.foot-bottom{
+  display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  padding-top:28px;border-top:1px solid var(--hairline);
+  color:var(--ink-soft);
+}
+.foot-bottom .micro{font-size:9.5px;color:var(--ink-soft);}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px){
+  .wrap{width:min(100% - 56px, 1200px);}
+  .head-inner{flex-wrap:wrap;gap:18px;}
+  .main-nav{margin-left:0;width:100%;order:3;}
+  .main-nav ul{flex-wrap:wrap;gap:20px;}
+  .hero{padding:56px 0 68px;}
+  .hero-grid{grid-template-columns:1fr;gap:52px;}
+  .section{padding:72px 0;}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:18px;}
+  .card-grid{grid-template-columns:repeat(2,1fr);}
+  .svc-row{grid-template-columns:72px 1fr;row-gap:12px;}
+  .svc-row p{grid-column:2;}
+  .svc-row .go{grid-column:2;justify-self:start;}
+  .event-row{grid-template-columns:88px 1fr;row-gap:8px;}
+  .event-row .day{grid-column:2;}
+  .event-row h3{grid-column:1 / -1;}
+  .event-row .time{grid-column:1;}
+  .event-row .place{grid-column:2;}
+  .event-row .price{grid-column:1 / -1;justify-self:start;}
+  .date-due{right:8px;top:-38px;}
+  .spaces-grid{grid-template-columns:1fr;max-width:520px;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);row-gap:36px;}
+  .stat{border-left:0;padding-left:0;border-top:1px solid rgba(246,241,231,0.18);padding-top:28px;}
+  .stat:nth-child(2){border-left:1px solid rgba(246,241,231,0.18);padding-left:28px;}
+  .stat:nth-child(4){border-left:1px solid rgba(246,241,231,0.18);padding-left:28px;}
+  .card-feature{grid-template-columns:1fr;gap:64px;}
+  .support-grid{grid-template-columns:1fr;gap:52px;}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:40px;}
+}
+@media (max-width: 560px){
+  .wrap{width:min(100% - 40px, 1200px);}
+  body{font-size:16px;}
+  .brand .wordmark{font-size:22px;}
+  .main-nav ul{gap:14px;}
+  .main-nav a{font-size:10px;}
+  .hero h1{font-size:clamp(2.5rem, 11vw, 3.4rem);}
+  .hero-meta{gap:18px;}
+  .shelf-scene{padding:40px 16px 0;}
+  .spine{font-size:11px;}
+  .spine.s2{width:38px;}
+  .spine.s4{width:40px;}
+  .spine.s6{width:36px;}
+  .spine.s8{width:38px;}
+  .card-grid{grid-template-columns:1fr;}
+  .cat-card{min-height:0;}
+  .event-row{grid-template-columns:1fr;row-gap:6px;}
+  .event-row .day,.event-row h3,.event-row .time,.event-row .place,.event-row .price{grid-column:1;}
+  .date-due{display:none;}
+  .stats-grid{grid-template-columns:1fr;}
+  .stat,.stat:nth-child(2),.stat:nth-child(4){border-left:0;padding-left:0;}
+  .borrow-card{padding:22px 20px;}
+  .bc-stamps{right:-8px;}
+  .foot-grid{grid-template-columns:1fr;}
+  .snap-form{flex-direction:column;align-items:stretch;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ HEADER ============================ -->
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="#top">
+      <span class="wordmark">Elmsworth</span>
+      <span class="micro">Public Library · Est. 1898</span>
+    </a>
+    <nav class="main-nav" aria-label="Primary">
+      <ul>
+        <li><a class="micro" href="#catalogue">Catalogue</a></li>
+        <li><a class="micro" href="#events">Events</a></li>
+        <li><a class="micro" href="#spaces">Spaces</a></li>
+        <li><a class="micro" href="#support">Support</a></li>
+        <li><a class="micro" href="#about">About</a></li>
+      </ul>
+    </nav>
+    <a class="btn" href="#membership">Get a Library Card</a>
+  </div>
+</header>
+
+<!-- ============================ MARQUEE ============================ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track micro">
+    <span>Now shelving <em class="dot">·</em> The Salt Almanac</span>
+    <span>Orchard of Small Hours</span>
+    <span>Glasshouse Winter</span>
+    <span>Notes on Borrowed Time</span>
+    <span>The Cartographer's Confession</span>
+    <span>New periodicals room open <em class="dot">·</em> Sundays in December</span>
+    <span>Now shelving <em class="dot">·</em> The Salt Almanac</span>
+    <span>Orchard of Small Hours</span>
+    <span>Glasshouse Winter</span>
+    <span>Notes on Borrowed Time</span>
+    <span>The Cartographer's Confession</span>
+    <span>New periodicals room open <em class="dot">·</em> Sundays in December</span>
+  </div>
+</div>
+
+<main id="top">
+
+<!-- ============================ HERO ============================ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <p class="micro hero-label">The city's reading room since 1898</p>
+      <h1>A library for the <span class="it">restless</span> reader.</h1>
+      <p class="hero-lede">
+        One hundred and twenty-eight years of open shelves, warm lamps and long
+        tables. Come for the catalogue, stay for the quiet — or the conversation.
+        Everything here is free, and almost everything can be borrowed.
+      </p>
+      <div class="hero-meta">
+        <div class="hours-chip">
+          <span class="dot"></span>
+          <span class="micro">Today</span>
+          <b>9:00–20:00</b>
+        </div>
+        <div class="hero-links">
+          <a class="tlink" href="#catalogue">Search the catalogue <span class="arrow">→</span></a>
+          <a class="tlink" href="#events">This week's events <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="shelf-scene" role="img" aria-label="Illustration of a shelf of book spines">
+        <span class="micro shelf-caption">Stack 4 · Poetry &amp; Letters</span>
+        <span class="call-no">821.9 — 823.9</span>
+        <div class="book-row">
+          <div class="spine s1">Rilke — Letters</div>
+          <div class="spine s2 em">Calvino</div>
+          <div class="spine s3">Woolf</div>
+          <div class="spine s4">Borges — Fictions</div>
+          <div class="spine s5 em">Didion</div>
+          <div class="spine s6">Ishiguro</div>
+          <div class="spine s7">Sontag</div>
+          <div class="spine s8 em">Heaney</div>
+          <div class="spine s9">Morrison</div>
+        </div>
+        <div class="shelf-plank"></div>
+        <div class="shelf-base">
+          <span class="micro">Shelved by hand, 1898–2026</span>
+          <span class="dew">DUE DATE STAMPED INSIDE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CATALOGUE ============================ -->
+<section class="section section--sage" id="catalogue">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="index">01 / Catalogue</span>
+        <h2>Recently <span class="it">catalogued</span></h2>
+      </div>
+      <p>New arrivals, freshly carded and shelved this week. Ask at the desk for
+        the hidden shelf — the books that refuse to sit still.</p>
+    </div>
+
+    <div class="card-grid">
+      <article class="cat-card reveal">
+        <div class="dew">821.912 / M36</div>
+        <h3>The Salt Almanac</h3>
+        <div class="author">Ines Marrow</div>
+        <p class="note">A year of coastlines, weather and quiet observation.</p>
+        <div class="foot">
+          <span class="acq">ACQ. 2026-11-30</span>
+          <span class="stamp">Available</span>
+        </div>
+      </article>
+
+      <article class="cat-card reveal">
+        <div class="dew">823.914 / F36</div>
+        <h3>Orchard of Small Hours</h3>
+        <div class="author">Tobias Fenn</div>
+        <p class="note">Twelve stories, all of them set before breakfast.</p>
+        <div class="foot">
+          <span class="acq">ACQ. 2026-11-22</span>
+          <span class="stamp on-loan">On Loan</span>
+        </div>
+      </article>
+
+      <article class="cat-card reveal">
+        <div class="dew">813.6 / V44</div>
+        <h3>The Cartographer's Confession</h3>
+        <div class="author">Nadia Vell</div>
+        <p class="note">Maps, memory, and a city that keeps moving at night.</p>
+        <div class="foot">
+          <span class="acq">ACQ. 2026-11-18</span>
+          <span class="stamp">Available</span>
+        </div>
+      </article>
+
+      <article class="cat-card reveal">
+        <div class="dew">821.914 / O61</div>
+        <h3>Glasshouse Winter</h3>
+        <div class="author">Perpetua Ond</div>
+        <p class="note">Greenhouse poems written through the long frost.</p>
+        <div class="foot">
+          <span class="acq">ACQ. 2026-11-12</span>
+          <span class="stamp">Available</span>
+        </div>
+      </article>
+
+      <article class="cat-card reveal">
+        <div class="dew">028.9 / Q55</div>
+        <h3>Notes on Borrowed Time</h3>
+        <div class="author">Emory Quill</div>
+        <p class="note">A librarian's memoir of reading rooms, 1962–2001.</p>
+        <div class="foot">
+          <span class="acq">ACQ. 2026-11-04</span>
+          <span class="stamp on-loan">On Loan</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SERVICES ============================ -->
+<section class="section" id="services">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="index">02 / What you can do here</span>
+        <h2>Four ways to <span class="it">spend</span> a day</h2>
+      </div>
+      <p>Membership is free for anyone who lives, works or studies in Elmsworth —
+        and for anyone who simply wanders in.</p>
+    </div>
+
+    <div class="svc-list">
+      <div class="svc-row reveal">
+        <div class="num">01</div>
+        <h3><span class="it">Borrow</span></h3>
+        <p>Six weeks, four renewals, no fines — ever. 128,000 volumes, from first
+          folios to last week's paperbacks.</p>
+        <a class="go" href="#catalogue">Catalogue →</a>
+      </div>
+      <div class="svc-row reveal">
+        <div class="num">02</div>
+        <h3>Read <span class="it">In</span></h3>
+        <p>Deep chairs by tall windows, a fire in the Long Reading Room from
+          October, and the best light in the city at four o'clock.</p>
+        <a class="go" href="#spaces">Our rooms →</a>
+      </div>
+      <div class="svc-row reveal">
+        <div class="num">03</div>
+        <h3>Attend</h3>
+        <p>Poetry at dusk, story hours, bindery workshops, local history nights —
+          over 140 free events each year.</p>
+        <a class="go" href="#events">What's on →</a>
+      </div>
+      <div class="svc-row reveal">
+        <div class="num">04</div>
+        <h3>Study</h3>
+        <p>Quiet desks, four bookable seminar rooms, power at every seat, and
+          librarians who genuinely enjoy a difficult question.</p>
+        <a class="go" href="#membership">Book a desk →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ EVENTS ============================ -->
+<section class="section section--sage" id="events">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="index">03 / What's on</span>
+        <h2>The winter <span class="it">programme</span></h2>
+      </div>
+      <p>All events are open to members and guests alike. Free unless marked —
+        and worth arriving early for.</p>
+    </div>
+
+    <div class="events-wrap">
+      <div class="date-due reveal" aria-hidden="true">
+        <span class="micro">Date Due</span>
+        <span class="big">DEC 18 2026</span>
+        <span class="micro">Elmsworth Public Library</span>
+      </div>
+
+      <div class="event-row reveal">
+        <div class="date">Dec 18</div>
+        <div class="day">Thu</div>
+        <div>
+          <h3>Poetry at Dusk — readings by the winter fire</h3>
+          <a class="rsvp" href="#events">RSVP →</a>
+        </div>
+        <div class="time">19:00</div>
+        <div class="place">Reading Room B</div>
+        <div class="price free">Free</div>
+      </div>
+
+      <div class="event-row reveal">
+        <div class="date">Dec 20</div>
+        <div class="day">Sat</div>
+        <div>
+          <h3>Story Hour: <span class="it">The Snow Queen</span>, read aloud</h3>
+          <a class="rsvp" href="#events">RSVP →</a>
+        </div>
+        <div class="time">11:00</div>
+        <div class="place">The Children's Nook</div>
+        <div class="price free">Free</div>
+      </div>
+
+      <div class="event-row reveal">
+        <div class="date">Jan 07</div>
+        <div class="day">Wed</div>
+        <div>
+          <h3>Bindery Workshop — repair your battered paperbacks</h3>
+          <a class="rsvp" href="#events">RSVP →</a>
+        </div>
+        <div class="time">18:30</div>
+        <div class="place">Map &amp; Archive Room</div>
+        <div class="price">£6</div>
+      </div>
+
+      <div class="event-row reveal">
+        <div class="date">Jan 15</div>
+        <div class="day">Thu</div>
+        <div>
+          <h3>In Conversation: Ines Marrow on <span class="it">The Salt Almanac</span></h3>
+          <a class="rsvp" href="#events">RSVP →</a>
+        </div>
+        <div class="time">19:00</div>
+        <div class="place">The Long Reading Room</div>
+        <div class="price free">Free</div>
+      </div>
+
+      <div class="event-row reveal">
+        <div class="date">Jan 24</div>
+        <div class="day">Sat</div>
+        <div>
+          <h3>Local History Night — Elmsworth in Photographs, 1898–1975</h3>
+          <a class="rsvp" href="#events">RSVP →</a>
+        </div>
+        <div class="time">17:30</div>
+        <div class="place">Map &amp; Archive Room</div>
+        <div class="price free">Free</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SPACES ============================ -->
+<section class="section" id="spaces">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="index">04 / The building</span>
+        <h2>Rooms that hold <span class="it">still</span></h2>
+      </div>
+      <p>Three floors, one Victorian glass roof, and a rule we've kept since 1898:
+        every room must have a window worth looking out of.</p>
+    </div>
+
+    <div class="spaces-grid">
+      <div class="space-panel reveal">
+        <figure>
+          <div class="arch">
+            <div class="window"></div>
+            <div class="lamp"></div>
+            <div class="stack"></div>
+            <div class="desk"></div>
+            <div class="plate"><span class="micro">Floor 2 · 84 seats · Fireplace</span></div>
+          </div>
+          <figcaption>
+            <h3>The Long Reading Room</h3>
+            <p>Forty metres of oak tables, green lamps, and the particular hush of
+              people thinking hard together.</p>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="space-panel reveal">
+        <figure>
+          <div class="arch arch--b">
+            <div class="window"></div>
+            <div class="lamp"></div>
+            <div class="stack"></div>
+            <div class="desk"></div>
+            <div class="plate"><span class="micro">Floor 1 · Ages 0–11 · Story corner</span></div>
+          </div>
+          <figcaption>
+            <h3>The Children's Nook</h3>
+            <p>Low shelves, a reading boat, and the noisiest silence we allow
+              anywhere in the building.</p>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="space-panel reveal">
+        <figure>
+          <div class="arch arch--c">
+            <div class="window"></div>
+            <div class="lamp"></div>
+            <div class="stack"></div>
+            <div class="desk"></div>
+            <div class="plate"><span class="micro">Floor 3 · By appointment · 12,000 maps</span></div>
+          </div>
+          <figcaption>
+            <h3>The Map &amp; Archive Room</h3>
+            <p>Ordnance surveys, parish records and the 1898 founding ledger —
+              gloves provided, curiosity required.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ STATS ============================ -->
+<section class="stats" id="about">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="index">05 / By the numbers</span>
+        <h2>128 years, <span class="it">counted</span></h2>
+      </div>
+      <p>Founded by public subscription in 1898 and still entirely free at the
+        point of use. Some things are worth keeping public.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat reveal">
+        <div class="figure"><span data-count="128">128</span></div>
+        <div class="label micro">Years open</div>
+        <div class="sub">Since the founding ledger, 1898</div>
+      </div>
+      <div class="stat reveal">
+        <div class="figure"><span data-count="128000">128,000</span></div>
+        <div class="label micro">Volumes</div>
+        <div class="sub">Plus 4,200 maps &amp; 900 periodicals</div>
+      </div>
+      <div class="stat reveal">
+        <div class="figure"><span data-count="42600">42,600</span></div>
+        <div class="label micro">Members</div>
+        <div class="sub">One in three of the city</div>
+      </div>
+      <div class="stat reveal">
+        <div class="figure"><span data-count="6">6</span> <span class="unit">branches</span></div>
+        <div class="label micro">Across Elmsworth</div>
+        <div class="sub">Wren Street to Harbour Gate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ LIBRARY CARD ============================ -->
+<section class="section" id="membership">
+  <div class="wrap card-feature">
+    <div class="reveal">
+      <div class="borrow-card" role="img" aria-label="An Elmsworth Public Library borrower's card for A. Whitfield">
+        <div class="bc-top">
+          <span class="micro">Elmsworth Public Library — Borrower's Card</span>
+          <span class="est">EST. 1898</span>
+        </div>
+        <div class="bc-rule">
+          <span class="micro">Member</span>
+          <span class="val">A. Whitfield</span>
+        </div>
+        <div class="bc-rule">
+          <span class="micro">Card No.</span>
+          <span class="val mono">EPL-0042-1898</span>
+        </div>
+        <div class="bc-rule">
+          <span class="micro">Issued</span>
+          <span class="val mono">01 · 09 · 2026</span>
+        </div>
+        <div class="barcode"></div>
+        <div class="barcode-no">0 042 1898 0112</div>
+        <div class="bc-stamps" aria-hidden="true">
+          <div class="bc-stamp">
+            <span class="micro">Date Due</span>
+            <span class="dd">FEB 04 2027</span>
+          </div>
+          <div class="bc-stamp">
+            <span class="micro">Date Due</span>
+            <span class="dd">MAR 19 2027</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-copy reveal">
+      <span class="index micro" style="color:var(--brass);letter-spacing:0.22em;">06 / Membership</span>
+      <h2>One card. <span class="it">Every</span> shelf.</h2>
+      <p>Membership at Elmsworth is free for everyone — no fee, no fuss, no
+        overdue fines since 2009. Sign up in four minutes at the front desk, or
+        print your card at home and start borrowing today.</p>
+      <ul class="perks">
+        <li><span class="k">01</span><span class="v">Borrow up to 12 items at a time, for six weeks each</span></li>
+        <li><span class="k">02</span><span class="v">Reserve any title in the catalogue, free of charge</span></li>
+        <li><span class="k">03</span><span class="v">Access to the Map &amp; Archive Room and digitisation desk</span></li>
+        <li><span class="k">04</span><span class="v">Priority booking for every winter programme event</span></li>
+      </ul>
+      <a class="btn" href="#membership">Get a Library Card</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SUPPORT ============================ -->
+<section class="support" id="support">
+  <div class="wrap support-grid">
+    <div class="reveal">
+      <span class="micro" style="color:rgba(246,241,231,0.7);letter-spacing:0.22em;">07 / Support the library</span>
+      <h2>Keep the doors <span class="it">open</span>.</h2>
+      <p class="lead">Elmsworth has never charged a reader to walk in. Public
+        funding keeps the lights on — our friends and donors keep the shelves
+        alive.</p>
+      <div class="ways">
+        <span>Adopt a book</span>
+        <span>Volunteer</span>
+        <span>Leave a bequest</span>
+      </div>
+    </div>
+
+    <div class="news reveal">
+      <span class="micro">The Borrower's Gazette</span>
+      <h3>A letter from the library, once a month.</h3>
+      <form class="snap-form" id="news-form" novalidate>
+        <div class="field">
+          <label class="micro" for="news-email" style="display:block;margin-bottom:8px;color:rgba(246,241,231,0.7);">Your email</label>
+          <input id="news-email" type="email" placeholder="reader@example.com" required>
+        </div>
+        <button class="btn btn-light" type="submit">Subscribe</button>
+      </form>
+      <p class="fine">New arrivals, event notices and one recommended book. Nothing else.</p>
+      <p class="thanks" id="news-thanks">Thank you — your first letter arrives with the new moon.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="foot-mark">Elms<span class="it">worth</span></div>
+      <div class="foot-tag micro">Public Library · Founded 1898 · The city's reading room</div>
+    </div>
+
+    <div class="foot-grid">
+      <div class="foot-col reveal">
+        <h4>Visit</h4>
+        <p>
+          14 Wren Street, Elmsworth<br>
+          EL1 4QS, United Kingdom<br>
+          Two minutes from Wren Street station
+        </p>
+        <div class="social">
+          <a href="#top">IG</a>
+          <a href="#top">FB</a>
+          <a href="#top">NL</a>
+        </div>
+      </div>
+
+      <div class="foot-col reveal">
+        <h4>Opening hours</h4>
+        <table class="hours-table">
+          <tbody>
+            <tr><td>Mon – Thu</td><td>9:00 – 20:00</td></tr>
+            <tr><td>Fri – Sat</td><td>9:00 – 17:00</td></tr>
+            <tr class="closed"><td>Sunday</td><td>Closed</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="foot-col reveal">
+        <h4>Contact</h4>
+        <p>
+          <a href="tel:+441907442118">+44 1907 442 118</a><br>
+          <a href="mailto:hello@elmsworthlibrary.org">hello@elmsworthlibrary.org</a><br>
+          Desk staffed during all opening hours
+        </p>
+      </div>
+
+      <div class="foot-col reveal">
+        <h4>Explore</h4>
+        <p>
+          <a href="#catalogue">Catalogue</a><br>
+          <a href="#events">Events &amp; programme</a><br>
+          <a href="#spaces">Spaces &amp; study rooms</a><br>
+          <a href="#membership">Membership</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <span class="micro">© 2026 Elmsworth Public Library — a registered public charity</span>
+      <span class="micro">Set in Georgia · Printed on the web · Est. 1898</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── scroll reveal (IntersectionObserver + full-fallback) ── */
+(function () {
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(function (el) { io.observe(el); });
+})();
+
+/* ── stat count-up (respects prefers-reduced-motion) ────── */
+(function () {
+  var reduce = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var nums = document.querySelectorAll('[data-count]');
+  if (!nums.length) return;
+
+  function render(el, value) {
+    el.textContent = value.toLocaleString('en-US');
+  }
+
+  if (reduce || !('IntersectionObserver' in window)) {
+    nums.forEach(function (el) {
+      render(el, parseInt(el.getAttribute('data-count'), 10));
+    });
+    return;
+  }
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var el = entry.target;
+      io.unobserve(el);
+      var target = parseInt(el.getAttribute('data-count'), 10);
+      var duration = 1400;
+      var start = null;
+      function step(ts) {
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / duration, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        render(el, Math.round(target * eased));
+        if (p < 1) requestAnimationFrame(step);
+        else render(el, target);
+      }
+      requestAnimationFrame(step);
+    });
+  }, { threshold: 0.4 });
+  nums.forEach(function (el) { io.observe(el); });
+})();
+
+/* ── newsletter (no backend; gentle acknowledgement) ────── */
+(function () {
+  var form = document.getElementById('news-form');
+  var thanks = document.getElementById('news-thanks');
+  if (!form) return;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = document.getElementById('news-email');
+    if (!input || !input.value || input.value.indexOf('@') === -1) {
+      if (input) input.focus();
+      return;
+    }
+    form.style.display = 'none';
+    if (thanks) thanks.classList.add('show');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 页面灵感画廊
-description: 241 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
+description: 245 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
 sidebar: false
 ---
 
@@ -2215,6 +2215,42 @@ const pages = [
     rating: 9.1,
     description: '精品区域航司预订页——严格双色排版语言：巨型全大写 Hero + 航班搜索（单程/往返/多程 tab + 舱位分段 + snap-underline 表单）+ 今日离港看板（hover 反色）+ 热门航线错位网格 + 三舱位对比（登机牌发丝线）+ 反转深色 count-up 数据带 + CIRRUS CLOUD 会员 + FAQ 手风琴 + 超大 wordmark 页脚',
   },
+  {
+    id: 'ironside-fc',
+    title: 'Ironside FC 足球俱乐部',
+    category: 'industry',
+    tags: ['足球俱乐部', '比赛日视觉', '工业复古', '体育编辑', '大字排版'],
+    colors: ['#14110F', '#E8552F', '#F2EBE0'],
+    rating: 9.2,
+    description: '工业遗产足球俱乐部官网——锻造橙×墨黑×暖米白比赛日赛刊视觉：危险条纹 Hero + 实时倒计时数字盒 + 橙色比分跑马灯 + 8 行赛程表（hover 整行反色）+ 球衣号码球员卡 + 01/02/03 编号俱乐部史 + count-up 荣誉数据带 + 三档季票排版块 + 纯 CSS 商品块 + 巨型字标页脚',
+  },
+  {
+    id: 'elmsworth-library',
+    title: 'Elmsworth 城市图书馆',
+    category: 'content',
+    tags: ['图书馆', '文化机构', '编辑排版', '复古档案', '暖色纸质'],
+    colors: ['#F6F1E7', '#22372E', '#8C2F39'],
+    rating: 9.3,
+    description: '城市图书馆官网——暖色纸质档案编辑风：书脊 CSS 插画 Hero + NOW SHELVING 跑马灯 + 5 张打孔杜威目录卡（旋转 AVAILABLE/ON LOAN 印章）+ 01-04 服务编号行 + 活动时间线 + 拱窗阅览室三栏 + count-up 数据带 + 借书证卡片特写（条形码 + DATE DUE 双印章）+ 巨型 serif 字标页脚',
+  },
+  {
+    id: 'night-signal-fm',
+    title: 'NIGHT SIGNAL 夜航电台',
+    category: 'creative',
+    tags: ['电台广播', '深夜文化', '编辑排版', '大字衬线', '节目表'],
+    colors: ['#F4F0E9', '#16130F', '#E2482F'],
+    rating: 9.0,
+    description: '深夜独立电台官网（FM 88.3）——编辑式大字排版：ON AIR 脉冲吸顶页眉 + 巨型衬线 Hero + NOW PLAYING 直播卡（CSS 均衡器）+ 频率刻度尺装饰 + NOW BROADCASTING 跑马灯 + 7 天 Tab × 29 档周节目表（hover 反色）+ DJ 字母组合卡 + 深夜蓝存档区（scanline 纹理）+ count-up 数据带 + snap-underline 订阅表单 + 发射站遥测巨型字标页脚',
+  },
+  {
+    id: 'blackwood-finch',
+    title: 'Blackwood & Finch 律师事务所',
+    category: 'landing',
+    tags: ['律师事务所', '专业服务', '编辑排版', '大字衬线', '商事法律'],
+    colors: ['#F5F1E7', '#1C2B26', '#B08D57'],
+    rating: 9.2,
+    description: '精品商事律所落地页——编辑式权威排版：衬线字标吸顶页眉 + 巨型衬线 Hero（斜体强调词 + 发丝线元数据行）+ 深墨绿 count-up 数据带 + 01–05 编号业务领域行（hover 铜色侧条）+ 案件成果编辑表（mono 案号）+ 合伙人字母组合卡 + 超大斜体 pull-quote + 深色咨询表单带 + FAQ 手风琴 + 巨型字标页脚',
+  },
 ]
 
 const categories = [
@@ -2272,12 +2308,12 @@ function getScoreColor(score) {
 
 <div class="gallery-page">
   <!-- SEO Meta -->
-content=\"My Design Lib 页面灵感画廊 — 241 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
+content=\"My Design Lib 页面灵感画廊 — 245 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
   <meta name="keywords" content="页面模板, 前端设计, SaaS模板, 作品集模板, 仪表盘模板, 电商模板, 404页面, 设计灵感">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="🎨 页面灵感画廊 — My Design Lib">
-    <meta property="og:description" content="241 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
+    <meta property="og:description" content="245 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
   <meta property="og:url" content="http://101.37.166.208:11930/pages/">
   <link rel="canonical" href="http://101.37.166.208:11930/pages/">
 
@@ -2286,7 +2322,7 @@ content=\"My Design Lib 页面灵感画廊 — 241 个完整页面设计展示�
     <h1>🎨 页面灵感画廊</h1>
     <p>完整的页面设计展示，点击即可预览实时效果，查看源码</p>
     <div class="hero-stats">
-      <span>📦 241 个完整页面</span>
+      <span>📦 245 个完整页面</span>
       <span>🏷️ 7 个分类</span>
       <span>🔄 每日自动更新</span>
     </div>
