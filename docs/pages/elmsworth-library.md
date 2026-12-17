@@ -38,6 +38,9 @@ pageDetail:
   prev:
     text: Blackwood & Finch 律师事务所
     link: /pages/blackwood-finch.html
+  next:
+    text: HEARTWOOD 精工木作
+    link: /pages/heartwood-joinery.html
 ---
 
 <PageDetail />

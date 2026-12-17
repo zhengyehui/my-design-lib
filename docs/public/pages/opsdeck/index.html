@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPSDECK — 智能仓储与库存运营中枢</title>
+<link rel="stylesheet" href="/tokens/tokens.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ============================================================
+   OPSDECK — 深色工业风仓储库存管理仪表盘
+   单文件 · 纯 HTML + CSS + vanilla JS
+   ============================================================ */
+:root {
+  /* 画布与面板 */
+  --canvas:      #0D1117;
+  --panel:       #161B22;
+  --panel-2:     #1B222C;
+  --panel-3:     #212834;
+  --hairline:    rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+
+  /* 信号色 */
+  --amber:       #F5A623;
+  --amber-soft:  rgba(245, 166, 35, 0.12);
+  --green:       #3DDC84;
+  --green-soft:  rgba(61, 220, 132, 0.12);
+  --red:         #FF5C5C;
+  --red-soft:    rgba(255, 92, 92, 0.12);
+  --blue:        #58A6FF;
+  --blue-soft:   rgba(88, 166, 255, 0.12);
+
+  /* 文字 */
+  --ink:         #E6EDF3;
+  --ink-2:       #9BA7B4;
+  --ink-3:       rgba(230, 237, 243, 0.45);
+
+  --mono: var(--font-mono);
+  --sans: var(--font-sans);
+
+  --nav-w: 240px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(1200px 500px at 85% -10%, rgba(245, 166, 35, 0.05), transparent 60%),
+    linear-gradient(var(--hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+
+::selection { background: var(--amber); color: #0D1117; }
+
+/* 滚动入场动画 —— 必须由 html.js 守卫 */
+html.js .reveal:not(.in) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.reveal {
+  transition: opacity var(--duration-slow) var(--ease-out),
+              transform var(--duration-slow) var(--ease-out);
+}
+
+/* ── 微标签语言 ─────────────────────────────────────────── */
+.mlabel {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.45;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.mlabel-amber { color: var(--amber); opacity: 0.8; }
+.mlabel-red   { color: var(--red);   opacity: 0.8; }
+.mlabel-green { color: var(--green); opacity: 0.75; }
+.mlabel-blue  { color: var(--blue);  opacity: 0.8; }
+
+/* ── 整体骨架 ───────────────────────────────────────────── */
+.shell {
+  display: grid;
+  grid-template-columns: var(--nav-w) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ════ 左侧导航栏 ════ */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  background: linear-gradient(180deg, #12171F 0%, #0F141B 100%);
+  border-right: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5) 0;
+  overflow: hidden;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-5) var(--space-5);
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: var(--space-4);
+}
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--amber);
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  background: var(--amber-soft);
+  box-shadow: 0 0 18px rgba(245, 166, 35, 0.25);
+  flex: none;
+}
+.brand-mark svg { display: block; }
+.brand-name {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.18em;
+  color: var(--ink);
+}
+.brand-sub {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+.nav-group-label {
+  padding: var(--space-3) var(--space-5) var(--space-2);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.35;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  margin: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-default),
+              color var(--duration-fast) var(--ease-default);
+  user-select: none;
+}
+.nav-item svg { flex: none; opacity: 0.7; }
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+}
+.nav-item.active {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+  color: var(--amber);
+}
+.nav-item.active svg { opacity: 1; }
+.nav-count {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--red-soft);
+  color: var(--red);
+  border: 1px solid rgba(255, 92, 92, 0.3);
+}
+.nav-item .nav-count.blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+  border-color: rgba(88, 166, 255, 0.3);
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding: var(--space-4) var(--space-5) 0;
+  border-top: 1px solid var(--hairline);
+}
+.sys-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  margin-bottom: var(--space-2);
+}
+.sys-line strong { color: var(--green); font-weight: var(--weight-medium); }
+
+/* 活跃指示点 pulse */
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  position: relative;
+  flex: none;
+}
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--green);
+  animation: pulse-ring 2s var(--ease-out) infinite;
+}
+.pulse-dot.amber { background: var(--amber); }
+.pulse-dot.amber::after { border-color: var(--amber); }
+.pulse-dot.red { background: var(--red); }
+.pulse-dot.red::after { border-color: var(--red); }
+
+@keyframes pulse-ring {
+  0%   { transform: scale(0.5); opacity: 0.9; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* ════ 主区域 ════ */
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 顶栏 ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  background: rgba(13, 17, 23, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+
+.wh-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-default);
+}
+.wh-switch:hover { border-color: var(--amber); }
+.wh-switch .wh-name { font-size: 13px; font-weight: var(--weight-medium); }
+.wh-caret { color: var(--ink-3); font-size: 10px; }
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+}
+.tab {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-default);
+}
+.tab:hover { color: var(--ink-2); background: rgba(255,255,255,0.03); }
+.tab.active {
+  color: var(--amber);
+  background: var(--amber-soft);
+  border-color: rgba(245, 166, 35, 0.35);
+}
+
+.top-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.clock {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.clock .clock-date {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  opacity: 0.45;
+  text-transform: uppercase;
+}
+
+.bell {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-default);
+}
+.bell:hover { border-color: var(--amber); }
+.bell-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--red);
+  color: #0D1117;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: var(--weight-bold);
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--canvas);
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+.avatar-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--amber), #C87A12);
+  color: #0D1117;
+  font-family: var(--mono);
+  font-weight: var(--weight-bold);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+.avatar-meta .a-name { font-size: 12px; font-weight: var(--weight-medium); line-height: 1.2; }
+.avatar-meta .a-role {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.45;
+}
+
+/* ── 主体网格 ── */
+.content {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.page-title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.02em;
+}
+.page-title .slash { color: var(--amber); font-family: var(--mono); font-weight: var(--weight-normal); }
+.page-desc { color: var(--ink-2); font-size: 13px; margin: var(--space-2) 0 0; max-width: 560px; }
+
+.head-actions { display: flex; gap: var(--space-3); }
+.btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline-strong);
+  background: var(--panel);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-default);
+}
+.btn:hover { color: var(--ink); border-color: var(--ink-3); }
+.btn-primary {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #0D1117;
+  font-weight: var(--weight-semibold);
+}
+.btn-primary:hover {
+  background: #FFB93F;
+  border-color: #FFB93F;
+  color: #0D1117;
+  box-shadow: 0 0 24px rgba(245, 166, 35, 0.35);
+}
+
+/* ── KPI 卡片行 ── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.kpi {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  overflow: hidden;
+  transition: border-color var(--duration-normal) var(--ease-default),
+              transform var(--duration-normal) var(--ease-default);
+}
+.kpi:hover { border-color: var(--hairline-strong); transform: translateY(-2px); }
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--amber), transparent 70%);
+  opacity: 0.7;
+}
+.kpi.k-green::before { background: linear-gradient(90deg, var(--green), transparent 70%); }
+.kpi.k-blue::before  { background: linear-gradient(90deg, var(--blue), transparent 70%); }
+.kpi.k-red::before   { background: linear-gradient(90deg, var(--red), transparent 70%); }
+.kpi.k-red {
+  border-color: rgba(255, 92, 92, 0.35);
+  background: linear-gradient(180deg, rgba(255, 92, 92, 0.08), var(--panel) 55%);
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+.kpi-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.k-green .kpi-icon { background: var(--green-soft); color: var(--green); }
+.k-blue  .kpi-icon { background: var(--blue-soft);  color: var(--blue); }
+.k-red   .kpi-icon { background: var(--red-soft);   color: var(--red); }
+
+.kpi-value {
+  font-family: var(--mono);
+  font-size: 34px;
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-value .unit {
+  font-size: 13px;
+  font-weight: var(--weight-normal);
+  opacity: 0.5;
+  margin-left: var(--space-2);
+  letter-spacing: 0.08em;
+}
+.kpi-label { margin-top: var(--space-2); font-size: 12px; color: var(--ink-2); }
+.kpi-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--hairline);
+}
+.trend {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.trend.up   { color: var(--green); background: var(--green-soft); }
+.trend.down { color: var(--red);   background: var(--red-soft); }
+.trend.flat { color: var(--blue);  background: var(--blue-soft); }
+.kpi-foot .mlabel { opacity: 0.35; }
+
+/* ── 面板通用 ── */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+.panel-title {
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+.panel-title .idx {
+  font-family: var(--mono);
+  color: var(--amber);
+  opacity: 0.7;
+  margin-right: var(--space-2);
+  font-weight: var(--weight-normal);
+}
+.panel-head .right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.panel-body { padding: var(--space-5); min-width: 0; }
+.panel-body.flush { padding: 0; }
+
+/* 两列布局 */
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+/* ════ 仓库区位热力图 ════ */
+.heatmap {
+  display: grid;
+  grid-template-columns: 28px repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+.hm-corner, .hm-col-label, .hm-row-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+.hm-cell {
+  position: relative;
+  aspect-ratio: 1.6 / 1;
+  border-radius: 4px;
+  border: 1px solid var(--hairline);
+  cursor: crosshair;
+  transition: transform var(--duration-fast) var(--ease-default),
+              border-color var(--duration-fast) var(--ease-default);
+}
+.hm-cell:hover {
+  transform: scale(1.12);
+  border-color: var(--amber);
+  z-index: 5;
+}
+/* 色深 = 占用率 */
+.hm-cell[data-occ^="9"], .hm-cell[data-occ^="8"] { background: rgba(245, 166, 35, 0.85); }
+.hm-cell[data-occ^="7"], .hm-cell[data-occ^="6"] { background: rgba(245, 166, 35, 0.55); }
+.hm-cell[data-occ^="5"], .hm-cell[data-occ^="4"] { background: rgba(245, 166, 35, 0.32); }
+.hm-cell[data-occ^="3"], .hm-cell[data-occ^="2"] { background: rgba(245, 166, 35, 0.16); }
+.hm-cell[data-occ^="1"], .hm-cell[data-occ="0"]  { background: rgba(255, 255, 255, 0.04); }
+.hm-cell.alert {
+  background: rgba(255, 92, 92, 0.55) !important;
+  border-color: rgba(255, 92, 92, 0.6);
+}
+.hm-cell.alert::after {
+  content: '!';
+  position: absolute;
+  top: 2px; right: 4px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--red);
+  font-weight: var(--weight-bold);
+}
+
+/* CSS-only tooltip */
+.hm-cell::before {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #0B0F14;
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding: 6px 9px;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-default),
+              transform var(--duration-fast) var(--ease-default);
+  z-index: 20;
+}
+.hm-cell:hover::before {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hm-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  flex-wrap: wrap;
+}
+.legend-scale {
+  display: flex;
+  gap: 3px;
+}
+.legend-scale i {
+  width: 22px;
+  height: 8px;
+  border-radius: 2px;
+  display: block;
+}
+
+/* ════ 低库存告警面板 ════ */
+.alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.alert-item {
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  transition: background var(--duration-fast) var(--ease-default);
+}
+.alert-item:hover { background: rgba(255, 255, 255, 0.03); }
+.alert-bar { border-radius: 2px; background: var(--red); }
+.alert-bar.amber { background: var(--amber); }
+.alert-bar.blue  { background: var(--blue); }
+.alert-title {
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.alert-title .time {
+  font-family: var(--mono);
+  font-size: 10px;
+  opacity: 0.45;
+  flex: none;
+}
+.alert-desc {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  opacity: 0.8;
+  margin-top: 3px;
+}
+.alert-desc b { color: var(--red); font-weight: var(--weight-medium); }
+.alert-desc b.amber { color: var(--amber); }
+.alert-desc b.blue  { color: var(--blue); }
+
+/* ════ 库存明细表 ════ */
+.table-wrap { overflow-x: auto; min-width: 0; }
+table.inv {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+.inv thead th {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.015);
+  white-space: nowrap;
+  font-weight: var(--weight-normal);
+}
+.inv tbody td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.inv tbody tr {
+  transition: background var(--duration-fast) var(--ease-default);
+}
+.inv tbody tr:hover { background: rgba(245, 166, 35, 0.05); }
+.inv tbody tr:hover td:first-child { box-shadow: inset 2px 0 0 var(--amber); }
+.inv .mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+}
+.inv .sku { color: var(--amber); opacity: 0.85; }
+.inv .pname { font-weight: var(--weight-medium); color: var(--ink); }
+.inv .num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink);
+}
+.inv .num.dim { color: var(--ink-2); }
+.inv .num.warn { color: var(--amber); }
+.inv .num.bad  { color: var(--red); }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid;
+  white-space: nowrap;
+}
+.tag-ok   { color: var(--green); border-color: rgba(61, 220, 132, 0.35);  background: var(--green-soft); }
+.tag-warn { color: var(--amber); border-color: rgba(245, 166, 35, 0.35);  background: var(--amber-soft); }
+.tag-bad  { color: var(--red);   border-color: rgba(255, 92, 92, 0.35);   background: var(--red-soft); }
+.tag-info { color: var(--blue);  border-color: rgba(88, 166, 255, 0.35);  background: var(--blue-soft); }
+.tag i {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor; display: block;
+}
+
+/* ════ 近 7 日出入库柱状图 ════ */
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-6);
+  height: 220px;
+  padding: var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--hairline);
+  background-image: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 54px,
+    rgba(255, 255, 255, 0.05) 54px,
+    rgba(255, 255, 255, 0.05) 55px
+  );
+}
+.chart-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  justify-content: flex-end;
+}
+.bar-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  width: 100%;
+  max-width: 74px;
+  height: 100%;
+  justify-content: center;
+}
+.bar {
+  flex: 1;
+  max-width: 22px;
+  border-radius: 3px 3px 0 0;
+  position: relative;
+  transform-origin: bottom;
+}
+.bar-in  { background: linear-gradient(180deg, var(--amber), rgba(245, 166, 35, 0.25)); }
+.bar-out { background: linear-gradient(180deg, var(--blue), rgba(88, 166, 255, 0.25)); }
+
+/* 柱状图入场增长动画（html.js 守卫） */
+html.js .chart .bar { transform: scaleY(0); }
+html.js .chart.in .bar {
+  transform: scaleY(1);
+  transition: transform 0.8s var(--ease-out);
+}
+.chart.in .bar-group:nth-child(1) .bar,
+.chart-col:nth-child(1) .bar { transition-delay: 0.05s; }
+.chart-col:nth-child(2) .bar { transition-delay: 0.12s; }
+.chart-col:nth-child(3) .bar { transition-delay: 0.19s; }
+.chart-col:nth-child(4) .bar { transition-delay: 0.26s; }
+.chart-col:nth-child(5) .bar { transition-delay: 0.33s; }
+.chart-col:nth-child(6) .bar { transition-delay: 0.40s; }
+.chart-col:nth-child(7) .bar { transition-delay: 0.47s; }
+
+.bar .bval {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-default);
+}
+.bar:hover .bval { opacity: 1; color: var(--ink); }
+
+.chart-x {
+  display: flex;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-2) 0;
+}
+.chart-x .cx {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+}
+.chart-x .cx.today { color: var(--amber); opacity: 1; }
+
+.chart-legend {
+  display: flex;
+  gap: var(--space-5);
+  align-items: center;
+}
+.cl {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+.cl i { width: 10px; height: 10px; border-radius: 2px; display: block; }
+
+/* ════ 今日待收货时间线 ════ */
+.timeline {
+  position: relative;
+  padding-left: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--amber), var(--hairline) 85%);
+}
+.tl-item { position: relative; }
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--space-6) + 1px);
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 2px solid var(--ink-3);
+}
+.tl-item.done::before  { border-color: var(--green); background: var(--green); }
+.tl-item.now::before   { border-color: var(--amber); background: var(--amber); box-shadow: 0 0 12px rgba(245, 166, 35, 0.6); }
+.tl-item.pending::before { border-color: var(--blue); }
+.tl-time {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+}
+.tl-title { font-size: 12px; font-weight: var(--weight-medium); margin-top: 3px; }
+.tl-desc {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* ════ 底部状态栏 ════ */
+.statusbar {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--hairline);
+  background: rgba(13, 17, 23, 0.6);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  flex-wrap: wrap;
+}
+.statusbar .sep { opacity: 0.3; }
+.statusbar .grow { margin-left: auto; }
+.statusbar b { color: var(--green); font-weight: var(--weight-medium); }
+.statusbar .sb-amber { color: var(--amber); }
+
+/* ════ 响应式（防横向溢出） ════ */
+@media (max-width: 1280px) {
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-2  { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: relative;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: var(--space-3);
+  }
+  .brand { border-bottom: none; margin: 0; padding: 0 var(--space-3); }
+  .nav-group-label, .sidebar-foot { display: none; }
+  .nav-item { padding: var(--space-2) var(--space-3); }
+  .content { padding: var(--space-4); }
+}
+@media (max-width: 640px) {
+  .kpi-row { grid-template-columns: minmax(0, 1fr); }
+  .topbar  { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+  .tabs    { order: 5; width: 100%; margin-left: 0; overflow-x: auto; }
+  .kpi-value { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ═══════════ 左侧导航 ═══════════ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F5A623" stroke-width="1.6">
+          <rect x="2.5" y="2.5" width="6" height="6"></rect>
+          <rect x="11.5" y="2.5" width="6" height="6"></rect>
+          <rect x="2.5" y="11.5" width="6" height="6"></rect>
+          <rect x="11.5" y="11.5" width="6" height="6"></rect>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">OPSDECK</div>
+        <div class="brand-sub">Warehouse OS</div>
+      </div>
+    </div>
+
+    <div class="nav-group-label">[ OPERATIONS ]</div>
+    <a class="nav-item active" href="#overview">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="1.5" y="1.5" width="5.5" height="5.5"></rect>
+        <rect x="9" y="1.5" width="5.5" height="5.5"></rect>
+        <rect x="1.5" y="9" width="5.5" height="5.5"></rect>
+        <rect x="9" y="9" width="5.5" height="5.5"></rect>
+      </svg>
+      运营总览
+    </a>
+    <a class="nav-item" href="#inventory">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 5.5 8 2l6 3.5v5L8 14 2 10.5z"></path>
+        <path d="M2 5.5 8 9l6-3.5M8 9v5"></path>
+      </svg>
+      库存明细
+      <span class="nav-count blue">128K</span>
+    </a>
+    <a class="nav-item" href="#inout">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 5h9M8.5 2 11.5 5 8.5 8"></path>
+        <path d="M14 11H5M7.5 8 4.5 11 7.5 14"></path>
+      </svg>
+      出入库作业
+    </a>
+    <a class="nav-item" href="#alerts">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M8 1.5 15 14H1z"></path>
+        <path d="M8 6v3.5M8 11.5v.5"></path>
+      </svg>
+      告警中心
+      <span class="nav-count">3</span>
+    </a>
+
+    <div class="nav-group-label">[ SYSTEM ]</div>
+    <a class="nav-item" href="#reports">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 14V2h8l4 4v8z"></path>
+        <path d="M10 2v4h4M5 9h6M5 11.5h4"></path>
+      </svg>
+      报表中心
+    </a>
+    <a class="nav-item" href="#suppliers">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="8" cy="5" r="2.5"></circle>
+        <path d="M2.5 14c0-3 2.5-5 5.5-5s5.5 2 5.5 5"></path>
+      </svg>
+      供应商管理
+    </a>
+    <a class="nav-item" href="#settings">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="8" cy="8" r="2.2"></circle>
+        <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"></path>
+      </svg>
+      系统设置
+    </a>
+
+    <div class="sidebar-foot">
+      <div class="sys-line"><span class="pulse-dot"></span><span>主节点 · <strong>ONLINE</strong></span></div>
+      <div class="sys-line"><span class="pulse-dot amber"></span><span>WMS-GW 延迟 42ms</span></div>
+      <div class="sys-line"><span class="mlabel">[ BUILD 2.8.1 / X64 ]</span></div>
+    </div>
+  </aside>
+
+  <!-- ═══════════ 主区域 ═══════════ -->
+  <div class="main">
+
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="wh-switch" title="切换仓库">
+        <span class="pulse-dot amber"></span>
+        <span class="mlabel mlabel-amber">[ WH-01 ]</span>
+        <span class="wh-name">华东中心仓 · 上海青浦</span>
+        <span class="wh-caret">▼</span>
+      </div>
+
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="总览">总览</button>
+        <button class="tab" data-tab="库存">库存</button>
+        <button class="tab" data-tab="报表">报表</button>
+      </nav>
+
+      <div class="top-right">
+        <div class="clock">
+          <span id="clock-time">10:24:07</span>
+          <span class="clock-date" id="clock-date">2026-12-16 WED</span>
+        </div>
+        <div class="bell" title="告警通知">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="var(--ink-2)" stroke-width="1.5">
+            <path d="M4 6.5a4 4 0 0 1 8 0c0 3 1 4 1.5 4.5h-11C3 10.5 4 9.5 4 6.5z"></path>
+            <path d="M6.5 13.5a1.6 1.6 0 0 0 3 0"></path>
+          </svg>
+          <span class="bell-count">3</span>
+        </div>
+        <div class="avatar">
+          <div class="avatar-badge">陈</div>
+          <div class="avatar-meta">
+            <div class="a-name">陈立衡</div>
+            <div class="a-role">Ops Manager</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主体内容 -->
+    <main class="content" id="overview">
+
+      <!-- 页面标题 -->
+      <section class="page-head reveal">
+        <div>
+          <div class="mlabel mlabel-amber">[ CONTROL ROOM / WAREHOUSE INTELLIGENCE ]</div>
+          <h1 class="page-title"><span class="slash">/</span> 智能仓储与库存运营中枢</h1>
+          <p class="page-desc">实时汇聚 4 个仓区、312 个库位的库存状态与作业流。数据每 30 秒自动同步，异常指标触发即时告警。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn">/ 导出报表</button>
+          <button class="btn">/ 扫码入库</button>
+          <button class="btn btn-primary">+ 新建调拨单</button>
+        </div>
+      </section>
+
+      <!-- ① KPI 卡片行 -->
+      <section class="kpi-row reveal">
+        <article class="kpi">
+          <div class="kpi-top">
+            <div class="kpi-icon">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M2 5.5 8 2l6 3.5v5L8 14 2 10.5z"></path><path d="M8 9v5M2 5.5 8 9l6-3.5"></path>
+              </svg>
+            </div>
+            <span class="mlabel">[ STOCK-TOTAL ]</span>
+          </div>
+          <div class="kpi-value"><span class="count" data-target="128460">0</span><span class="unit">件</span></div>
+          <div class="kpi-label">库存总量 · 全仓在库商品件数</div>
+          <div class="kpi-foot">
+            <span class="trend up">▲ 3.2%</span>
+            <span class="mlabel">较上周 124,480</span>
+          </div>
+        </article>
+
+        <article class="kpi k-green">
+          <div class="kpi-top">
+            <div class="kpi-icon">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 5H5M8 2 5 5l3 3"></path><path d="M2 11h9M8 8l3 3-3 3"></path>
+              </svg>
+            </div>
+            <span class="mlabel">[ OUTBOUND-TODAY ]</span>
+          </div>
+          <div class="kpi-value"><span class="count" data-target="2317">0</span><span class="unit">单</span></div>
+          <div class="kpi-label">今日出库 · 已完成拣货与发运订单</div>
+          <div class="kpi-foot">
+            <span class="trend up">▲ 8.7%</span>
+            <span class="mlabel">达成日目标 2,600 的 89%</span>
+          </div>
+        </article>
+
+        <article class="kpi k-blue">
+          <div class="kpi-top">
+            <div class="kpi-icon">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="8" cy="8" r="6"></circle><path d="M8 4.5V8l2.5 1.5"></path>
+              </svg>
+            </div>
+            <span class="mlabel">[ TURNOVER-RATE ]</span>
+          </div>
+          <div class="kpi-value"><span class="count" data-target="8.4" data-decimals="1">0</span><span class="unit">次/年</span></div>
+          <div class="kpi-label">库存周转率 · 近 30 日滚动口径</div>
+          <div class="kpi-foot">
+            <span class="trend flat">● 持平</span>
+            <span class="mlabel">行业基准 7.2</span>
+          </div>
+        </article>
+
+        <article class="kpi k-red">
+          <div class="kpi-top">
+            <div class="kpi-icon">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M8 1.5 15 14H1z"></path><path d="M8 6v3.5M8 11.5v.5"></path>
+              </svg>
+            </div>
+            <span class="mlabel mlabel-red">[ STOCKOUT-ALERT ]</span>
+          </div>
+          <div class="kpi-value" style="color: var(--red);"><span class="count" data-target="23">0</span><span class="unit">个 SKU</span></div>
+          <div class="kpi-label">缺货 SKU · 已跌破安全库存线</div>
+          <div class="kpi-foot">
+            <span class="trend down">▼ 需处理</span>
+            <span class="mlabel">5 个为 A 类高周转商品</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- ② 热力图 + ④ 告警面板 -->
+      <section class="grid-2 reveal">
+
+        <!-- 仓库区位热力图 -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title"><span class="idx">02</span>仓库区位热力图</h2>
+            <span class="mlabel">[ ZONE A-D / BAY 1-8 / OCCUPANCY ]</span>
+            <div class="right">
+              <span class="mlabel mlabel-green">● 实时</span>
+              <span class="mlabel">312 库位 · 平均占用 68%</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="heatmap">
+              <div class="hm-corner"></div>
+              <div class="hm-col-label">1</div><div class="hm-col-label">2</div>
+              <div class="hm-col-label">3</div><div class="hm-col-label">4</div>
+              <div class="hm-col-label">5</div><div class="hm-col-label">6</div>
+              <div class="hm-col-label">7</div><div class="hm-col-label">8</div>
+
+              <div class="hm-row-label">A</div>
+              <div class="hm-cell" data-occ="92" data-tip="[ZONE A-1] 占用 92% · 1,842 件"></div>
+              <div class="hm-cell" data-occ="87" data-tip="[ZONE A-2] 占用 87% · 1,610 件"></div>
+              <div class="hm-cell" data-occ="64" data-tip="[ZONE A-3] 占用 64% · 1,205 件"></div>
+              <div class="hm-cell" data-occ="41" data-tip="[ZONE A-4] 占用 41% · 742 件"></div>
+              <div class="hm-cell" data-occ="78" data-tip="[ZONE A-5] 占用 78% · 1,433 件"></div>
+              <div class="hm-cell alert" data-occ="96" data-tip="[ZONE A-6] 占用 96% · 拥堵预警"></div>
+              <div class="hm-cell" data-occ="55" data-tip="[ZONE A-7] 占用 55% · 986 件"></div>
+              <div class="hm-cell" data-occ="23" data-tip="[ZONE A-8] 占用 23% · 388 件"></div>
+
+              <div class="hm-row-label">B</div>
+              <div class="hm-cell" data-occ="76" data-tip="[ZONE B-1] 占用 76% · 1,388 件"></div>
+              <div class="hm-cell" data-occ="82" data-tip="[ZONE B-2] 占用 82% · 1,507 件"></div>
+              <div class="hm-cell" data-occ="91" data-tip="[ZONE B-3] 占用 91% · 1,721 件"></div>
+              <div class="hm-cell" data-occ="58" data-tip="[ZONE B-4] 占用 58% · 1,044 件"></div>
+              <div class="hm-cell" data-occ="34" data-tip="[ZONE B-5] 占用 34% · 602 件"></div>
+              <div class="hm-cell" data-occ="47" data-tip="[ZONE B-6] 占用 47% · 836 件"></div>
+              <div class="hm-cell" data-occ="69" data-tip="[ZONE B-7] 占用 69% · 1,229 件"></div>
+              <div class="hm-cell" data-occ="88" data-tip="[ZONE B-8] 占用 88% · 1,623 件"></div>
+
+              <div class="hm-row-label">C</div>
+              <div class="hm-cell" data-occ="12" data-tip="[ZONE C-1] 占用 12% · 205 件"></div>
+              <div class="hm-cell" data-occ="28" data-tip="[ZONE C-2] 占用 28% · 497 件"></div>
+              <div class="hm-cell" data-occ="63" data-tip="[ZONE C-3] 占用 63% · 1,118 件"></div>
+              <div class="hm-cell" data-occ="74" data-tip="[ZONE C-4] 占用 74% · 1,326 件"></div>
+              <div class="hm-cell alert" data-occ="98" data-tip="[ZONE C-5] 占用 98% · 满仓预警"></div>
+              <div class="hm-cell" data-occ="52" data-tip="[ZONE C-6] 占用 52% · 921 件"></div>
+              <div class="hm-cell" data-occ="37" data-tip="[ZONE C-7] 占用 37% · 649 件"></div>
+              <div class="hm-cell" data-occ="19" data-tip="[ZONE C-8] 占用 19% · 327 件"></div>
+
+              <div class="hm-row-label">D</div>
+              <div class="hm-cell" data-occ="66" data-tip="[ZONE D-1] 占用 66% · 1,174 件"></div>
+              <div class="hm-cell" data-occ="43" data-tip="[ZONE D-2] 占用 43% · 762 件"></div>
+              <div class="hm-cell" data-occ="25" data-tip="[ZONE D-3] 占用 25% · 441 件"></div>
+              <div class="hm-cell" data-occ="71" data-tip="[ZONE D-4] 占用 71% · 1,268 件"></div>
+              <div class="hm-cell" data-occ="84" data-tip="[ZONE D-5] 占用 84% · 1,519 件"></div>
+              <div class="hm-cell" data-occ="59" data-tip="[ZONE D-6] 占用 59% · 1,043 件"></div>
+              <div class="hm-cell" data-occ="31" data-tip="[ZONE D-7] 占用 31% · 546 件"></div>
+              <div class="hm-cell" data-occ="49" data-tip="[ZONE D-8] 占用 49% · 871 件"></div>
+            </div>
+
+            <div class="hm-legend">
+              <span class="mlabel">占用率</span>
+              <div class="legend-scale">
+                <i style="background: rgba(255,255,255,0.04);"></i>
+                <i style="background: rgba(245,166,35,0.16);"></i>
+                <i style="background: rgba(245,166,35,0.32);"></i>
+                <i style="background: rgba(245,166,35,0.55);"></i>
+                <i style="background: rgba(245,166,35,0.85);"></i>
+              </div>
+              <span class="mlabel">0% → 100%</span>
+              <span class="mlabel mlabel-red" style="margin-left: auto;">■ 拥堵 / 满仓预警 ×2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 低库存告警面板 -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title"><span class="idx">04</span>低库存告警</h2>
+            <div class="right"><span class="mlabel mlabel-red">● 5 条待处理</span></div>
+          </div>
+          <div class="panel-body">
+            <div class="alert-list">
+              <div class="alert-item">
+                <div class="alert-bar"></div>
+                <div>
+                  <div class="alert-title"><span>真无线降噪耳机 Pro</span><span class="time">10:12</span></div>
+                  <div class="alert-desc">[SKU-2847] 在库 <b>38</b> · 安全线 120 · A 类高周转</div>
+                </div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-bar"></div>
+                <div>
+                  <div class="alert-title"><span>87 键机械键盘 · 茶轴</span><span class="time">09:47</span></div>
+                  <div class="alert-desc">[SKU-1193] 在库 <b>12</b> · 安全线 80 · 已触发紧急补货</div>
+                </div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-bar amber"></div>
+                <div>
+                  <div class="alert-title"><span>显示器支架 · 气动臂</span><span class="time">09:31</span></div>
+                  <div class="alert-desc">[SKU-3306] 在库 <b class="amber">67</b> · 安全线 90 · 预计 2.4 天售罄</div>
+                </div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-bar amber"></div>
+                <div>
+                  <div class="alert-title"><span>USB-C 多功能扩展坞 8 合 1</span><span class="time">08:58</span></div>
+                  <div class="alert-desc">[SKU-4521] 在库 <b class="amber">54</b> · 安全线 75 · 采购单待审批</div>
+                </div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-bar blue"></div>
+                <div>
+                  <div class="alert-title"><span>人体工学办公椅 · 网布款</span><span class="time">08:22</span></div>
+                  <div class="alert-desc">[SKU-5188] 在库 <b class="blue">29</b> · 安全线 40 · 补货在途 200 件</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ③ 库存明细表 -->
+      <section class="panel reveal" id="inventory">
+        <div class="panel-head">
+          <h2 class="panel-title"><span class="idx">03</span>库存明细</h2>
+          <span class="mlabel">[ SKU LEDGER / REALTIME SNAPSHOT ]</span>
+          <div class="right">
+            <button class="btn" style="padding: 6px 12px;">/ 筛选</button>
+            <button class="btn" style="padding: 6px 12px;">/ 全部 SKU (2,847)</button>
+          </div>
+        </div>
+        <div class="panel-body flush">
+          <div class="table-wrap">
+            <table class="inv">
+              <thead>
+                <tr>
+                  <th>SKU 编码</th>
+                  <th>商品名称</th>
+                  <th>库位</th>
+                  <th style="text-align:right;">在库</th>
+                  <th style="text-align:right;">在途</th>
+                  <th style="text-align:right;">安全库存</th>
+                  <th style="text-align:right;">7 日销量</th>
+                  <th>状态</th>
+                  <th>最后变动</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono sku">SKU-2847</td>
+                  <td class="pname">真无线降噪耳机 Pro · 黑</td>
+                  <td class="mono">[ZONE A-3]</td>
+                  <td class="num bad">38</td>
+                  <td class="num dim">200</td>
+                  <td class="num dim">120</td>
+                  <td class="num">412</td>
+                  <td><span class="tag tag-bad"><i></i>缺货</span></td>
+                  <td class="mono">12-16 10:12</td>
+                </tr>
+                <tr>
+                  <td class="mono sku">SKU-1193</td>
+                  <td class="pname">87 键机械键盘 · 茶轴 · 白</td>
+                  <td class="mono">[ZONE B-1]</td>
+                  <td class="num bad">12</td>
+                  <td class="num dim">0</td>
+                  <td class="num dim">80</td>
+                  <td class="num">226</td>
+                  <td><span class="tag tag-bad"><i></i>缺货</span></td>
+                  <td class="mono">12-16 09:47</td>
+                </tr>
+                <tr>
+                  <td class="mono sku">SKU-3306</td>
+                  <td class="pname">显示器支架 · 气动臂 · 银</td>
+                  <td class="mono">[ZONE C-4]</td>
+                  <td class="num warn">67</td>
+                  <td class="num dim">150</td>
+                  <td class="num dim">90</td>
+                  <td class="num">193</td>
+                  <td><span class="tag tag-warn"><i></i>预警</span></td>
+                  <td class="mono">12-16 09:31</td>
+                </tr>
+                <tr>
+                  <td class="mono sku">SKU-4521</td>
+                  <td class="pname">USB-C 多功能扩展坞 8 合 1</td>
+                  <td class="mono">[ZONE A-7]</td>
+                  <td class="num warn">54</td>
+                  <td class="num dim">300</td>
+                  <td class="num dim">75</td>
+                  <td class="num">168</td>
+                  <td><span class="tag tag-warn"><i></i>预警</span></td>
+                  <td class="mono">12-16 08:58</td>
+                </tr>
+                <tr>
+                  <td class="mono sku">SKU-5188</td>
+                  <td class="pname">人体工学办公椅 · 网布 · 灰</td>
+                  <td class="mono">[ZONE D-2]</td>
+                  <td class="num warn">29</td>
+                  <td class="num dim">200</td>
+                  <td class="num dim">40</td>
+                  <td class="num">84</td>
+                  <td><span class="tag tag-warn"><i></i>预警</span></td>
+                  <td class="mono">12-16 08:22</td>
+                </tr>
+                <tr>
+                  <td class="mono sku">SKU-0762</td>
+                  <td class="pname">27 英寸 4K 显示器 · IPS</td>
+                  <td class="mono">[ZONE B-5]</td>
+                  <td class="num">486</td>
+                  <td class="num dim">120</td>
+                  <td class="num dim">150</td>
+                  <td class="num">297</td>
+                  <td><span class="tag tag-ok"><i></i>充足</span></td>
+                  <td class="mono">12-16 07:40</td>
+                </tr>
+                <tr>
+                  <td class="mono sku">SKU-6034</td>
+                  <td class="pname">便携蓝牙音箱 · IPX7 防水</td>
+                  <td class="mono">[ZONE C-2]</td>
+                  <td class="num">1,245</td>
+                  <td class="num dim">0</td>
+                  <td class="num dim">300</td>
+                  <td class="num">356</td>
+                  <td><span class="tag tag-ok"><i></i>充足</span></td>
+                  <td class="mono">12-15 22:18</td>
+                </tr>
+                <tr>
+                  <td class="mono sku">SKU-2210</td>
+                  <td class="pname">无线充电底座 · 15W 快充</td>
+                  <td class="mono">[ZONE A-2]</td>
+                  <td class="num">2,038</td>
+                  <td class="num dim">500</td>
+                  <td class="num dim">400</td>
+                  <td class="num">612</td>
+                  <td><span class="tag tag-ok"><i></i>充足</span></td>
+                  <td class="mono">12-15 20:05</td>
+                </tr>
+                <tr>
+                  <td class="mono sku">SKU-8845</td>
+                  <td class="pname">固态移动硬盘 2TB · USB4</td>
+                  <td class="mono">[ZONE D-6]</td>
+                  <td class="num">318</td>
+                  <td class="num dim">240</td>
+                  <td class="num dim">100</td>
+                  <td class="num">141</td>
+                  <td><span class="tag tag-ok"><i></i>充足</span></td>
+                  <td class="mono">12-15 18:33</td>
+                </tr>
+                <tr>
+                  <td class="mono sku">SKU-9917</td>
+                  <td class="pname">机械键盘手托 · 记忆棉</td>
+                  <td class="mono">[ZONE B-8]</td>
+                  <td class="num">874</td>
+                  <td class="num dim">0</td>
+                  <td class="num dim">200</td>
+                  <td class="num">95</td>
+                  <td><span class="tag tag-info"><i></i>在途补货</span></td>
+                  <td class="mono">12-15 16:47</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ⑤ 柱状图 + ⑥ 时间线 -->
+      <section class="grid-2 reveal" id="inout">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title"><span class="idx">05</span>近 7 日出入库统计</h2>
+            <span class="mlabel">[ INBOUND / OUTBOUND · UNIT: ORDERS ]</span>
+            <div class="right">
+              <div class="chart-legend">
+                <span class="cl"><i style="background: var(--amber);"></i>入库</span>
+                <span class="cl"><i style="background: var(--blue);"></i>出库</span>
+              </div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart">
+              <div class="chart-col">
+                <div class="bar-group">
+                  <div class="bar bar-in"  style="height: 62%;"><span class="bval">1,842</span></div>
+                  <div class="bar bar-out" style="height: 71%;"><span class="bval">2,105</span></div>
+                </div>
+              </div>
+              <div class="chart-col">
+                <div class="bar-group">
+                  <div class="bar bar-in"  style="height: 55%;"><span class="bval">1,633</span></div>
+                  <div class="bar bar-out" style="height: 64%;"><span class="bval">1,907</span></div>
+                </div>
+              </div>
+              <div class="chart-col">
+                <div class="bar-group">
+                  <div class="bar bar-in"  style="height: 78%;"><span class="bval">2,318</span></div>
+                  <div class="bar bar-out" style="height: 69%;"><span class="bval">2,044</span></div>
+                </div>
+              </div>
+              <div class="chart-col">
+                <div class="bar-group">
+                  <div class="bar bar-in"  style="height: 47%;"><span class="bval">1,396</span></div>
+                  <div class="bar bar-out" style="height: 82%;"><span class="bval">2,437</span></div>
+                </div>
+              </div>
+              <div class="chart-col">
+                <div class="bar-group">
+                  <div class="bar bar-in"  style="height: 66%;"><span class="bval">1,961</span></div>
+                  <div class="bar bar-out" style="height: 74%;"><span class="bval">2,198</span></div>
+                </div>
+              </div>
+              <div class="chart-col">
+                <div class="bar-group">
+                  <div class="bar bar-in"  style="height: 88%;"><span class="bval">2,615</span></div>
+                  <div class="bar bar-out" style="height: 91%;"><span class="bval">2,702</span></div>
+                </div>
+              </div>
+              <div class="chart-col">
+                <div class="bar-group">
+                  <div class="bar bar-in"  style="height: 58%;"><span class="bval">1,724</span></div>
+                  <div class="bar bar-out" style="height: 78%;"><span class="bval">2,317</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="chart-x">
+              <div class="cx">12-10</div>
+              <div class="cx">12-11</div>
+              <div class="cx">12-12</div>
+              <div class="cx">12-13</div>
+              <div class="cx">12-14</div>
+              <div class="cx">12-15</div>
+              <div class="cx today">今日</div>
+            </div>
+            <div style="display:flex; gap: var(--space-6); margin-top: var(--space-5); flex-wrap: wrap;">
+              <div>
+                <div class="mlabel">[ 7D INBOUND TOTAL ]</div>
+                <div class="kpi-value" style="font-size: 22px; margin-top: 4px;">13,489<span class="unit">单</span></div>
+              </div>
+              <div>
+                <div class="mlabel">[ 7D OUTBOUND TOTAL ]</div>
+                <div class="kpi-value" style="font-size: 22px; margin-top: 4px; color: var(--blue);">15,710<span class="unit">单</span></div>
+              </div>
+              <div>
+                <div class="mlabel">[ NET FLOW ]</div>
+                <div class="kpi-value" style="font-size: 22px; margin-top: 4px; color: var(--red);">-2,221<span class="unit">单</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 今日待收货时间线 -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title"><span class="idx">06</span>今日待收货</h2>
+            <div class="right"><span class="mlabel mlabel-blue">● 4 批次计划</span></div>
+          </div>
+          <div class="panel-body">
+            <div class="timeline">
+              <div class="tl-item done">
+                <div class="tl-time">07:30</div>
+                <div class="tl-title">顺丰供应链 · 华东干线</div>
+                <div class="tl-desc">PO-2612-0417 · 342 件 · 已完成质检上架 [ZONE B-3]</div>
+              </div>
+              <div class="tl-item done">
+                <div class="tl-time">09:15</div>
+                <div class="tl-title">京东物流 · 电子配件专车</div>
+                <div class="tl-desc">PO-2612-0421 · 128 箱 · 已签收待上架 [DOCK-2]</div>
+              </div>
+              <div class="tl-item now">
+                <div class="tl-time">11:00 <span class="mlabel mlabel-amber">← 当前</span></div>
+                <div class="tl-title">安克创新 · 补货批次 #48</div>
+                <div class="tl-desc">PO-2612-0433 · 1,200 件 · 车辆在途 · 预计 10:52 到仓</div>
+              </div>
+              <div class="tl-item pending">
+                <div class="tl-time">14:30</div>
+                <div class="tl-title">得力集团 · 办公耗材季度补</div>
+                <div class="tl-desc">PO-2612-0440 · 856 件 · 已排期 · 月台 DOCK-1</div>
+              </div>
+              <div class="tl-item pending">
+                <div class="tl-time">17:00</div>
+                <div class="tl-title">跨境电商退货回流 · 批次 R-22</div>
+                <div class="tl-desc">RMA-2612-0108 · 97 件 · 待质检分拣 · 逆向物流区</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ⑦ 底部状态栏 -->
+    <footer class="statusbar">
+      <span><b>● 系统正常</b></span>
+      <span class="sep">|</span>
+      <span>数据同步于 <span class="sb-amber">10:24</span></span>
+      <span class="sep">|</span>
+      <span>v2.8.1</span>
+      <span class="sep">|</span>
+      <span>WMS-GW 42ms</span>
+      <span class="sep">|</span>
+      <span>DB-CLUSTER 3/3 NODES</span>
+      <span class="grow mlabel">[ OPSDECK © 2026 · EAST-CHINA DC-01 ]</span>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── 实时时钟 ─────────────────────────────── */
+  var timeEl = document.getElementById('clock-time');
+  var dateEl = document.getElementById('clock-date');
+  var WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function tick() {
+    var d = new Date();
+    if (timeEl) {
+      timeEl.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    }
+    if (dateEl) {
+      dateEl.textContent = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+        ' ' + WEEK[d.getDay()];
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ── Tab 切换（高亮即可） ─────────────────── */
+  var tabWrap = document.getElementById('tabs');
+  if (tabWrap) {
+    tabWrap.addEventListener('click', function (e) {
+      var btn = e.target.closest('.tab');
+      if (!btn) return;
+      tabWrap.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
+      btn.classList.add('active');
+    });
+  }
+
+  /* ── KPI 数字 count-up ────────────────────── */
+  function countUp(el) {
+    var target = parseFloat(el.getAttribute('data-target') || '0');
+    var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+    var duration = 1400;
+    var start = null;
+
+    function format(v) {
+      return v.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      // ease-out cubic
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = format(target * eased);
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = format(target);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function runCounters(scope) {
+    (scope || document).querySelectorAll('.count').forEach(function (el) {
+      if (el.dataset.done === '1') return;
+      el.dataset.done = '1';
+      countUp(el);
+    });
+  }
+
+  /* ── 滚动入场动画（html.js 守卫 + 兜底） ──── */
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+
+  function revealAll() {
+    revealEls.forEach(function (el) { el.classList.add('in'); });
+    runCounters(document);
+  }
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          runCounters(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealEls.forEach(function (el) { io.observe(el); });
+
+    /* 兜底：若 2.5s 后仍有未入场元素，全量显示 */
+    setTimeout(revealAll, 2500);
+  } else {
+    revealAll();
+  }
+})();
+</script>
+
+</body>
+</html>

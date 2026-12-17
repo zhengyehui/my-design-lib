@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 页面灵感画廊
-description: 245 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
+description: 248 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
 sidebar: false
 ---
 
@@ -2250,6 +2250,33 @@ const pages = [
     colors: ['#F5F1E7', '#1C2B26', '#B08D57'],
     rating: 9.2,
     description: '精品商事律所落地页——编辑式权威排版：衬线字标吸顶页眉 + 巨型衬线 Hero（斜体强调词 + 发丝线元数据行）+ 深墨绿 count-up 数据带 + 01–05 编号业务领域行（hover 铜色侧条）+ 案件成果编辑表（mono 案号）+ 合伙人字母组合卡 + 超大斜体 pull-quote + 深色咨询表单带 + FAQ 手风琴 + 巨型字标页脚',
+  },
+  {
+    id: 'heartwood-joinery',
+    title: 'HEARTWOOD 精工木作',
+    category: 'portfolio',
+    tags: ['木作工坊', '榫卯', '纯CSS木纹', '匠人作品集', '暖色纸质'],
+    colors: ['#F5F3F0', '#0C0C0C', '#6B4226'],
+    rating: 9.3,
+    description: '全手工榫卯定制家具匠人作品集——四种纯 CSS 木纹变量（白橡/黑胡桃/樱桃/榆木多层 repeating-linear-gradient 纹理）+ 木料样板横条 + NO.001–004 编号作品条目（榫型微标签 + 制作笔记）+ 深色四道工序区（描边镂空大编号 + 工具 chips）+ 木料规格卡（产地/Janka 硬度/纹理）+ 匠人履历 count-up + 四步定制流程 + 巨型字标页脚',
+  },
+  {
+    id: 'opsdeck',
+    title: 'OPSDECK 智能仓储与库存运营中枢',
+    category: 'app',
+    tags: ['仓储管理', '暗色仪表盘', '数据可视化', '热力图', '工业 UI'],
+    colors: ['#0D1117', '#161B22', '#F5A623'],
+    rating: 9.2,
+    description: '暗色仓储运营仪表盘（GitHub Dark 工业配色）——KPI count-up 四格统计行 + 仓库区位纯 CSS 热力图（A-D×1-8 库位占用矩阵 + 渐变图例）+ 低库存告警流 + SKU 库存明细表（状态 pill）+ 近 7 日出入库 CSS 双色柱状图 + 今日待收货 + 系统实况状态栏（ONLINE 呼吸点/延迟/版本号）',
+  },
+  {
+    id: 'marginalia-press',
+    title: 'MARGINALIA PRESS 独立出版社',
+    category: 'content',
+    tags: ['出版', '书籍目录', '三主题切换', '编辑排版', '纸质纹理'],
+    colors: ['#F2EDE2', '#1A1512', '#B4432E'],
+    rating: 9.4,
+    description: '独立思想出版社书籍目录——Morning/Noon/Night 三主题一键换肤 + SVG 噪点纸纹 + 括号 mono 标签系统 + Open Book 对开书摘查看器（翻页 + 粉/黄荧光笔）+ 边注批注 + 8 册 CSS 立体书封书架（4 种封面装饰变体 + hover 立起 + 分类筛选）+ 出版人自述双栏首字下沉 + 四步造书工艺行 + 深色影像/音频区 + count-up 数据带 + 巨型描边字标页脚',
   },
 ]
 

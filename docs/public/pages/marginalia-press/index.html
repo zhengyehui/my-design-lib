@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="morning">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARGINALIA PRESS — An independent press for ideas</title>
+<meta name="description" content="MARGINALIA PRESS 边注文库 — an independent publisher of books about systems, craft, society and science. Browse the catalog, read an excerpt, watch the films.">
+<link rel="stylesheet" href="/tokens/tokens.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   MARGINALIA PRESS — 边注文库
+   Independent ideas press · paper grain / bracket labels /
+   three themes (Morning · Noon · Night) / open-book viewer
+   ============================================================ */
+
+:root{
+  /* paper & ink — swapped wholesale per theme */
+  --paper:#F2EDE2;
+  --paper-2:#EAE3D3;
+  --ink:#1A1512;
+  --ink-2:#5C5147;
+  --accent:#B4432E;
+  --accent-soft:rgba(180,67,46,.12);
+  --gold:#9A7442;
+  --hair:rgba(26,21,18,.16);
+  --hair-strong:rgba(26,21,18,.42);
+  --night:#141210;            /* dark block bg */
+  --night-ink:#EDE6D8;
+  --mark-pink:rgba(226,148,160,.45);
+  --mark-yellow:rgba(233,196,106,.5);
+  --serif:'Fraunces','Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  --gutter:clamp(20px,5vw,72px);
+  --maxw:1340px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+html[data-theme="noon"]{
+  --paper:#F8F6F1;
+  --paper-2:#EFECE4;
+  --ink:#15130F;
+  --ink-2:#57514A;
+  --accent:#2E4B7A;
+  --accent-soft:rgba(46,75,122,.12);
+  --gold:#7A6A4F;
+  --hair:rgba(21,19,15,.15);
+  --hair-strong:rgba(21,19,15,.4);
+  --night:#1B2735;
+  --night-ink:#E7E9EC;
+}
+html[data-theme="night"]{
+  --paper:#0F1216;
+  --paper-2:#161B21;
+  --ink:#EDE6D8;
+  --ink-2:#9D968A;
+  --accent:#E8A33D;
+  --accent-soft:rgba(232,163,61,.14);
+  --gold:#C9A96A;
+  --hair:rgba(237,230,216,.16);
+  --hair-strong:rgba(237,230,216,.4);
+  --night:#080A0D;
+  --night-ink:#EDE6D8;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:var(--text-base,16px);
+  line-height:var(--leading-relaxed,1.75);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  transition:background .5s var(--ease),color .5s var(--ease);
+}
+/* paper grain */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:2000;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity:.16;mix-blend-mode:multiply;
+}
+html[data-theme="night"] body::before{mix-blend-mode:soft-light;opacity:.1}
+
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
+::selection{background:var(--accent);color:var(--paper)}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--gutter)}
+.mono{font-family:var(--mono)}
+/* bracket micro-label */
+.tag{
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-2);white-space:nowrap;
+}
+.tag--accent{color:var(--accent)}
+.rule{height:1px;background:var(--hair);border:0}
+
+/* ── reveal ─────────────────────────────────────────────── */
+html.js .reveal:not(.in){opacity:0;transform:translateY(22px)}
+.reveal{transition:opacity .8s var(--ease),transform .8s var(--ease)}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.site-head{
+  position:sticky;top:0;z-index:100;
+  background:color-mix(in srgb,var(--paper) 88%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--hair);
+}
+.site-head__inner{
+  max-width:var(--maxw);margin:0 auto;padding:14px var(--gutter);
+  display:flex;align-items:center;gap:clamp(12px,2.5vw,36px);
+}
+.brand{display:flex;align-items:baseline;gap:10px;flex-shrink:0}
+.brand__mark{
+  font-family:var(--serif);font-weight:600;font-size:1.06rem;letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.brand__mark em{font-style:italic;color:var(--accent)}
+.brand__sub{font-family:var(--mono);font-size:.58rem;letter-spacing:.22em;color:var(--ink-2);text-transform:uppercase}
+.head-nav{display:flex;gap:clamp(10px,1.8vw,26px);margin-left:auto;align-items:center}
+.head-nav a{
+  font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-2);padding:6px 2px;position:relative;transition:color .3s;
+}
+.head-nav a::after{
+  content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--accent);
+  transition:width .35s var(--ease);
+}
+.head-nav a:hover{color:var(--accent)}
+.head-nav a:hover::after{width:100%}
+
+/* theme switcher */
+.theme-switch{display:flex;align-items:center;gap:2px;border:1px solid var(--hair);padding:3px}
+.theme-switch button{
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:5px 9px;color:var(--ink-2);transition:all .3s var(--ease);
+}
+.theme-switch button:hover{color:var(--ink)}
+.theme-switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.cart-pill{
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--hair-strong);padding:7px 12px;transition:all .3s;
+}
+.cart-pill:hover{background:var(--ink);color:var(--paper)}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{position:relative;padding:clamp(48px,7vw,96px) 0 clamp(30px,4vw,54px)}
+.hero__meta{
+  display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;
+  padding-bottom:22px;border-bottom:1px solid var(--hair);margin-bottom:clamp(28px,4vw,48px);
+}
+.hero__title{
+  font-family:var(--serif);font-weight:400;
+  font-size:clamp(2.9rem,8.2vw,7.4rem);
+  line-height:.98;letter-spacing:-.025em;
+}
+.hero__title .it{font-style:italic;font-weight:300;color:var(--accent)}
+.hero__title .outline{
+  color:transparent;-webkit-text-stroke:1.5px var(--ink);
+}
+.hero-grid{
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:clamp(28px,5vw,72px);align-items:end;margin-top:clamp(30px,4vw,52px);
+}
+.hero__lede{font-family:var(--serif);font-size:clamp(1.12rem,1.7vw,1.42rem);line-height:1.62;color:var(--ink);max-width:34em}
+.hero__lede .drop{
+  float:left;font-family:var(--serif);font-weight:600;font-size:4.2em;line-height:.82;
+  padding:.06em .12em 0 0;color:var(--accent);
+}
+.hero__facts{display:flex;flex-direction:column;gap:0;margin-top:8px}
+.fact-row{
+  display:flex;justify-content:space-between;gap:18px;align-items:baseline;
+  padding:13px 2px;border-bottom:1px solid var(--hair);
+}
+.fact-row:first-child{border-top:1px solid var(--hair)}
+.fact-row__k{font-family:var(--mono);font-size:.63rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.fact-row__v{font-family:var(--serif);font-size:1.02rem;font-weight:500}
+.fact-row__v small{font-family:var(--mono);font-size:.62rem;color:var(--accent);letter-spacing:.12em}
+
+/* ============================================================
+   OPEN-BOOK SPREAD VIEWER
+   ============================================================ */
+.reading{padding:clamp(40px,6vw,84px) 0}
+.reading__head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px;
+  margin-bottom:clamp(22px,3vw,38px);
+}
+.reading__title{font-family:var(--serif);font-size:clamp(1.7rem,3.4vw,2.7rem);font-weight:500;line-height:1.12;letter-spacing:-.015em}
+.reading__title small{
+  display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.22em;
+  color:var(--ink-2);text-transform:uppercase;margin-bottom:12px;font-weight:400;
+}
+
+.book{
+  position:relative;
+  background:var(--paper-2);
+  border:1px solid var(--hair);
+  box-shadow:0 30px 70px -30px var(--hair-strong);
+  padding:clamp(14px,2.4vw,30px);
+}
+.book::before{ /* spine shadow in the middle */
+  content:"";position:absolute;top:0;bottom:0;left:50%;width:56px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.09) 46%,rgba(0,0,0,.12) 50%,rgba(0,0,0,.09) 54%,transparent);
+  pointer-events:none;z-index:3;
+}
+.book__spread{
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);
+  background:#FBF8F1;color:#221B14;
+  padding:clamp(24px,3.6vw,52px) clamp(20px,3.4vw,58px);
+  min-height:clamp(320px,38vw,460px);
+  border:1px solid rgba(34,27,20,.1);
+  position:relative;
+}
+html[data-theme="night"] .book__spread{background:#F4EFE4}
+.book__spread[hidden]{display:none}
+.page{position:relative;padding-top:26px}
+.page__no{
+  position:absolute;top:0;left:0;font-family:var(--mono);font-size:.62rem;
+  letter-spacing:.2em;color:#8B7F70;
+}
+.page--right .page__no{left:auto;right:0}
+.page p{font-family:var(--serif);font-size:.99rem;line-height:1.85;margin-bottom:1.15em;color:#2B241C}
+.page p.first{font-size:1.06rem}
+.page p.first::first-letter{
+  float:left;font-family:var(--serif);font-weight:600;font-size:3.6em;line-height:.8;
+  padding:.04em .1em 0 0;color:var(--accent);
+}
+.page h4{
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;
+  color:#8B7F70;margin-bottom:1.1em;font-weight:500;
+}
+/* the signature: margin notes */
+.mnote{
+  border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:1.3em 0;
+  font-family:var(--serif);font-style:italic;font-size:.86rem;line-height:1.6;color:#6B5F51;
+}
+.mnote b{
+  display:block;font-family:var(--mono);font-style:normal;font-size:.58rem;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;
+}
+mark{background:transparent;color:inherit;transition:background .45s var(--ease),box-shadow .45s var(--ease)}
+.book.hl-pink mark{background:var(--mark-pink);box-shadow:0 0 0 3px var(--mark-pink)}
+.book.hl-yellow mark{background:var(--mark-yellow);box-shadow:0 0 0 3px var(--mark-yellow)}
+
+.book__bar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;
+  padding:16px 4px 2px;
+}
+.book__bar .spacer{flex:1}
+.pg-btn{
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;
+  border:1px solid var(--hair-strong);padding:9px 16px;transition:all .3s var(--ease);
+}
+.pg-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pg-btn:disabled{opacity:.32;cursor:not-allowed}
+.pg-count{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;color:var(--ink-2)}
+.hl-chip{
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 11px;border:1px solid var(--hair);color:var(--ink-2);transition:all .3s;
+}
+.hl-chip i{display:inline-block;width:9px;height:9px;margin-right:7px;vertical-align:baseline}
+.hl-chip[data-hl="pink"] i{background:var(--mark-pink);border:1px solid var(--hair-strong)}
+.hl-chip[data-hl="yellow"] i{background:var(--mark-yellow);border:1px solid var(--hair-strong)}
+.hl-chip[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
+.book__caption{
+  display:flex;flex-wrap:wrap;gap:8px 22px;padding:14px 4px 2px;border-top:1px solid var(--hair);margin-top:12px;
+}
+
+/* ============================================================
+   CATALOG / BOOKSHELF
+   ============================================================ */
+.catalog{padding:clamp(46px,6.5vw,96px) 0}
+.section-head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;
+  padding-bottom:22px;border-bottom:1px solid var(--hair-strong);margin-bottom:clamp(26px,3.6vw,46px);
+}
+.section-head h2{
+  font-family:var(--serif);font-weight:400;font-size:clamp(2rem,4.6vw,3.6rem);
+  line-height:1.04;letter-spacing:-.02em;
+}
+.section-head h2 .it{font-style:italic;color:var(--accent)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filter{
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;
+  padding:8px 13px;border:1px solid var(--hair);color:var(--ink-2);transition:all .3s var(--ease);
+}
+.filter:hover{border-color:var(--hair-strong);color:var(--ink)}
+.filter[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.shelf{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(22px,3vw,44px) clamp(18px,2.6vw,38px);
+}
+@media(max-width:1020px){.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.vol{display:flex;flex-direction:column;gap:14px}
+.vol__cover{
+  position:relative;aspect-ratio:3/4.05;perspective:900px;cursor:pointer;
+}
+.vol__face{
+  position:absolute;inset:0;
+  background:var(--c1,#2E4B7A);
+  color:var(--c2,#F2EDE2);
+  border:1px solid rgba(0,0,0,.18);
+  box-shadow:6px 10px 26px -12px rgba(0,0,0,.4);
+  padding:11% 10% 9%;
+  display:flex;flex-direction:column;
+  transform-style:preserve-3d;
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease);
+  overflow:hidden;
+}
+.vol__cover:hover .vol__face{transform:rotateY(-11deg) translateY(-9px);box-shadow:18px 22px 40px -14px rgba(0,0,0,.45)}
+/* spine edge */
+.vol__face::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:9px;
+  background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(0,0,0,.06) 62%,rgba(255,255,255,.12));
+}
+/* decorative cover art variants */
+.vol__face[data-art="rule"]::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 26px,rgba(255,255,255,.13) 26px 27px);
+  pointer-events:none;
+}
+.vol__face[data-art="circle"]::after{
+  content:"";position:absolute;left:50%;top:22%;width:52%;aspect-ratio:1;border-radius:50%;
+  transform:translateX(-50%);
+  background:radial-gradient(circle at 35% 32%,rgba(255,255,255,.5),transparent 62%),
+             radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);
+  border:1px solid rgba(255,255,255,.3);
+}
+.vol__face[data-art="grid"]::after{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.3) 1px,transparent 1.4px);
+  background-size:16px 16px;opacity:.5;pointer-events:none;
+}
+.vol__face[data-art="arc"]::after{
+  content:"";position:absolute;left:-18%;bottom:-24%;width:136%;aspect-ratio:2/1;
+  border-radius:50% 50% 0 0;border:1.5px solid rgba(255,255,255,.32);
+  background:linear-gradient(180deg,rgba(255,255,255,.1),transparent);
+}
+.vol__face[data-art="duo"]{
+  background:linear-gradient(155deg,var(--c1,#2E4B7A) 0%,var(--c2,#B4432E) 100%);
+}
+.vol__no{
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.22em;opacity:.82;
+  position:relative;z-index:2;
+}
+.vol__h{
+  font-family:var(--serif);font-weight:500;font-size:clamp(.98rem,1.5vw,1.24rem);
+  line-height:1.16;letter-spacing:-.01em;margin-top:auto;position:relative;z-index:2;
+}
+.vol__author{
+  font-family:var(--serif);font-style:italic;font-size:.8rem;opacity:.85;margin-top:8px;
+  position:relative;z-index:2;
+}
+.vol__colophon{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin-top:14px;padding-top:10px;border-top:1px solid currentColor;
+  font-family:var(--mono);font-size:.53rem;letter-spacing:.18em;text-transform:uppercase;opacity:.8;
+  position:relative;z-index:2;
+}
+.vol__meta .tag{display:block;margin-bottom:6px}
+.vol__meta h3{font-family:var(--serif);font-size:1.02rem;font-weight:500;line-height:1.3}
+.vol__meta p{font-size:.83rem;line-height:1.65;color:var(--ink-2);margin-top:5px}
+.vol__price{
+  display:inline-block;margin-top:9px;font-family:var(--mono);font-size:.63rem;
+  letter-spacing:.16em;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:2px;
+}
+
+/* ============================================================
+   PUBLISHER'S NOTE (editorial)
+   ============================================================ */
+.note{padding:clamp(46px,6vw,92px) 0;border-top:1px solid var(--hair)}
+.note-grid{
+  display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,.58fr);
+  gap:clamp(26px,5vw,84px);align-items:start;
+}
+@media(max-width:900px){.note-grid{grid-template-columns:1fr}}
+.note__title{
+  font-family:var(--serif);font-size:clamp(1.9rem,3.6vw,3rem);font-weight:400;
+  line-height:1.12;letter-spacing:-.018em;
+}
+.note__title .it{font-style:italic;color:var(--accent)}
+.note__aside{position:sticky;top:110px}
+@media(max-width:900px){.note__aside{position:static}}
+.note__body{columns:2;column-gap:clamp(24px,3vw,48px);font-family:var(--serif);font-size:1.02rem;line-height:1.85}
+@media(max-width:640px){.note__body{columns:1}}
+.note__body p{margin-bottom:1.2em;break-inside:avoid}
+.note__body p.first::first-letter{
+  float:left;font-family:var(--serif);font-weight:600;font-size:3.9em;line-height:.78;
+  padding:.05em .12em 0 0;color:var(--accent);
+}
+.note__body a{border-bottom:1px solid var(--accent);color:var(--accent)}
+.pullquote{
+  break-inside:avoid;margin:1.6em 0;padding:18px 0 18px 22px;border-left:3px solid var(--gold);
+  font-style:italic;font-size:1.14rem;line-height:1.62;color:var(--ink);
+}
+.sign{
+  display:flex;align-items:center;gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid var(--hair);
+}
+.sign__mark{
+  width:52px;height:52px;border-radius:50%;flex-shrink:0;
+  border:1px solid var(--hair-strong);
+  display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--accent);
+}
+
+/* ============================================================
+   PROCESS
+   ============================================================ */
+.process{padding:clamp(40px,5.5vw,84px) 0;border-top:1px solid var(--hair)}
+.step-row{
+  display:grid;grid-template-columns:86px minmax(0,.9fr) minmax(0,1.3fr) auto;
+  gap:clamp(14px,3vw,48px);align-items:baseline;
+  padding:clamp(20px,2.6vw,34px) 0;border-bottom:1px solid var(--hair);
+  transition:background .35s var(--ease),padding-left .35s var(--ease);
+}
+.step-row:hover{background:var(--accent-soft);padding-left:14px}
+.step-row__no{
+  font-family:var(--serif);font-size:clamp(1.7rem,3vw,2.5rem);font-weight:300;
+  color:transparent;-webkit-text-stroke:1.1px var(--ink);
+}
+.step-row:hover .step-row__no{color:var(--accent);-webkit-text-stroke:1.1px var(--accent)}
+.step-row h3{font-family:var(--serif);font-size:clamp(1.15rem,2vw,1.6rem);font-weight:500;line-height:1.2}
+.step-row h3 span{
+  display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--ink-2);margin-top:8px;font-weight:400;
+}
+.step-row p{font-size:.92rem;line-height:1.72;color:var(--ink-2);max-width:52ch}
+.step-row .tag{align-self:center}
+@media(max-width:820px){.step-row{grid-template-columns:56px 1fr;}.step-row p{grid-column:2}.step-row .tag{display:none}}
+
+/* ============================================================
+   DARK MULTIMEDIA BLOCK
+   ============================================================ */
+.cinema{
+  background:var(--night);color:var(--night-ink);
+  padding:clamp(52px,7vw,110px) 0;position:relative;overflow:hidden;
+}
+.cinema::before{ /* faint halation glow */
+  content:"";position:absolute;left:50%;top:-22%;width:120%;aspect-ratio:2.6/1;transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,rgba(232,163,61,.14),transparent 62%);
+  pointer-events:none;
+}
+.cinema .section-head{border-color:rgba(237,230,216,.28)}
+.cinema .tag{color:rgba(237,230,216,.62)}
+.cinema .section-head h2 .it{color:var(--accent)}
+.film{
+  display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) auto;
+  gap:clamp(18px,3.2vw,52px);align-items:center;
+  padding:clamp(20px,2.6vw,32px) 0;border-bottom:1px solid rgba(237,230,216,.18);
+}
+.film:first-of-type{border-top:1px solid rgba(237,230,216,.18)}
+.film__thumb{
+  aspect-ratio:16/9;position:relative;overflow:hidden;
+  background:linear-gradient(130deg,var(--f1,#3A4A5C),var(--f2,#8C5A3C));
+}
+.film__thumb::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.16) 3px 4px);
+}
+.film__play{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:54px;height:54px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.85);display:grid;place-items:center;
+  transition:all .4s var(--ease);z-index:2;
+}
+.film__play::before{
+  content:"";border-left:13px solid rgba(255,255,255,.92);border-top:8px solid transparent;
+  border-bottom:8px solid transparent;margin-left:4px;
+}
+.film:hover .film__play{background:var(--accent);border-color:var(--accent);transform:translate(-50%,-50%) scale(1.1)}
+.film__body h3{font-family:var(--serif);font-size:clamp(1.15rem,2vw,1.55rem);font-weight:500;line-height:1.22}
+.film__body h3 em{font-style:italic;color:var(--accent)}
+.film__body p{font-size:.88rem;line-height:1.7;color:rgba(237,230,216,.68);margin-top:9px;max-width:56ch}
+.film__meta{display:flex;flex-direction:column;gap:8px;text-align:right}
+.film__meta .tag{color:rgba(237,230,216,.62)}
+@media(max-width:840px){
+  .film{grid-template-columns:1fr}
+  .film__thumb{max-width:420px}
+  .film__meta{flex-direction:row;flex-wrap:wrap;text-align:left;gap:8px 18px}
+}
+
+/* ============================================================
+   STATS BAND
+   ============================================================ */
+.stats{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.stats__grid{display:grid;grid-template-columns:repeat(4,1fr)}
+@media(max-width:820px){.stats__grid{grid-template-columns:repeat(2,1fr)}}
+.stat{
+  padding:clamp(30px,4vw,52px) clamp(16px,2.4vw,34px);
+  border-right:1px solid var(--hair);
+}
+.stat:last-child{border-right:0}
+@media(max-width:820px){
+  .stat:nth-child(2n){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--hair)}
+}
+.stat__num{
+  font-family:var(--serif);font-size:clamp(2.3rem,4.6vw,3.7rem);font-weight:400;
+  line-height:1;letter-spacing:-.02em;
+}
+.stat__num i{font-style:italic;font-size:.52em;color:var(--accent);margin-left:2px}
+.stat__label{margin-top:12px}
+
+/* ============================================================
+   SUBSCRIBE
+   ============================================================ */
+.subscribe{padding:clamp(52px,7vw,104px) 0;text-align:center}
+.subscribe h2{
+  font-family:var(--serif);font-weight:400;font-size:clamp(2.1rem,5.4vw,4.4rem);
+  line-height:1.06;letter-spacing:-.022em;
+}
+.subscribe h2 .it{font-style:italic;color:var(--accent)}
+.subscribe p{max-width:46ch;margin:22px auto 0;color:var(--ink-2);font-size:1.02rem;line-height:1.75}
+.sub-form{
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch;
+  max-width:560px;margin:clamp(26px,3.6vw,42px) auto 0;
+}
+.sub-form input{
+  flex:1 1 300px;background:transparent;border:0;border-bottom:1.5px solid var(--hair-strong);
+  padding:14px 4px;font-family:var(--serif);font-size:1.05rem;color:var(--ink);outline:none;
+  transition:border-color .35s;
+}
+.sub-form input::placeholder{color:var(--ink-2);opacity:.62;font-style:italic}
+.sub-form input:focus{border-color:var(--accent)}
+.sub-btn{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+  border:1.5px solid var(--ink);padding:14px 26px;transition:all .35s var(--ease);
+}
+.sub-btn:hover{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.sub-note{margin-top:18px}
+.sub-done{
+  display:none;font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--accent);margin-top:18px;
+}
+.sub-done.on{display:block}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.site-foot{border-top:1px solid var(--hair);padding:clamp(44px,5.5vw,76px) 0 26px}
+.foot-cols{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(22px,3vw,48px);padding-bottom:clamp(34px,4vw,58px);
+}
+@media(max-width:820px){.foot-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.foot-col h4{margin-bottom:14px}
+.foot-col a,.foot-col p{
+  display:block;font-size:.86rem;line-height:2.02;color:var(--ink-2);
+  transition:color .28s;
+}
+.foot-col a:hover{color:var(--accent)}
+.wordmark{
+  font-family:var(--serif);font-weight:500;
+  font-size:clamp(2.6rem,11.4vw,10.2rem);line-height:.92;letter-spacing:-.035em;
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;
+}
+.wordmark .stroke{color:transparent;-webkit-text-stroke:1.6px var(--ink)}
+.wordmark .it{font-style:italic;font-weight:300;color:var(--accent)}
+.foot-legal{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 26px;
+  margin-top:clamp(24px,3vw,40px);padding-top:20px;border-top:1px solid var(--hair);
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header class="site-head">
+  <div class="site-head__inner">
+    <a class="brand" href="#">
+      <span class="brand__mark">Marginalia <em>Press</em></span>
+      <span class="brand__sub">边注文库</span>
+    </a>
+    <nav class="head-nav">
+      <a href="#catalog">[ Catalog ]</a>
+      <a href="#excerpt">[ Read ]</a>
+      <a href="#films">[ Films ]</a>
+      <a href="#note">[ About ]</a>
+    </nav>
+    <div class="theme-switch" role="group" aria-label="Theme">
+      <button data-theme-btn="morning" aria-pressed="true">Morning</button>
+      <button data-theme-btn="noon" aria-pressed="false">Noon</button>
+      <button data-theme-btn="night" aria-pressed="false">Night</button>
+    </div>
+    <a class="cart-pill" href="#catalog">[ Cart 0 ]</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero__meta reveal">
+      <span class="tag tag--accent">[ An independent press for ideas ]</span>
+      <span class="tag">[ Est. 2016 — Hangzhou & Lisbon ]</span>
+      <span class="tag">[ 24 volumes in print ]</span>
+      <span class="tag">[ Winter list 2026 ]</span>
+    </div>
+
+    <h1 class="hero__title reveal">
+      Ideas deserve<br>
+      <span class="it">better</span> <span class="outline">paper.</span>
+    </h1>
+
+    <div class="hero-grid">
+      <div class="reveal">
+        <p class="hero__lede">
+          <span class="drop">W</span>e publish books that reward the second reading — long arguments
+          about how systems are built, how craft is learned, and how societies change their minds.
+          Every volume is typeset in-house, printed on uncoated stock, and sewn to lie flat on a desk.
+          <em>Nothing here is optimised for skimming.</em>
+        </p>
+      </div>
+      <div class="hero__facts reveal">
+        <div class="fact-row">
+          <span class="fact-row__k">[ Autumn lead title ]</span>
+          <span class="fact-row__v">The Slow Compute <small>NO. 24</small></span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-row__k">[ Formats ]</span>
+          <span class="fact-row__v">Cloth · Paperback · Digital</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-row__k">[ Translations ]</span>
+          <span class="fact-row__v">11 languages <small>+3 THIS YEAR</small></span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-row__k">[ Bookshops ]</span>
+          <span class="fact-row__v">312 independent stockists</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ OPEN BOOK / EXCERPT ══════════════════ -->
+<section class="reading" id="excerpt">
+  <div class="wrap">
+    <div class="reading__head reveal">
+      <h2 class="reading__title">
+        <small>[ Featured excerpt — The Slow Compute ]</small>
+        Read a spread<br>before you buy.
+      </h2>
+      <div>
+        <span class="tag">[ Pages 12–19 · Chapter one ]</span>
+      </div>
+    </div>
+
+    <div class="book reveal" id="book">
+      <!-- spread 1 -->
+      <div class="book__spread" data-spread="0">
+        <div class="page page--left">
+          <span class="page__no">— 12 —</span>
+          <h4>Chapter One · The Latency of Thought</h4>
+          <p class="first">Every technology of writing has been accused of making thought too fast.
+          Socrates worried that writing would let a man appear wise without being wise; the telegraph
+          was said to deliver news faster than it could be understood. <mark>The complaint is always
+          the same: the medium outruns the mind.</mark></p>
+          <p>Computation is the first medium that has begun to run in the opposite direction. For
+          seventy years we made machines that answered instantly, and we built an entire culture of
+          instant answers around them. Now, quietly, the most interesting machines are the ones
+          that take their time.</p>
+        </div>
+        <div class="page page--right">
+          <span class="page__no">— 13 —</span>
+          <p>Consider the difference between a lookup and an argument. A lookup terminates; an
+          argument develops. When a system retrieves a fact, the work is done. When a system
+          develops an argument, the work has only begun — for the reader as much as the machine.</p>
+          <div class="mnote">
+            <b>Margin note 1.2</b>
+            「缓不是慢，是把时间还给思考。」—— 中译本边注，第 13 页
+          </div>
+          <p>This book is a defence of the second kind of work, and of the institutions —
+          libraries, laboratories, publishing houses — that were built to sustain it.</p>
+        </div>
+      </div>
+
+      <!-- spread 2 -->
+      <div class="book__spread" data-spread="1" hidden>
+        <div class="page page--left">
+          <span class="page__no">— 14 —</span>
+          <p class="first">In 1968, a researcher at a defence laboratory wrote a memo arguing that
+          the scarce resource of the coming decade would not be computing power but <em>attention
+          windows</em>: the stretches of unbroken time in which a difficult idea can be held in the
+          head long enough to be turned around.</p>
+          <p>The memo was filed, forgotten, and rediscovered fifty years later in a cardboard box.
+          Its prediction has aged better than most forecasts about hardware.</p>
+        </div>
+        <div class="page page--right">
+          <span class="page__no">— 15 —</span>
+          <h4>What a book is for</h4>
+          <p>A book is a machine for protecting attention windows. It has no notifications, no
+          feed, no second tab. <mark>Its only interface is the page, and the page does exactly one
+          thing: it insists that some things come before other things.</mark></p>
+          <div class="mnote">
+            <b>Margin note 1.4</b>
+            The footnote, the marginal note and the index are information architectures older than
+            the database — and, in their way, stranger.
+          </div>
+        </div>
+      </div>
+
+      <!-- spread 3 -->
+      <div class="book__spread" data-spread="2" hidden>
+        <div class="page page--left">
+          <span class="page__no">— 18 —</span>
+          <h4>The economics of slowness</h4>
+          <p class="first">Publishing is often described as a business of taste, but it is more
+          honestly a business of <mark>timing</mark>: the wager that a given argument will still be
+          worth making in three years, when the manuscript finally becomes a book.</p>
+          <p>Every publisher is therefore a slow-motion speculator on attention. The good ones are
+          not those who guess what will trend next season, but those who can tell the difference
+          between a fashion and a permanent question.</p>
+        </div>
+        <div class="page page--right">
+          <span class="page__no">— 19 —</span>
+          <p>There is a craft to this, and like most crafts it is mostly invisible: the cut of a
+          chapter, the weight of a paper, the decision to leave a paragraph alone. Readers feel
+          these decisions without ever naming them. They only know that a book either respects
+          their time or wastes it.</p>
+          <div class="mnote">
+            <b>Margin note 1.9</b>
+            我们把每本书的版式都留了 12% 的空白 —— 给读者做边注。书名由此而来。
+          </div>
+        </div>
+      </div>
+
+      <div class="book__bar">
+        <button class="pg-btn" id="pgPrev">[ ← Prev ]</button>
+        <span class="pg-count" id="pgCount">[ Spread 01 / 03 ]</span>
+        <button class="pg-btn" id="pgNext">[ Next → ]</button>
+        <div class="spacer"></div>
+        <button class="hl-chip" data-hl="pink" aria-pressed="false"><i></i>Pink marker</button>
+        <button class="hl-chip" data-hl="yellow" aria-pressed="false"><i></i>Yellow marker</button>
+      </div>
+      <div class="book__caption">
+        <span class="tag">[ The Slow Compute — Lin Yuwei ]</span>
+        <span class="tag">[ Cloth · 344pp · ¥168 ]</span>
+        <span class="tag tag--accent">[ Ships in 48h ]</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ CATALOG ══════════════════ -->
+<section class="catalog" id="catalog">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>The catalog.<br><span class="it">Twenty-four arguments</span> in print.</h2>
+      <div class="filters" role="group" aria-label="Filter catalog">
+        <button class="filter" data-filter="all" aria-pressed="true">[ All ]</button>
+        <button class="filter" data-filter="systems" aria-pressed="false">[ Systems ]</button>
+        <button class="filter" data-filter="craft" aria-pressed="false">[ Craft ]</button>
+        <button class="filter" data-filter="society" aria-pressed="false">[ Society ]</button>
+        <button class="filter" data-filter="science" aria-pressed="false">[ Science ]</button>
+      </div>
+    </div>
+
+    <div class="shelf" id="shelf">
+
+      <article class="vol reveal" data-cat="systems">
+        <div class="vol__cover">
+          <div class="vol__face" data-art="duo" style="--c1:#22364F;--c2:#B4432E">
+            <span class="vol__no">[ NO. 24 · SYSTEMS ]</span>
+            <h3 class="vol__h">The Slow<br>Compute</h3>
+            <p class="vol__author">Lin Yuwei</p>
+            <div class="vol__colophon"><span>Marginalia</span><span>2026</span></div>
+          </div>
+        </div>
+        <div class="vol__meta">
+          <span class="tag tag--accent">[ Autumn lead title ]</span>
+          <h3>The Slow Compute</h3>
+          <p>On attention windows, instant answers, and why the most interesting machines now take their time.</p>
+          <span class="vol__price">¥168 · Cloth</span>
+        </div>
+      </article>
+
+      <article class="vol reveal" data-cat="craft">
+        <div class="vol__cover">
+          <div class="vol__face" data-art="rule" style="--c1:#7A4B2A;--c2:#F2EDE2">
+            <span class="vol__no">[ NO. 23 · CRAFT ]</span>
+            <h3 class="vol__h">The Grain<br>of Work</h3>
+            <p class="vol__author">Adele Marchetti</p>
+            <div class="vol__colophon"><span>Marginalia</span><span>2026</span></div>
+          </div>
+        </div>
+        <div class="vol__meta">
+          <span class="tag">[ New ]</span>
+          <h3>The Grain of Work</h3>
+          <p>Twelve years inside a violin workshop: what repetition teaches that instruction cannot.</p>
+          <span class="vol__price">¥148 · Cloth</span>
+        </div>
+      </article>
+
+      <article class="vol reveal" data-cat="society">
+        <div class="vol__cover">
+          <div class="vol__face" data-art="circle" style="--c1:#2E4B7A;--c2:#F2EDE2">
+            <span class="vol__no">[ NO. 22 · SOCIETY ]</span>
+            <h3 class="vol__h">The Revolt<br>of the Ledger</h3>
+            <p class="vol__author">Tobias Wren</p>
+            <div class="vol__colophon"><span>Marginalia</span><span>2025</span></div>
+          </div>
+        </div>
+        <div class="vol__meta">
+          <span class="tag">[ 3rd printing ]</span>
+          <h3>The Revolt of the Ledger</h3>
+          <p>How public measurement changed what governments could be blamed for — and what they could hide.</p>
+          <span class="vol__price">¥158 · Paperback</span>
+        </div>
+      </article>
+
+      <article class="vol reveal" data-cat="science">
+        <div class="vol__cover">
+          <div class="vol__face" data-art="grid" style="--c1:#1F3A2E;--c2:#EDE6D8">
+            <span class="vol__no">[ NO. 21 · SCIENCE ]</span>
+            <h3 class="vol__h">A Map of<br>Uncertain Weather</h3>
+            <p class="vol__author">Dr. Ingrid Halvorsen</p>
+            <div class="vol__colophon"><span>Marginalia</span><span>2025</span></div>
+          </div>
+        </div>
+        <div class="vol__meta">
+          <span class="tag">[ Science ]</span>
+          <h3>A Map of Uncertain Weather</h3>
+          <p>Climate models as an honest art: prediction, doubt, and the politics of confidence intervals.</p>
+          <span class="vol__price">¥178 · Cloth</span>
+        </div>
+      </article>
+
+      <article class="vol reveal" data-cat="systems">
+        <div class="vol__cover">
+          <div class="vol__face" data-art="arc" style="--c1:#5A3E6B;--c2:#F2EDE2">
+            <span class="vol__no">[ NO. 20 · SYSTEMS ]</span>
+            <h3 class="vol__h">An Elegant<br>Queue</h3>
+            <p class="vol__author">Priya Raghavan</p>
+            <div class="vol__colophon"><span>Marginalia</span><span>2025</span></div>
+          </div>
+        </div>
+        <div class="vol__meta">
+          <span class="tag">[ Systems ]</span>
+          <h3>An Elegant Queue</h3>
+          <p>Waiting as infrastructure: scheduling theory told through hospitals, ports and packet switches.</p>
+          <span class="vol__price">¥152 · Paperback</span>
+        </div>
+      </article>
+
+      <article class="vol reveal" data-cat="craft">
+        <div class="vol__cover">
+          <div class="vol__face" data-art="rule" style="--c1:#B4432E;--c2:#F6E9D8">
+            <span class="vol__no">[ NO. 19 · CRAFT ]</span>
+            <h3 class="vol__h">The Last<br>Typefoundry</h3>
+            <p class="vol__author">Émile Roussel</p>
+            <div class="vol__colophon"><span>Marginalia</span><span>2024</span></div>
+          </div>
+        </div>
+        <div class="vol__meta">
+          <span class="tag">[ Craft ]</span>
+          <h3>The Last Typefoundry</h3>
+          <p>Punch-cutting in the age of variable fonts — a memoir in brass, ink and very small decisions.</p>
+          <span class="vol__price">¥168 · Cloth</span>
+        </div>
+      </article>
+
+      <article class="vol reveal" data-cat="society">
+        <div class="vol__cover">
+          <div class="vol__face" data-art="grid" style="--c1:#8A6D3B;--c2:#1A1512">
+            <span class="vol__no">[ NO. 18 · SOCIETY ]</span>
+            <h3 class="vol__h">Commons<br>at Scale</h3>
+            <p class="vol__author">Miriam Okonkwo</p>
+            <div class="vol__colophon"><span>Marginalia</span><span>2024</span></div>
+          </div>
+        </div>
+        <div class="vol__meta">
+          <span class="tag">[ Society ]</span>
+          <h3>Commons at Scale</h3>
+          <p>From irrigation clubs to open-source kernels: how shared resources survive their own success.</p>
+          <span class="vol__price">¥142 · Paperback</span>
+        </div>
+      </article>
+
+      <article class="vol reveal" data-cat="science">
+        <div class="vol__cover">
+          <div class="vol__face" data-art="circle" style="--c1:#0F2A3A;--c2:#E8A33D">
+            <span class="vol__no">[ NO. 17 · SCIENCE ]</span>
+            <h3 class="vol__h">The Deep<br>Field</h3>
+            <p class="vol__author">Hana Iwasaki</p>
+            <div class="vol__colophon"><span>Marginalia</span><span>2024</span></div>
+          </div>
+        </div>
+        <div class="vol__meta">
+          <span class="tag">[ Science ]</span>
+          <h3>The Deep Field</h3>
+          <p>What telescopes taught us about looking: photons, patience, and the shape of the observable.</p>
+          <span class="vol__price">¥188 · Cloth</span>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ PUBLISHER'S NOTE ══════════════════ -->
+<section class="note" id="note">
+  <div class="wrap">
+    <div class="note-grid">
+      <aside class="note__aside reveal">
+        <span class="tag tag--accent">[ Publisher's note ]</span>
+        <h2 class="note__title" style="margin-top:14px">
+          Why we leave<br><span class="it">twelve percent</span><br>of the page empty.
+        </h2>
+        <div class="sign">
+          <div class="sign__mark">M</div>
+          <div>
+            <div class="mono" style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase">Marguerite Oh</div>
+            <div class="tag">[ Publisher, since 2016 ]</div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="note__body reveal">
+        <p class="first">Marginalia Press began with an argument about margins. A well-read book is
+        a conversation: the author speaks in the main text, and the reader answers in the blank
+        space beside it. Modern typesetting, chasing efficiency, has been squeezing that space out
+        of existence for forty years.</p>
+        <p>We put it back. Every book we set aside twelve percent of the text block for the reader's
+        pencil — wider gutters on the outer edge, uncoated paper that takes ink without bleeding,
+        and a sewn binding that stays open on a desk at page 200.</p>
+        <div class="pullquote">
+          “A book that cannot be argued with in its margins is not finished. It is merely printed.”
+        </div>
+        <p>None of this is nostalgia. We publish on climate modelling, scheduling theory and the
+        history of measurement; our covers are set in contemporary faces, our editions ship
+        worldwide in 48 hours, and every title is available as a <a href="#catalog">digital edition</a>
+        with the same pagination as the print.</p>
+        <p>What we refuse to modernise is the pace. A title takes two to four years from proposal
+        to publication. We reject about ninety-six proposals for every one we accept — not because
+        the others are bad, but because a press is a promise about attention, and promises about
+        attention cannot be scaled.</p>
+        <p>If you write the kind of book that needs an argument rather than a launch, our address is
+        at the bottom of this page. We read every proposal. Slowly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ PROCESS ══════════════════ -->
+<section class="process">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>How a volume<br><span class="it">is made.</span></h2>
+      <span class="tag">[ Four stages · 24–48 months ]</span>
+    </div>
+
+    <div class="step-row reveal">
+      <div class="step-row__no">01</div>
+      <h3>Commission<span>[ Reading & argument ]</span></h3>
+      <p>Two readers and one editor spend a season with the proposal. We commission arguments, not
+      topics — if the book cannot be stated in one contested sentence, it is not yet a book.</p>
+      <span class="tag">[ 4–9 months ]</span>
+    </div>
+    <div class="step-row reveal">
+      <div class="step-row__no">02</div>
+      <h3>Typeset<span>[ In-house design studio ]</span></h3>
+      <p>Every title is set in our Hangzhou studio on a bespoke text block: 12% outer margin,
+      optical sizing for every run of text, and a grid that survives translation into CJK.</p>
+      <span class="tag">[ 5–7 months ]</span>
+    </div>
+    <div class="step-row reveal">
+      <div class="step-row__no">03</div>
+      <h3>Print<span>[ Uncoated & sewn ]</span></h3>
+      <p>Sheets are printed offset on 90gsm uncoated stock, folded in signatures of sixteen, and
+      Smyth-sewn so the book lies flat at page 200. Cloth covers are foil-stamped in two passes.</p>
+      <span class="tag">[ 6–10 weeks ]</span>
+    </div>
+    <div class="step-row reveal">
+      <div class="step-row__no">04</div>
+      <h3>Keep in print<span>[ The backlist covenant ]</span></h3>
+      <p>Every volume stays in print for at least ten years. If a title earns out, its margin is
+      widened in the next printing — the argument gets more room as it finds more readers.</p>
+      <span class="tag">[ Ongoing ]</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ FILMS / AUDIO ══════════════════ -->
+<section class="cinema" id="films">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Films, audio &<br><span class="it">digital editions.</span></h2>
+      <span class="tag">[ Beyond the page ]</span>
+    </div>
+
+    <div class="film reveal">
+      <div class="film__thumb" style="--f1:#33415C;--f2:#A8562F">
+        <div class="film__play"></div>
+      </div>
+      <div class="film__body">
+        <h3>Tacit: <em>the knife that took nine years</em></h3>
+        <p>A short documentary following a fifth-generation bladesmith in West Cork, filmed as an
+        appendix to “The Grain of Work”. Long takes, workshop sound, no narration.</p>
+      </div>
+      <div class="film__meta">
+        <span class="tag">[ Film · 21:40 ]</span>
+        <span class="tag">[ Released Oct 2026 ]</span>
+        <span class="tag tag--accent">[ Watch → ]</span>
+      </div>
+    </div>
+
+    <div class="film reveal">
+      <div class="film__thumb" style="--f1:#2C2A45;--f2:#7E5A8C">
+        <div class="film__play"></div>
+      </div>
+      <div class="film__body">
+        <h3>The Marginalia Tapes: <em>conversations at the margin</em></h3>
+        <p>Our editors sit down with authors twelve months after publication and ask the question
+        that got cut from the book. New episode every full moon — seriously.</p>
+      </div>
+      <div class="film__meta">
+        <span class="tag">[ Podcast · 18 episodes ]</span>
+        <span class="tag">[ 40–65 min each ]</span>
+        <span class="tag tag--accent">[ Listen → ]</span>
+      </div>
+    </div>
+
+    <div class="film reveal">
+      <div class="film__thumb" style="--f1:#4A3A22;--f2:#C9A96A">
+        <div class="film__play"></div>
+      </div>
+      <div class="film__body">
+        <h3>Digital editions: <em>the same page, everywhere</em></h3>
+        <p>Every title ships with a reflowable digital edition that preserves print pagination,
+        margin notes and index — so a citation points to the same page in every format.</p>
+      </div>
+      <div class="film__meta">
+        <span class="tag">[ EPUB · PDF · Web ]</span>
+        <span class="tag">[ Included with print ]</span>
+        <span class="tag tag--accent">[ Preview → ]</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ STATS ══════════════════ -->
+<section class="stats">
+  <div class="stats__grid">
+    <div class="stat reveal">
+      <div class="stat__num"><span data-count="24">0</span></div>
+      <div class="stat__label tag">[ Volumes in print ]</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat__num"><span data-count="312">0</span></div>
+      <div class="stat__label tag">[ Independent stockists ]</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat__num"><span data-count="11">0</span></div>
+      <div class="stat__label tag">[ Languages ]</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat__num"><span data-count="10">0</span><i>yr</i></div>
+      <div class="stat__label tag">[ Backlist covenant ]</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ SUBSCRIBE ══════════════════ -->
+<section class="subscribe">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="tag tag--accent">[ Get updates ]</span>
+      <h2 style="margin-top:18px">Six letters a year.<br><span class="it">No launches, only arguments.</span></h2>
+      <p>New titles, printings, films and the occasional essay on the craft of making books —
+      posted from the studio, never sold, never automated.</p>
+      <form class="sub-form" id="subForm">
+        <input type="email" required placeholder="your@address.com" aria-label="Email address">
+        <button class="sub-btn" type="submit">+ Submit +</button>
+      </form>
+      <div class="sub-note tag">[ You can unsubscribe at any time. Read our privacy note. ]</div>
+      <div class="sub-done" id="subDone">[ ✓ Thank you — first letter arrives at the equinox. ]</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div class="foot-col">
+        <h4 class="tag tag--accent">[ Catalog ]</h4>
+        <a href="#catalog">All volumes</a>
+        <a href="#catalog">Autumn 2026 list</a>
+        <a href="#catalog">The backlist</a>
+        <a href="#excerpt">Digital editions</a>
+      </div>
+      <div class="foot-col">
+        <h4 class="tag tag--accent">[ The press ]</h4>
+        <a href="#note">Publisher's note</a>
+        <a href="#films">Films & audio</a>
+        <a href="#">Submissions</a>
+        <a href="#">Rights & translation</a>
+      </div>
+      <div class="foot-col">
+        <h4 class="tag tag--accent">[ Studio ]</h4>
+        <p>7F, Dashijie 42<br>Hangzhou 310002</p>
+        <p>Rua da Bica 118<br>Lisboa 1200-053</p>
+      </div>
+      <div class="foot-col">
+        <h4 class="tag tag--accent">[ Elsewhere ]</h4>
+        <a href="#">Instagram</a>
+        <a href="#">Bookshop.org</a>
+        <a href="#">WeChat 边注文库</a>
+        <a href="#">press@marginalia.example</a>
+      </div>
+    </div>
+
+    <div class="wordmark">
+      <span class="stroke">MARGINALIA</span> <span class="it">PRESS</span>
+    </div>
+
+    <div class="foot-legal">
+      <span class="tag">[ © 2026 Marginalia Press · 边注文库 ]</span>
+      <span class="tag">[ Set in Fraunces & JetBrains Mono ]</span>
+      <span class="tag">[ Printed on 90gsm uncoated · Smyth-sewn ]</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── theme switch ─────────────────────────────────── */
+  var root = document.documentElement;
+  document.querySelectorAll('[data-theme-btn]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var t = btn.getAttribute('data-theme-btn');
+      root.setAttribute('data-theme', t);
+      document.querySelectorAll('[data-theme-btn]').forEach(function(b){
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+    });
+  });
+
+  /* ── book spread pager ────────────────────────────── */
+  var book = document.getElementById('book');
+  if (book) {
+    var spreads = book.querySelectorAll('.book__spread');
+    var cur = 0;
+    var count = document.getElementById('pgCount');
+    var prev = document.getElementById('pgPrev');
+    var next = document.getElementById('pgNext');
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+    function render(){
+      spreads.forEach(function(s, i){ s.hidden = (i !== cur); });
+      count.textContent = '[ Spread ' + pad(cur + 1) + ' / ' + pad(spreads.length) + ' ]';
+      prev.disabled = cur === 0;
+      next.disabled = cur === spreads.length - 1;
+    }
+    prev.addEventListener('click', function(){ if (cur > 0) { cur--; render(); } });
+    next.addEventListener('click', function(){ if (cur < spreads.length - 1) { cur++; render(); } });
+    render();
+
+    /* highlighter chips */
+    document.querySelectorAll('.hl-chip').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        var kind = chip.getAttribute('data-hl');
+        var cls = 'hl-' + kind;
+        var on = book.classList.toggle(cls);
+        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+  }
+
+  /* ── catalog filter ──────────────────────────────── */
+  var shelf = document.getElementById('shelf');
+  if (shelf) {
+    document.querySelectorAll('.filter').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var f = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter').forEach(function(b){
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        shelf.querySelectorAll('.vol').forEach(function(v){
+          var show = (f === 'all') || v.getAttribute('data-cat') === f;
+          v.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  }
+
+  /* ── subscribe (front-end only) ───────────────────── */
+  var form = document.getElementById('subForm');
+  if (form) {
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      document.getElementById('subDone').classList.add('on');
+      form.style.display = 'none';
+    });
+  }
+
+  /* ── count-up stats ──────────────────────────────── */
+  function countUp(el){
+    var target = parseFloat(el.getAttribute('data-count'));
+    if (reduce) { el.textContent = String(target); return; }
+    var t0 = null, dur = 1300;
+    function tick(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = String(target);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ── reveal on scroll ────────────────────────────── */
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  function revealAll(){ revealEls.forEach(function(el){ el.classList.add('in'); }); }
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          var counters = en.target.querySelectorAll('[data-count]');
+          counters.forEach(function(c){
+            if (!c.dataset.done) { c.dataset.done = '1'; countUp(c); }
+          });
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+    /* fallback */
+    setTimeout(function(){
+      revealEls.forEach(function(el){ el.classList.add('in'); });
+    }, 2500);
+  } else {
+    revealAll();
+    document.querySelectorAll('[data-count]').forEach(function(c){ c.textContent = c.getAttribute('data-count'); });
+  }
+})();
+</script>
+</body>
+</html>

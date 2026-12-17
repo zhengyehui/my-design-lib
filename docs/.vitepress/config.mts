@@ -304,7 +304,8 @@ export default defineConfig({
             { text: 'ALTITUDE 山岳探险家作品集', link: '/pages/altitude-expedition' },
             { text: 'FEU 主厨火焰料理作品集', link: '/pages/chef-portfolio' },
             { text: 'DATUM 数据叙事作品集', link: '/pages/datum-dataviz' },
-            { text: 'MATEO SILVA 足球运动员官网', link: '/pages/athlete-portfolio' }
+            { text: 'MATEO SILVA 足球运动员官网', link: '/pages/athlete-portfolio' },
+            { text: 'HEARTWOOD 精工木作', link: '/pages/heartwood-joinery' }
           ]
         },
         {
@@ -344,7 +345,8 @@ export default defineConfig({
             { text: 'Orbit Meet 视频会议', link: '/pages/orbit-meet' },
             { text: 'ASTRAL 星空观测台', link: '/pages/astral-observatory' },
             { text: 'MEDIKA 数字药房', link: '/pages/medika-pharmacy' },
-            { text: 'MetroPulse 城市出行', link: '/pages/metro-pulse' }
+            { text: 'MetroPulse 城市出行', link: '/pages/metro-pulse' },
+            { text: 'OPSDECK 仓储运营中枢', link: '/pages/opsdeck' }
           ]
         },
         {
@@ -467,7 +469,8 @@ export default defineConfig({
             { text: '北光纪行 摄影田野日志', link: '/pages/northlight-journal' },
             { text: 'THE SEASON 赛季数据年鉴', link: '/pages/season-almanac' },
             { text: 'AVIFAUNA 鸟类野外图鉴', link: '/pages/avifauna-guide' },
-            { text: 'Elmsworth 城市图书馆', link: '/pages/elmsworth-library' }
+            { text: 'Elmsworth 城市图书馆', link: '/pages/elmsworth-library' },
+            { text: 'MARGINALIA PRESS 独立出版社', link: '/pages/marginalia-press' }
           ]
         },
         {
