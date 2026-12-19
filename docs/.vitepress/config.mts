@@ -346,7 +346,8 @@ export default defineConfig({
             { text: 'ASTRAL 星空观测台', link: '/pages/astral-observatory' },
             { text: 'MEDIKA 数字药房', link: '/pages/medika-pharmacy' },
             { text: 'MetroPulse 城市出行', link: '/pages/metro-pulse' },
-            { text: 'OPSDECK 仓储运营中枢', link: '/pages/opsdeck' }
+            { text: 'OPSDECK 仓储运营中枢', link: '/pages/opsdeck' },
+            { text: 'SKYTRACE 航班雷达', link: '/pages/skytrace-radar' }
           ]
         },
         {
@@ -429,7 +430,8 @@ export default defineConfig({
             { text: 'INKWAVE 漫画出版平台', link: '/pages/inkwave-manga' },
             { text: 'Enigma Chamber 密室逃脱', link: '/pages/enigma-chamber' },
             { text: 'VIBE CHECK 设计人格测评', link: '/pages/taste-quiz' },
-            { text: 'NIGHT SIGNAL 夜航电台', link: '/pages/night-signal-fm' }
+            { text: 'NIGHT SIGNAL 夜航电台', link: '/pages/night-signal-fm' },
+            { text: 'CINEFIELD 星图选片器', link: '/pages/cinefield' }
           ]
         },
         {

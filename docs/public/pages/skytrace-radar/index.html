@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKYTRACE — 实时航班雷达监控台</title>
+<meta name="description" content="SKYTRACE 全球航班雷达 — ADS-B 地面站阵列 × 卫星中继，实时追踪 12,847 架在空航空器，航迹预测精确到 4 秒刷新。">
+<link rel="stylesheet" href="/tokens/tokens.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SKYTRACE — 实时航班雷达监控台
+   Inspired by Ethiack (awwwards SOTD) — dark ops aesthetic:
+   near-black navy base × phosphor mint accent / mono data type
+   marquee telemetry ticker / count-up stat band / bento modules
+   + Podium (recent.design) — editorial meta lists & giant footer
+   ============================================================ */
+
+:root{
+  --night:  #070D18;
+  --night-2:#0A1322;
+  --panel:  #0C1526;
+  --panel-2:#111E33;
+  --line:   rgba(110,168,255,.14);
+  --line-2: rgba(110,168,255,.28);
+  --mint:   #35E6B0;
+  --mint-dim: rgba(53,230,176,.14);
+  --sky:    #6EA8FF;
+  --amber:  #FFB454;
+  --red:    #FF6B6B;
+  --ink:    #EAF1FF;
+  --muted:  #8CA0BF;
+  --faint:  #46587A;
+  --mono: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  --sans: 'Space Grotesk', var(--font-sans, system-ui, -apple-system, sans-serif);
+  --r-lg: 18px;
+  --r-md: 12px;
+  --r-sm: 8px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--night);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:var(--text-base, 16px);
+  line-height:var(--leading-normal, 1.5);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--mint);color:#04120C}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+.mono{font-family:var(--mono)}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;font-weight:500;
+  letter-spacing:.26em;text-transform:uppercase;color:var(--mint);
+}
+.wrap{max-width:1320px;margin:0 auto;padding:0 32px}
+
+/* ── top bar ─────────────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(7,13,24,.82);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{
+  max-width:1320px;margin:0 auto;padding:0 32px;height:60px;
+  display:flex;align-items:center;gap:36px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:800;font-size:16px;letter-spacing:.12em}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:breathe 2.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(53,230,176,.5)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(53,230,176,0)}}
+.nav{display:flex;gap:28px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.nav a{transition:color .2s}
+.nav a:hover{color:var(--mint)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.clock{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.1em}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.18em;
+  color:var(--mint);background:var(--mint-dim);
+  border:1px solid rgba(53,230,176,.35);border-radius:99px;padding:6px 14px;
+}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);animation:breathe 1.6s infinite}
+
+/* ── hero ────────────────────────────────────────────── */
+.hero{position:relative;padding:88px 0 56px;overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(900px 420px at 78% -10%, rgba(53,230,176,.10), transparent 65%),
+    radial-gradient(700px 380px at 12% 110%, rgba(110,168,255,.08), transparent 65%);
+  pointer-events:none;
+}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.25fr .75fr;gap:56px;align-items:end}
+.hero h1{
+  font-size:clamp(44px,5.6vw,76px);font-weight:700;line-height:1.04;
+  letter-spacing:-.01em;margin:22px 0 22px;
+}
+.hero h1 .outline{
+  color:transparent;-webkit-text-stroke:1.5px var(--line-2);
+}
+.hero h1 .mint{color:var(--mint)}
+.hero p.lead{color:var(--muted);font-size:17px;line-height:1.8;max-width:560px}
+.hero-side{display:flex;flex-direction:column;gap:14px}
+.hero-side .mini{
+  display:flex;justify-content:space-between;align-items:baseline;
+  border:1px solid var(--line);border-radius:var(--r-md);
+  padding:16px 20px;background:rgba(12,21,38,.6);
+}
+.hero-side .mini b{font-family:var(--mono);font-size:22px;font-weight:800;color:var(--ink)}
+.hero-side .mini span{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.hero-side .mini.hot b{color:var(--mint)}
+
+/* ── console ─────────────────────────────────────────── */
+.console{padding:28px 0 72px}
+.console-frame{
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  background:linear-gradient(180deg,var(--panel) 0%,#0A1220 100%);
+  overflow:hidden;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.6);
+}
+.console-top{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 22px;border-bottom:1px solid var(--line);
+  background:rgba(17,30,51,.5);
+}
+.console-top .lights{display:flex;gap:7px}
+.console-top .lights i{width:10px;height:10px;border-radius:50%;display:block}
+.console-top .lights i:nth-child(1){background:#FF6B6B}
+.console-top .lights i:nth-child(2){background:#FFB454}
+.console-top .lights i:nth-child(3){background:var(--mint)}
+.console-top .path{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.08em}
+.console-top .right{margin-left:auto;display:flex;gap:18px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.console-top .right b{color:var(--mint);font-weight:600}
+
+.console-body{display:grid;grid-template-columns:272px 1fr 296px;min-height:560px}
+
+/* left: traffic list */
+.traffic{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.panel-head{
+  padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);
+}
+.panel-head .count{color:var(--mint)}
+.flight-list{overflow-y:auto;flex:1;max-height:520px}
+.flight-list::-webkit-scrollbar{width:4px}
+.flight-list::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:4px}
+.f-row{
+  width:100%;text-align:left;display:grid;
+  grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;
+  padding:13px 20px;border-bottom:1px solid rgba(110,168,255,.07);
+  transition:background .18s;border-left:2px solid transparent;
+}
+.f-row:hover{background:rgba(53,230,176,.05)}
+.f-row.active{background:var(--mint-dim);border-left-color:var(--mint)}
+.f-row .cs{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.06em}
+.f-row .route{grid-column:1/3;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.08em}
+.f-row .alt{font-family:var(--mono);font-size:11px;color:var(--sky)}
+.f-row .st{width:7px;height:7px;border-radius:50%}
+.st.cruise{background:var(--mint)}
+.st.climb{background:var(--sky)}
+.st.warn{background:var(--amber);animation:breathe 1.2s infinite}
+
+/* center: map */
+.map-wrap{position:relative;display:flex;flex-direction:column}
+.map-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px 8px;
+}
+.map-head .legend{display:flex;gap:18px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+.map-head .legend i{display:inline-block;width:16px;height:2px;margin-right:6px;vertical-align:middle}
+.map-svg{flex:1;width:100%;height:auto;display:block}
+.map-corner{
+  position:absolute;font-family:var(--mono);font-size:10px;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--faint);
+}
+.map-corner.tl{top:14px;left:24px}
+.map-corner.br{bottom:14px;right:24px}
+.map-corner.bl{bottom:14px;left:24px}
+
+/* right: detail */
+.detail{border-left:1px solid var(--line);display:flex;flex-direction:column}
+.detail-body{padding:8px 22px 22px;display:flex;flex-direction:column;gap:18px}
+.d-callsign{font-family:var(--mono);font-size:34px;font-weight:800;letter-spacing:.04em;line-height:1}
+.d-airline{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mint)}
+.d-route{display:flex;align-items:center;gap:12px;font-family:var(--mono)}
+.d-route .ap{font-size:19px;font-weight:700;letter-spacing:.05em}
+.d-route .arrow{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--line-2) 0 6px,transparent 6px 12px);position:relative}
+.d-route .arrow::after{
+  content:"";position:absolute;right:-2px;top:-3.5px;
+  border-left:7px solid var(--mint);border-top:4px solid transparent;border-bottom:4px solid transparent;
+}
+.progress{height:6px;border-radius:99px;background:rgba(110,168,255,.12);overflow:hidden}
+.progress i{display:block;height:100%;width:64%;background:linear-gradient(90deg,var(--sky),var(--mint));border-radius:99px;transition:width .5s}
+.d-progress-label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+.gauges{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.gauge{
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:12px 10px;text-align:center;background:rgba(17,30,51,.45);
+}
+.gauge b{display:block;font-family:var(--mono);font-size:17px;font-weight:800;color:var(--ink)}
+.gauge span{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.meta-rows{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+.meta-rows .mr{
+  display:flex;justify-content:space-between;padding:9px 2px;
+  border-bottom:1px solid rgba(110,168,255,.08);
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+}
+.meta-rows .mr span{color:var(--faint);text-transform:uppercase;letter-spacing:.16em;font-size:10px}
+.meta-rows .mr b{color:var(--muted);font-weight:500}
+.profile{border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;background:rgba(17,30,51,.45)}
+.profile .cap{font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+
+/* radar scope */
+.scope{
+  margin:0 22px 22px;border:1px solid var(--line);border-radius:var(--r-md);
+  position:relative;overflow:hidden;aspect-ratio:1.6/1;background:#081020;
+}
+.scope .sweep{
+  position:absolute;inset:0;
+  background:conic-gradient(from 0deg, transparent 0deg 300deg, rgba(53,230,176,.22) 355deg, rgba(53,230,176,.5) 360deg);
+  animation:spin 4.5s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scope svg{position:absolute;inset:0;width:100%;height:100%}
+.scope .tag{
+  position:absolute;left:12px;top:10px;font-family:var(--mono);
+  font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);
+}
+
+/* ── ticker ──────────────────────────────────────────── */
+.ticker{
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:rgba(53,230,176,.05);overflow:hidden;padding:13px 0;
+}
+.ticker-track{display:flex;gap:0;width:max-content;animation:slide 36s linear infinite}
+.ticker-track .item{
+  display:flex;align-items:center;gap:10px;padding:0 26px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--muted);white-space:nowrap;
+}
+.ticker-track .item i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
+.ticker-track .item .hot{color:var(--amber)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ── stat band ───────────────────────────────────────── */
+.stats{padding:88px 0 40px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.stat{
+  border:1px solid var(--line);border-radius:var(--r-lg);padding:30px 26px;
+  background:linear-gradient(160deg,rgba(17,30,51,.7),rgba(10,18,32,.4));
+  position:relative;overflow:hidden;transition:transform .3s,border-color .3s;
+}
+.stat:hover{transform:translateY(-4px);border-color:rgba(53,230,176,.35)}
+.stat .num{
+  font-family:var(--mono);font-size:clamp(34px,3.4vw,50px);font-weight:800;
+  color:var(--mint);letter-spacing:-.01em;line-height:1;
+}
+.stat .num small{font-size:.55em;color:var(--muted);font-weight:700}
+.stat .lbl{margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+.stat .sub{margin-top:8px;font-size:13px;color:var(--muted)}
+.stat::after{
+  content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle,rgba(53,230,176,.14),transparent 70%);
+}
+
+/* ── how it works ────────────────────────────────────── */
+.how{padding:88px 0}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:44px}
+.section-head h2{font-size:clamp(30px,3.4vw,46px);font-weight:700;letter-spacing:-.01em;line-height:1.12}
+.section-head p{color:var(--muted);max-width:420px;font-size:15px;line-height:1.8}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.how-card{
+  border:1px solid var(--line);border-radius:var(--r-lg);padding:32px 28px;
+  background:rgba(12,21,38,.55);position:relative;overflow:hidden;
+  transition:border-color .3s,background .3s;
+}
+.how-card:hover{border-color:rgba(53,230,176,.4);background:rgba(17,30,51,.7)}
+.how-card .idx{
+  font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.2em;
+  color:transparent;-webkit-text-stroke:1px rgba(53,230,176,.55);
+}
+.how-card .icon{
+  width:52px;height:52px;border-radius:14px;margin:20px 0 18px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--mint-dim);border:1px solid rgba(53,230,176,.3);
+}
+.how-card h3{font-size:19px;font-weight:600;margin-bottom:10px}
+.how-card p{color:var(--muted);font-size:14px;line-height:1.8}
+.how-card .foot{
+  margin-top:18px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--faint);
+}
+
+/* ── data viz ────────────────────────────────────────── */
+.data{padding:40px 0 88px}
+.data-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+.data-card{
+  border:1px solid var(--line);border-radius:var(--r-lg);padding:30px;
+  background:rgba(12,21,38,.55);
+}
+.data-card h3{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin-bottom:24px}
+.bar-row{display:grid;grid-template-columns:86px 1fr 56px;align-items:center;gap:14px;margin-bottom:15px;font-family:var(--mono);font-size:12px}
+.bar-row .name{color:var(--muted);letter-spacing:.1em}
+.bar-row .track{height:8px;border-radius:99px;background:rgba(110,168,255,.1);overflow:hidden}
+.bar-row .fill{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--sky),var(--mint));
+  transition:width 1.1s cubic-bezier(.22,1,.36,1);
+}
+.bar-row .val{text-align:right;color:var(--ink);font-weight:700}
+.donut-wrap{display:flex;align-items:center;gap:28px}
+.donut{position:relative;width:158px;height:158px;flex:none}
+.donut svg{transform:rotate(-90deg)}
+.donut .center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.donut .center b{font-family:var(--mono);font-size:30px;font-weight:800;color:var(--mint)}
+.donut .center span{font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+.legend-2{display:flex;flex-direction:column;gap:13px;font-family:var(--mono);font-size:12px}
+.legend-2 .li{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.legend-2 .li i{width:10px;height:10px;border-radius:3px}
+.legend-2 .li b{margin-left:auto;color:var(--ink)}
+
+/* ── CTA ─────────────────────────────────────────────── */
+.cta{
+  position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#0A1B2E 0%,#0C2A28 55%,#0A1B2E 100%);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.cta::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(700px 300px at 82% 50%,rgba(53,230,176,.14),transparent 70%);
+}
+.cta-in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:48px;padding:78px 0}
+.cta h2{font-size:clamp(30px,3.8vw,52px);font-weight:700;line-height:1.12;letter-spacing:-.01em}
+.cta p{color:var(--muted);margin-top:16px;font-size:16px;max-width:480px;line-height:1.8}
+.cta-actions{display:flex;gap:14px;flex:none}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:16px 30px;border-radius:99px;font-family:var(--mono);
+  font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  transition:transform .25s,box-shadow .25s,background .25s;
+}
+.btn-primary{background:var(--mint);color:#04120C;box-shadow:0 14px 34px -12px rgba(53,230,176,.5)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 22px 44px -12px rgba(53,230,176,.55)}
+.btn-ghost{border:1px solid var(--line-2);color:var(--ink)}
+.btn-ghost:hover{background:rgba(53,230,176,.08);transform:translateY(-3px)}
+
+/* ── footer ──────────────────────────────────────────── */
+.footer{padding:78px 0 34px}
+.footer-cols{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:36px;padding-bottom:56px}
+.footer-cols h4{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--faint);margin-bottom:18px}
+.footer-cols ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.footer-cols li{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted);display:flex;justify-content:space-between;gap:18px}
+.footer-cols li span{color:var(--faint)}
+.footer-cols li a:hover{color:var(--mint)}
+.footer-cols .about p{color:var(--muted);font-size:13px;line-height:1.9;max-width:300px;margin-top:14px}
+.giant{
+  font-family:var(--mono);font-weight:800;
+  font-size:clamp(64px,12.5vw,178px);line-height:.92;letter-spacing:.02em;
+  color:transparent;-webkit-text-stroke:1.5px rgba(110,168,255,.3);
+  text-align:center;user-select:none;
+}
+.footer-bottom{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:34px;padding-top:22px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);
+}
+
+/* ── entrance animations ─────────────────────────────── */
+.js .reveal{opacity:0;transform:translateY(26px)}
+.js .reveal.in{opacity:1;transform:none;transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce){
+  .js .reveal{opacity:1;transform:none}
+  *{animation-duration:.001s !important;transition-duration:.001s !important}
+}
+
+/* ── responsive ──────────────────────────────────────── */
+@media (max-width:1180px){
+  .console-body{grid-template-columns:230px 1fr}
+  .detail{display:none}
+}
+@media (max-width:920px){
+  .hero-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .how-grid{grid-template-columns:1fr}
+  .data-grid{grid-template-columns:1fr}
+  .console-body{grid-template-columns:1fr}
+  .traffic{display:none}
+  .cta-in{flex-direction:column;align-items:flex-start}
+  .footer-cols{grid-template-columns:1fr 1fr}
+  .nav{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ top bar ═══ -->
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#"><span class="dot"></span>SKYTRACE</a>
+    <nav class="nav">
+      <a href="#radar">雷达</a>
+      <a href="#traffic">航班流</a>
+      <a href="#data">空域数据</a>
+      <a href="#how">技术</a>
+    </nav>
+    <div class="topbar-right">
+      <div class="clock mono" id="utcClock">UTC 00:00:00</div>
+      <div class="pill"><span class="dot"></span>LIVE · 5s</div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ hero ═══ -->
+<section class="hero" id="radar">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow reveal">Global Flight Radar — ADS-B × Satellite</div>
+      <h1 class="reveal">
+        <span class="outline">十二万米高空，</span><br>
+        每架飞机<span class="mint">都在发光</span>
+      </h1>
+      <p class="lead reveal">
+        SKYTRACE 接入全球 4,200 座 ADS-B 地面站与 38 颗卫星中继，
+        以 5 秒一次的频率刷新 12,847 架在空航空器的航迹。
+        从推出到落地，全程可见、可查、可预测。
+      </p>
+    </div>
+    <div class="hero-side reveal">
+      <div class="mini hot"><b id="heroLive">12,847</b><span>在空航空器</span></div>
+      <div class="mini"><b>41,203</b><span>今日计划航班</span></div>
+      <div class="mini"><b>4.2 s</b><span>航迹刷新延迟</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ console ═══ -->
+<section class="console" id="traffic">
+  <div class="wrap">
+    <div class="console-frame reveal">
+      <div class="console-top">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <div class="path mono">skytrace://live-traffic/global-sector</div>
+        <div class="right">
+          <div>FEED <b>ADS-B + SAT</b></div>
+          <div>REFRESH <b>5s</b></div>
+          <div>UTC <b id="consoleClock">00:00:00</b></div>
+        </div>
+      </div>
+
+      <div class="console-body">
+        <!-- left -->
+        <aside class="traffic">
+          <div class="panel-head"><span>Live Traffic</span><span class="count" id="trafficCount">08 TRACKED</span></div>
+          <div class="flight-list" id="flightList"><!-- rows injected --></div>
+        </aside>
+
+        <!-- center -->
+        <div class="map-wrap">
+          <div class="map-head">
+            <div class="panel-head" style="padding:0"><span>Global Track Map · Equirectangular</span></div>
+            <div class="legend">
+              <span><i style="background:var(--mint)"></i>航迹</span>
+              <span><i style="background:var(--sky)"></i>航路点</span>
+              <span><i style="background:var(--amber)"></i>告警</span>
+            </div>
+          </div>
+          <svg class="map-svg" id="mapSvg" viewBox="0 0 784 364" preserveAspectRatio="xMidYMid meet" aria-label="全球航班航迹图">
+            <defs>
+              <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#35E6B0" stop-opacity=".85"/>
+                <stop offset="100%" stop-color="#35E6B0" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#6EA8FF" stop-opacity=".25"/>
+                <stop offset="50%" stop-color="#35E6B0" stop-opacity=".8"/>
+                <stop offset="100%" stop-color="#6EA8FF" stop-opacity=".25"/>
+              </linearGradient>
+            </defs>
+            <!-- graticule -->
+            <g stroke="rgba(110,168,255,.09)" stroke-width="1">
+              <line x1="0" y1="91" x2="784" y2="91"/><line x1="0" y1="182" x2="784" y2="182"/><line x1="0" y1="273" x2="784" y2="273"/>
+              <line x1="196" y1="0" x2="196" y2="364"/><line x1="392" y1="0" x2="392" y2="364"/><line x1="588" y1="0" x2="588" y2="364"/>
+            </g>
+            <g id="landDots"></g>
+            <!-- arcs -->
+            <g fill="none" stroke-width="1.6" stroke-linecap="round">
+              <path id="arc1" d="M 236 213 Q 200 140 148 176" stroke="url(#arcGrad)" stroke-dasharray="5 7"/>
+              <path id="arc2" d="M 400 137 Q 500 60 590 152" stroke="url(#arcGrad)" stroke-dasharray="5 7"/>
+              <path id="arc3" d="M 575 137 Q 640 175 672 154" stroke="url(#arcGrad)" stroke-dasharray="5 7"/>
+              <path id="arc4" d="M 592 163 Q 480 250 292 168" stroke="url(#arcGrad)" stroke-dasharray="5 7"/>
+              <path id="arc5" d="M 717 234 Q 480 40 148 176" stroke="url(#arcGrad)" stroke-dasharray="5 7"/>
+              <path id="arc6" d="M 127 192 Q 350 240 563 190" stroke="url(#arcGrad)" stroke-dasharray="5 7"/>
+            </g>
+            <!-- city nodes -->
+            <g id="cityNodes"></g>
+            <!-- moving planes -->
+            <g fill="#35E6B0">
+              <polygon points="-5,-3 6,0 -5,3" opacity=".95">
+                <animateMotion dur="16s" repeatCount="indefinite" rotate="auto"><mpath href="#arc1"/></animateMotion>
+              </polygon>
+              <polygon points="-5,-3 6,0 -5,3" opacity=".95">
+                <animateMotion dur="24s" repeatCount="indefinite" rotate="auto"><mpath href="#arc2"/></animateMotion>
+              </polygon>
+              <polygon points="-5,-3 6,0 -5,3" opacity=".95">
+                <animateMotion dur="12s" repeatCount="indefinite" rotate="auto"><mpath href="#arc3"/></animateMotion>
+              </polygon>
+              <polygon points="-5,-3 6,0 -5,3" opacity=".95">
+                <animateMotion dur="30s" repeatCount="indefinite" rotate="auto"><mpath href="#arc4"/></animateMotion>
+              </polygon>
+              <polygon points="-5,-3 6,0 -5,3" opacity=".95">
+                <animateMotion dur="36s" repeatCount="indefinite" rotate="auto"><mpath href="#arc5"/></animateMotion>
+              </polygon>
+              <polygon points="-5,-3 6,0 -5,3" opacity=".95">
+                <animateMotion dur="22s" repeatCount="indefinite" rotate="auto"><mpath href="#arc6"/></animateMotion>
+              </polygon>
+            </g>
+          </svg>
+          <div class="map-corner tl mono">SECTOR — GLOBAL / FL300+</div>
+          <div class="map-corner bl mono">PROJ: EPSG:4326</div>
+          <div class="map-corner br mono">T+<span id="mapTick">004.2</span>s</div>
+        </div>
+
+        <!-- right -->
+        <aside class="detail">
+          <div class="panel-head"><span>Track Detail</span><span class="count">SELECTED</span></div>
+          <div class="detail-body">
+            <div>
+              <div class="d-airline" id="dAirline">BRITISH AIRWAYS · SPEEDBIRD</div>
+              <div class="d-callsign" id="dCallsign">BA2490</div>
+            </div>
+            <div class="d-route">
+              <div class="ap" id="dFrom">LHR</div>
+              <div class="arrow"></div>
+              <div class="ap" id="dTo">JFK</div>
+            </div>
+            <div>
+              <div class="progress"><i id="dProgress"></i></div>
+              <div class="d-progress-label"><span id="dDep">DEP 09:35Z</span><span id="dPct">64% 已飞行</span><span id="dArr">ETA 13:12Z</span></div>
+            </div>
+            <div class="gauges">
+              <div class="gauge"><b id="dAlt">38,000</b><span>高度 ft</span></div>
+              <div class="gauge"><b id="dSpd">902</b><span>地速 km/h</span></div>
+              <div class="gauge"><b id="dHdg">287°</b><span>航向</span></div>
+            </div>
+            <div class="profile">
+              <div class="cap">Vertical Profile — 巡航剖面</div>
+              <svg viewBox="0 0 240 56" width="100%" height="56">
+                <path d="M0,50 L18,50 L52,12 L188,12 L212,42 L240,50" fill="none" stroke="#35E6B0" stroke-width="2"/>
+                <path d="M0,50 L18,50 L52,12 L188,12 L212,42 L240,50 L240,56 L0,56 Z" fill="rgba(53,230,176,.1)"/>
+                <circle cx="120" cy="12" r="3.5" fill="#35E6B0"/>
+              </svg>
+            </div>
+            <div class="meta-rows">
+              <div class="mr"><span>机型</span><b id="dType">B777-300ER</b></div>
+              <div class="mr"><span>注册号</span><b id="dReg">G-STBA</b></div>
+              <div class="mr"><span>应答机</span><b id="dSqk">SQUAWK 2143</b></div>
+              <div class="mr"><span>剩余油量</span><b id="dFuel">64.2%</b></div>
+            </div>
+          </div>
+          <div class="scope">
+            <div class="sweep"></div>
+            <svg viewBox="0 0 200 125">
+              <g stroke="rgba(53,230,176,.25)" fill="none">
+                <ellipse cx="100" cy="62" rx="82" ry="50"/>
+                <ellipse cx="100" cy="62" rx="52" ry="31"/>
+                <ellipse cx="100" cy="62" rx="22" ry="13"/>
+                <line x1="18" y1="62" x2="182" y2="62"/>
+                <line x1="100" y1="12" x2="100" y2="112"/>
+              </g>
+              <circle cx="138" cy="40" r="2.5" fill="#35E6B0"/>
+              <circle cx="66" cy="82" r="2" fill="#6EA8FF"/>
+              <circle cx="118" cy="92" r="2" fill="#6EA8FF"/>
+              <circle cx="52" cy="38" r="2" fill="#FFB454"/>
+            </svg>
+            <div class="tag">Local Scope — 240 NM</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ticker ═══ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <div class="item"><i></i>SKYTRACE LIVE — 12,847 AIRCRAFT TRACKED</div>
+    <div class="item"><i></i>BA2490 LHR→JFK &nbsp;FL380 &nbsp;DESCENT IN 42 MIN</div>
+    <div class="item"><i></i><span class="hot">AF1170 CDG→NRT &nbsp;TURBULENCE REPORTED FL400</span></div>
+    <div class="item"><i></i>LH441 FRA→SIN &nbsp;CLIMBING FL410</div>
+    <div class="item"><i></i>DATA FEED — 4,200 ADS-B STATIONS + 38 SATELLITES</div>
+    <div class="item"><i></i><span class="hot">EK203 DXB→JFK &nbsp;ATC HOLDING PATTERN AT KENNEDY</span></div>
+    <div class="item"><i></i>QF12 SYD→LAX &nbsp;ON TIME · ETA 06:14Z</div>
+    <div class="item"><i></i>SKYTRACE PREDICT — ARRIVAL ACCURACY ±4.2 MIN</div>
+  </div>
+</div>
+
+<!-- ═══ stats ═══ -->
+<section class="stats">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Measured Coverage</div>
+        <h2>天空没有盲区，<br>数据没有时差</h2>
+      </div>
+      <p>每一秒，SKYTRACE 的接收网络都在记录全球民航的移动。以下数字来自过去 30 天的滚动统计，每 5 秒自动刷新。</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat reveal">
+        <div class="num"><span class="countup" data-target="12847">0</span></div>
+        <div class="lbl">Aircraft In Air</div>
+        <div class="sub">当前在空航空器实时峰值</div>
+      </div>
+      <div class="stat reveal">
+        <div class="num"><span class="countup" data-target="41203">0</span></div>
+        <div class="lbl">Daily Flights</div>
+        <div class="sub">日均追踪客运航班架次</div>
+      </div>
+      <div class="stat reveal">
+        <div class="num"><span class="countup" data-target="4200">0</span><small>+</small></div>
+        <div class="lbl">Ground Stations</div>
+        <div class="sub">全球 ADS-B 地面站接入数量</div>
+      </div>
+      <div class="stat reveal">
+        <div class="num">99.98<small>%</small></div>
+        <div class="lbl">Feed Uptime</div>
+        <div class="sub">数据链路年度可用性 SLA</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ how it works ═══ -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">How It Works</div>
+        <h2>三层数据链路，<br>从信号到预测</h2>
+      </div>
+      <p>地面站捕捉原始信号，卫星补全洋区与极区盲段，AI 引擎在 4 秒内完成一次全球航迹重算。</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-card reveal">
+        <div class="idx">01 / RECEIVE</div>
+        <div class="icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#35E6B0" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 20v-8"/><circle cx="12" cy="9" r="2.2"/>
+            <path d="M7.5 12.5a6 6 0 0 1 0-8"/><path d="M16.5 4.5a6 6 0 0 1 0 8"/>
+            <path d="M4.8 15.2a10 10 0 0 1 0-13.4"/><path d="M19.2 1.8a10 10 0 0 1 0 13.4"/>
+          </svg>
+        </div>
+        <h3>ADS-B 地面站阵列</h3>
+        <p>4,200 座接收站全天候监听 1090MHz 下行链路，原始报文平均 0.8 秒内进入处理管道，覆盖全球 92% 的陆地空域。</p>
+        <div class="foot">4,200 Stations · 1090MHz · 0.8s Ingest</div>
+      </div>
+      <div class="how-card reveal">
+        <div class="idx">02 / RELAY</div>
+        <div class="icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#35E6B0" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/>
+          </svg>
+        </div>
+        <h3>卫星中继回传</h3>
+        <p>38 颗 L 波段卫星补全洋区、极区与沙漠上空的接收盲段，跨洋航班的航迹连续率从 71% 提升到 99.3%。</p>
+        <div class="foot">38 Satellites · L-Band · 99.3% Coverage</div>
+      </div>
+      <div class="how-card reveal">
+        <div class="idx">03 / PREDICT</div>
+        <div class="icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#35E6B0" stroke-width="1.8" stroke-linecap="round">
+            <path d="M3 17l5-6 4 3 5-8"/><path d="M14 6h4v4"/><circle cx="8" cy="11" r="1.4" fill="#35E6B0" stroke="none"/>
+            <circle cx="12" cy="14" r="1.4" fill="#35E6B0" stroke="none"/>
+          </svg>
+        </div>
+        <h3>AI 航迹预测引擎</h3>
+        <p>融合气象、空管流控与历史轨迹的图神经网络，每 4 秒重算一次全球航迹，落地时间预测误差中位数 ±4.2 分钟。</p>
+        <div class="foot">GNN Model · 4s Recompute · ±4.2min</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ data viz ═══ -->
+<section class="data" id="data">
+  <div class="wrap">
+    <div class="data-grid">
+      <div class="data-card reveal">
+        <h3>Sector Load — 各空域实时负载</h3>
+        <div class="bar-row"><span class="name">北美</span><span class="track"><i class="fill" data-w="92"></i></span><span class="val">92%</span></div>
+        <div class="bar-row"><span class="name">欧洲</span><span class="track"><i class="fill" data-w="87"></i></span><span class="val">87%</span></div>
+        <div class="bar-row"><span class="name">东亚</span><span class="track"><i class="fill" data-w="78"></i></span><span class="val">78%</span></div>
+        <div class="bar-row"><span class="name">中东</span><span class="track"><i class="fill" data-w="64"></i></span><span class="val">64%</span></div>
+        <div class="bar-row"><span class="name">南亚</span><span class="track"><i class="fill" data-w="52"></i></span><span class="val">52%</span></div>
+        <div class="bar-row"><span class="name">大洋洲</span><span class="track"><i class="fill" data-w="31"></i></span><span class="val">31%</span></div>
+        <div class="bar-row"><span class="name">南美</span><span class="track"><i class="fill" data-w="28"></i></span><span class="val">28%</span></div>
+      </div>
+      <div class="data-card reveal">
+        <h3>On-Time Performance — 今日准点率</h3>
+        <div class="donut-wrap">
+          <div class="donut">
+            <svg width="158" height="158" viewBox="0 0 158 158">
+              <circle cx="79" cy="79" r="62" fill="none" stroke="rgba(110,168,255,.12)" stroke-width="15"/>
+              <circle class="donut-arc" cx="79" cy="79" r="62" fill="none" stroke="#35E6B0" stroke-width="15"
+                stroke-dasharray="389.6" stroke-dashoffset="389.6" stroke-linecap="round" data-pct="82"/>
+            </svg>
+            <div class="center"><b id="donutVal">82%</b><span>On Time</span></div>
+          </div>
+          <div class="legend-2">
+            <div class="li"><i style="background:#35E6B0"></i>准点到达<b>82%</b></div>
+            <div class="li"><i style="background:#6EA8FF"></i>轻微延误 15min<b>11%</b></div>
+            <div class="li"><i style="background:#FFB454"></i>延误 15-60min<b>5%</b></div>
+            <div class="li"><i style="background:#FF6B6B"></i>严重延误 / 取消<b>2%</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section class="cta">
+  <div class="wrap cta-in">
+    <div class="reveal">
+      <h2>把雷达装进口袋</h2>
+      <p>Web、iOS、Android 与开放 API 同步上线。免费账户即可追踪任意航班，开发者每月赠 10,000 次航迹查询。</p>
+    </div>
+    <div class="cta-actions reveal">
+      <a class="btn btn-primary" href="#">开始追踪</a>
+      <a class="btn btn-ghost" href="#">阅读 API 文档</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ footer ═══ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-cols">
+      <div class="about">
+        <a class="brand" href="#"><span class="dot"></span>SKYTRACE</a>
+        <p>全球航班雷达与航空数据基础设施。为超过 90,000 名飞友、140 家航司与 38 座机场塔台提供实时航迹服务。</p>
+      </div>
+      <div>
+        <h4>空域 Sectors</h4>
+        <ul>
+          <li>北美 NAT-A <span>3,102</span></li>
+          <li>欧洲 EUR <span>2,884</span></li>
+          <li>东亚 ASA <span>2,311</span></li>
+          <li>中东 MEA <span>1,204</span></li>
+          <li>南美 SAM <span>682</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4>数据源 Feeds</h4>
+        <ul>
+          <li>ADS-B 地面阵列 <span>4,200</span></li>
+          <li>卫星中继 <span>38</span></li>
+          <li>MLAT 补盲 <span>612</span></li>
+          <li>气象融合 <span>NOAA / ECMWF</span></li>
+          <li>空管流控 <span>1,240 FIR</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4>公司 Company</h4>
+        <ul>
+          <li><a href="#">关于我们</a> <span>2019</span></li>
+          <li><a href="#">数据许可</a> <span>API</span></li>
+          <li><a href="#">状态页</a> <span>99.98%</span></li>
+          <li><a href="#">媒体联络</a> <span>PR</span></li>
+          <li><a href="#">加入我们</a> <span>12 OPEN</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="giant">SKYTRACE</div>
+    <div class="footer-bottom">
+      <div>© 2026 SKYTRACE AVIATION DATA — ALL RIGHTS RESERVED</div>
+      <div>DATA REFRESH · 5 SECONDS · UTC SYNC</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ world dot map ============ */
+const MASK = [
+  "..........................................#.....................................................................",
+  "........................................#########...............................................................",
+  ".....................................############...................................#...........................",
+  "........................######.......#############........................####################..................",
+  "....###########################.......###########............##########################################.........",
+  "...##############################.....##########............#################################################...",
+  "....##############################....########.............#####################################################",
+  "......##############################...######.............######################################################",
+  ".......##############################..####..............#######################################################",
+  "..............########################....................###############################################.......",
+  "...............#######################...................##############################################.........",
+  "................#######################.................##############################################..........",
+  ".................####################..................#############.################################...........",
+  ".................###################..................##############.#################################..........",
+  ".................##################..................############.....############################.##...........",
+  ".................#################...................###....####..........#####################....##...........",
+  "..................###############...................####...##.........###.####################....##............",
+  "...................#############....................###...###........#####.###################..###.............",
+  "...................#############........................##########..######.###################.##...............",
+  "....................###########........................###########.########....###############..................",
+  ".....................#####...##.......................####################....###############...................",
+  ".....................####.....#......................#####################...################...................",
+  "......................###...........................######################....##############....................",
+  ".......................##..........................######################.....#####....#........................",
+  ".........................##.......................#######################.....####..............................",
+  "...........................##......................####################.......###...............................",
+  ".............................#..#####..............#####################.......#................................",
+  "..............................########..............###################........#................................",
+  "..............................##########.............##################..............#..........................",
+  "...............................##########................#############................##........................",
+  "...............................###########................############.................#........................",
+  "................................###########...............###########..................#############............",
+  "................................##############............###########...................###########.............",
+  "................................##############............###########...................###########.............",
+  ".................................############.............###########............................###............",
+  ".................................############.............###########.........................#######...........",
+  "..................................##########...............##########........................#########..........",
+  "..................................#########................#########.......................############.........",
+  "..................................#########................########.......................#############.........",
+  "..................................########.................########.......................##############........",
+  ".................................########...................######.........................#############........",
+  ".................................#######....................######.........................#############........",
+  ".................................#######.....................####..........................#############........",
+  ".................................######......................###............................#.....#####.......#.",
+  ".................................#####..............................................................###......###",
+  ".................................####.......................................................................###.",
+  ".................................###........................................................................##..",
+  ".................................###.......................................................................#....",
+  "................................####............................................................................",
+  "................................###.............................................................................",
+  "..................................#.............................................................................",
+  "................................................................................................................"
+];
+(function buildMap(){
+  const g = document.getElementById('landDots');
+  const W = 784, H = 364, cols = 112, rows = 52;
+  const cw = W / cols, ch = H / rows;
+  let html = '';
+  for (let y = 0; y < rows; y++){
+    const line = MASK[y] || '';
+    for (let x = 0; x < cols; x++){
+      if (line[x] === '#'){
+        html += `<circle cx="${(x*cw + cw/2).toFixed(1)}" cy="${(y*ch + ch/2).toFixed(1)}" r="2" fill="rgba(110,168,255,.30)"/>`;
+      }
+    }
+  }
+  g.innerHTML = html;
+})();
+
+/* ============ city nodes on map ============ */
+const CITIES = [
+  {code:'LHR', lon:-0.45, lat:51.5},  {code:'JFK', lon:-73.8, lat:40.6},
+  {code:'CDG', lon:2.55, lat:49.0},   {code:'NRT', lon:140.4, lat:35.8},
+  {code:'DXB', lon:55.36, lat:25.25}, {code:'SIN', lon:103.99, lat:1.35},
+  {code:'SYD', lon:151.2, lat:-33.9}, {code:'LAX', lon:-118.4, lat:34.05},
+  {code:'SFO', lon:-122.4, lat:37.6}, {code:'PEK', lon:116.6, lat:40.1},
+  {code:'FRA', lon:8.57, lat:50.03},  {code:'PVG', lon:121.8, lat:31.2},
+];
+(function buildNodes(){
+  const g = document.getElementById('cityNodes');
+  const W = 784, H = 364, LAT_TOP = 82, LAT_BOT = -58;
+  let html = '';
+  CITIES.forEach(c=>{
+    const x = (c.lon + 180) / 360 * W;
+    const y = (LAT_TOP - c.lat) / (LAT_TOP - LAT_BOT) * H;
+    html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="url(#glow)"/>`;
+    html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#6EA8FF"/>`;
+    html += `<text x="${(x+8).toFixed(1)}" y="${(y-7).toFixed(1)}" fill="rgba(138,160,191,.85)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1.5">${c.code}</text>`;
+  });
+  g.innerHTML = html;
+})();
+
+/* ============ flight list + detail ============ */
+const FLIGHTS = [
+  {cs:'BA2490', airline:'BRITISH AIRWAYS · SPEEDBIRD', from:'LHR', to:'JFK', dep:'DEP 09:35Z', eta:'ETA 13:12Z', pct:64, alt:'38,000', spd:'902', hdg:'287°', type:'B777-300ER', reg:'G-STBA', sqk:'SQUAWK 2143', fuel:'64.2%', st:'cruise'},
+  {cs:'AF1170', airline:'AIR FRANCE · AIRFRANS', from:'CDG', to:'NRT', dep:'DEP 11:20Z', eta:'ETA 08:45Z', pct:41, alt:'40,000', spd:'938', hdg:'081°', type:'A350-900', reg:'F-HTYA', sqk:'SQUAWK 5271', fuel:'71.8%', st:'warn'},
+  {cs:'LH441',  airline:'LUFTHANSA · DLH', from:'FRA', to:'SIN', dep:'DEP 10:05Z', eta:'ETA 23:58Z', pct:23, alt:'41,000', spd:'894', hdg:'104°', type:'A380-800', reg:'D-AIMK', sqk:'SQUAWK 3614', fuel:'82.5%', st:'climb'},
+  {cs:'EK203',  airline:'EMIRATES · UAE', from:'DXB', to:'JFK', dep:'DEP 02:30Z', eta:'ETA 09:18Z', pct:88, alt:'39,000', spd:'872', hdg:'312°', type:'B777-300ER', reg:'A6-EQI', sqk:'SQUAWK 1457', fuel:'28.1%', st:'warn'},
+  {cs:'QF12',   airline:'QANTAS · QFA', from:'SYD', to:'LAX', dep:'DEP 15:55Z', eta:'ETA 06:14Z', pct:52, alt:'37,000', spd:'913', hdg:'068°', type:'B787-9', reg:'VH-ZNC', sqk:'SQUAWK 2034', fuel:'58.9%', st:'cruise'},
+  {cs:'UA837',  airline:'UNITED · UAL', from:'SFO', to:'PEK', dep:'DEP 13:42Z', eta:'ETA 17:26Z', pct:17, alt:'36,000', spd:'881', hdg:'302°', type:'B787-9', reg:'N29975', sqk:'SQUAWK 7245', fuel:'86.3%', st:'climb'},
+  {cs:'SQ317',  airline:'SINGAPORE · SIA', from:'SIN', to:'LHR', dep:'DEP 23:15Z', eta:'ETA 05:42Z', pct:73, alt:'43,000', spd:'927', hdg:'318°', type:'A380-800', reg:'9V-SKU', sqk:'SQUAWK 4612', fuel:'45.7%', st:'cruise'},
+  {cs:'KL861',  airline:'KLM · KLM', from:'AMS', to:'PVG', dep:'DEP 12:10Z', eta:'ETA 03:35Z', pct:35, alt:'38,000', spd:'906', hdg:'077°', type:'B777-200ER', reg:'PH-BQA', sqk:'SQUAWK 5320', fuel:'74.0%', st:'cruise'},
+];
+const listEl = document.getElementById('flightList');
+listEl.innerHTML = FLIGHTS.map((f,i)=>`
+  <button class="f-row${i===0?' active':''}" data-i="${i}">
+    <span class="st ${f.st}"></span>
+    <span class="cs">${f.cs}</span>
+    <span class="alt">FL${(parseInt(f.alt.replace(',',''))/100).toFixed(0)}</span>
+    <span class="route">${f.from} → ${f.to} · ${f.type}</span>
+  </button>`).join('');
+
+function selectFlight(i){
+  const f = FLIGHTS[i];
+  document.querySelectorAll('.f-row').forEach(r=>r.classList.toggle('active', +r.dataset.i===i));
+  const set = (id,v)=>document.getElementById(id).textContent = v;
+  set('dAirline', f.airline); set('dCallsign', f.cs);
+  set('dFrom', f.from); set('dTo', f.to);
+  set('dDep', f.dep); set('dArr', f.eta);
+  set('dPct', f.pct + '% 已飞行');
+  set('dAlt', f.alt); set('dSpd', f.spd); set('dHdg', f.hdg);
+  set('dType', f.type); set('dReg', f.reg); set('dSqk', f.sqk); set('dFuel', f.fuel);
+  document.getElementById('dProgress').style.width = f.pct + '%';
+}
+listEl.addEventListener('click', e=>{
+  const row = e.target.closest('.f-row');
+  if (row) selectFlight(+row.dataset.i);
+});
+selectFlight(0);
+
+/* ============ clocks & tickers ============ */
+function tickClock(){
+  const d = new Date();
+  const t = [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()]
+    .map(n=>String(n).padStart(2,'0')).join(':');
+  document.getElementById('utcClock').textContent = 'UTC ' + t;
+  const c = document.getElementById('consoleClock');
+  if (c) c.textContent = t;
+}
+tickClock(); setInterval(tickClock, 1000);
+
+(function mapTick(){
+  const el = document.getElementById('mapTick');
+  if (!el) return;
+  let v = 4.2;
+  setInterval(()=>{
+    v = 3.4 + Math.random()*1.6;
+    el.textContent = v.toFixed(1).padStart(5,'0');
+  }, 5000);
+})();
+
+/* duplicate ticker content for seamless loop */
+(function(){
+  const t = document.getElementById('tickerTrack');
+  t.innerHTML += t.innerHTML;
+})();
+
+/* hero live count slight fluctuation */
+(function(){
+  const el = document.getElementById('heroLive');
+  setInterval(()=>{
+    const n = 12800 + Math.floor(Math.random()*120);
+    el.textContent = n.toLocaleString('en-US');
+  }, 5000);
+})();
+
+/* ============ reveal + count-up + bars ============ */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if (!en.isIntersecting) return;
+    en.target.classList.add('in');
+    en.target.querySelectorAll('.countup').forEach(countUp);
+    en.target.querySelectorAll('.fill[data-w]').forEach(bar=>{
+      bar.style.width = bar.dataset.w + '%';
+    });
+    const arc = en.target.querySelector('.donut-arc');
+    if (arc){
+      const pct = +arc.dataset.pct;
+      const circ = 2*Math.PI*62;
+      arc.style.transition = 'stroke-dashoffset 1.3s cubic-bezier(.22,1,.36,1)';
+      arc.style.strokeDashoffset = circ * (1 - pct/100);
+    }
+    io.unobserve(en.target);
+  });
+},{threshold:.18});
+
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+function countUp(el){
+  if (el.dataset.done) return;
+  el.dataset.done = '1';
+  const target = +el.dataset.target;
+  if (reduceMotion){ el.textContent = target.toLocaleString('en-US'); return; }
+  const dur = 1500, t0 = performance.now();
+  (function frame(now){
+    const p = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(target * e).toLocaleString('en-US');
+    if (p < 1) requestAnimationFrame(frame);
+  })(t0);
+}
+
+/* failsafe: reveal + fill everything after 2.6s */
+setTimeout(()=>{
+  document.querySelectorAll('.reveal').forEach(el=>{
+    el.classList.add('in');
+    el.querySelectorAll('.countup').forEach(countUp);
+    el.querySelectorAll('.fill[data-w]').forEach(bar=>{ bar.style.width = bar.dataset.w + '%'; });
+    const arc = el.querySelector('.donut-arc');
+    if (arc && arc.style.strokeDashoffset === ''){
+      const circ = 2*Math.PI*62;
+      arc.style.strokeDashoffset = circ * (1 - (+arc.dataset.pct)/100);
+    }
+  });
+}, 2600);
+</script>
+</body>
+</html>

@@ -38,6 +38,9 @@ pageDetail:
   prev:
     text: OPSDECK 仓储运营中枢
     link: /pages/opsdeck.html
+  next:
+    text: CINEFIELD 电影星图选片器
+    link: /pages/cinefield.html
 ---
 
 <PageDetail />

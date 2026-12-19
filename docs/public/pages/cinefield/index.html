@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINEFIELD — 25,000 部电影星图选片器</title>
+<meta name="description" content="CINEFIELD 电影星图 — 今晚看什么？把 25,000 部电影绘成星图，用氛围、时长与年代三行预设，生成你的今夜片单。">
+<link rel="stylesheet" href="/tokens/tokens.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CINEFIELD — 电影星图选片器
+   Inspired by "There's Nothing to Watch" (recent.design / godly)
+   near-black × acid-lime data observatory
+   quote-framed display type / preset radio cards / canvas star atlas
+   ============================================================ */
+
+:root{
+  --void:#070B08;
+  --void-2:#0B120D;
+  --moss:#0E2417;
+  --moss-2:#123020;
+  --lime:#C8F542;
+  --lime-soft:rgba(200,245,66,.14);
+  --lime-line:rgba(200,245,66,.28);
+  --paper:#F6F8F2;
+  --muted:#7C8A78;
+  --muted-2:#4A574A;
+  --hair:rgba(246,248,242,.14);
+  --hair-strong:rgba(246,248,242,.32);
+  --danger:#FF5C38;
+
+  --font-display:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --font-mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+  --font-sans:var(--font-sans,'Archivo','Helvetica Neue',Arial,sans-serif);
+
+  --ease-out:cubic-bezier(.22,.8,.28,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--void);
+  color:var(--paper);
+  font-family:var(--font-sans);
+  font-size:var(--text-base,16px);
+  line-height:var(--leading-normal,1.6);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--lime);color:var(--void)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+.wrap{width:min(1200px,92vw);margin:0 auto}
+.mono{font-family:var(--font-mono)}
+.label{
+  font-family:var(--font-mono);
+  font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);
+}
+.label--lime{color:var(--lime)}
+
+/* ---------- scroll reveal (js-guarded) ---------- */
+.js .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out)}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .js .reveal{opacity:1!important;transform:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+
+/* ============ NAV ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px max(4vw,24px);
+  background:rgba(7,11,8,.72);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--hair);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.06em}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.nav-links{display:flex;gap:28px}
+.nav-links a{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);transition:color .25s;position:relative;padding:4px 0;
+}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--lime);transition:width .3s var(--ease-out);
+}
+.nav-links a:hover{color:var(--paper)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  background:var(--lime);color:var(--void);padding:10px 18px;border-radius:100px;font-weight:700;
+  transition:transform .25s var(--ease-spring),box-shadow .25s;
+}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(200,245,66,.35)}
+@media(max-width:860px){.nav-links{display:none}}
+
+/* ============ HERO ============ */
+.hero{position:relative;padding:150px 0 90px;overflow:hidden}
+.hero-grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--hair) 1px,transparent 1px),
+    linear-gradient(90deg,var(--hair) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 20%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 20%,transparent 80%);
+  opacity:.5;
+}
+.hero-glow{
+  position:absolute;width:900px;height:900px;left:50%;top:-360px;transform:translateX(-50%);
+  background:radial-gradient(circle,rgba(200,245,66,.10),transparent 65%);
+  pointer-events:none;
+}
+
+/* announcement card — dark green + wavy lime lines */
+.promo{
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+  background:linear-gradient(135deg,var(--moss) 0%,var(--moss-2) 100%);
+  border:1px solid var(--lime-line);
+  border-radius:18px;padding:22px 26px;margin-bottom:56px;
+}
+.promo svg.waves{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.promo-body{position:relative;flex:1;min-width:240px}
+.promo-body .label{margin-bottom:6px}
+.promo-body h3{font-size:19px;font-weight:800;letter-spacing:.01em}
+.promo-body p{color:#B9CBAE;font-size:13.5px;margin-top:4px}
+.promo-actions{position:relative;display:flex;gap:12px;flex-wrap:wrap}
+.btn-lime{
+  background:var(--lime);color:var(--void);font-weight:800;font-size:13px;letter-spacing:.04em;
+  padding:12px 22px;border-radius:100px;display:inline-flex;align-items:center;gap:8px;
+  transition:transform .25s var(--ease-spring),box-shadow .25s;
+}
+.btn-lime:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(200,245,66,.4)}
+.btn-ghost{
+  border:1px solid var(--hair-strong);color:var(--paper);font-weight:600;font-size:13px;
+  padding:12px 22px;border-radius:100px;display:inline-flex;align-items:center;gap:8px;
+  transition:border-color .25s,background .25s;
+}
+.btn-ghost:hover{border-color:var(--lime);background:var(--lime-soft)}
+
+/* giant quote headline */
+.hero h1{
+  font-family:var(--font-display);
+  font-size:clamp(56px,10.5vw,148px);
+  line-height:.94;font-weight:900;letter-spacing:-.03em;
+  text-transform:uppercase;
+}
+.hero h1 .q{color:var(--lime);font-weight:400;font-size:.85em;vertical-align:.06em}
+.hero h1 .stroke{
+  color:transparent;-webkit-text-stroke:2px var(--paper);
+}
+.hero h1 .lime{color:var(--lime)}
+.hero-sub{
+  display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start;
+  margin-top:38px;
+}
+.hero-sub p{max-width:520px;color:#B9CBAE;font-size:17px;line-height:1.75}
+.hero-sub p strong{color:var(--paper)}
+.hero-meta{
+  display:flex;flex-direction:column;gap:10px;
+  border-left:1px solid var(--hair-strong);padding-left:26px;
+}
+.hero-meta .row{display:flex;gap:14px;align-items:baseline}
+.hero-meta .k{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;min-width:74px}
+.hero-meta .v{font-size:13.5px;color:var(--paper);font-weight:600}
+.hero-cta{display:flex;gap:14px;margin-top:44px;flex-wrap:wrap}
+.btn-white{
+  background:var(--paper);color:var(--void);font-weight:800;font-size:14px;letter-spacing:.03em;
+  padding:16px 30px;border-radius:100px;display:inline-flex;align-items:center;gap:10px;
+  transition:transform .25s var(--ease-spring),box-shadow .25s;
+}
+.btn-white:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(246,248,242,.22)}
+
+/* ============ STATS STRIP ============ */
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
+  margin-top:80px;
+}
+.stat{padding:34px 26px;border-right:1px solid var(--hair)}
+.stat:last-child{border-right:none}
+.stat .num{
+  font-family:var(--font-display);font-size:clamp(34px,4.4vw,54px);font-weight:800;letter-spacing:-.02em;
+  line-height:1;
+}
+.stat .num .u{font-size:.45em;color:var(--lime);margin-left:4px;font-weight:700}
+.stat .cap{margin-top:10px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:none}.stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--hair)}}
+
+/* ============ SECTION SHELL ============ */
+.section{padding:110px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:56px}
+.sec-head h2{
+  font-family:var(--font-display);
+  font-size:clamp(36px,5.2vw,64px);font-weight:900;letter-spacing:-.02em;line-height:1.02;
+  text-transform:uppercase;
+}
+.sec-head h2 .q{color:var(--lime);font-weight:400}
+.sec-head .side{max-width:360px;color:var(--muted);font-size:14.5px;line-height:1.8}
+.idx{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.24em;color:var(--lime);
+  display:flex;align-items:center;gap:12px;margin-bottom:18px;
+}
+.idx::before{content:'';width:34px;height:1px;background:var(--lime)}
+
+/* ============ SELECTOR CONSOLE ============ */
+.console{
+  background:linear-gradient(160deg,var(--void-2),#0A140D 70%);
+  border:1px solid var(--hair);border-radius:24px;overflow:hidden;
+}
+.console-top{
+  display:flex;align-items:center;gap:14px;
+  padding:16px 26px;border-bottom:1px solid var(--hair);
+}
+.console-top .dots{display:flex;gap:7px}
+.console-top .dots i{width:10px;height:10px;border-radius:50%;background:var(--muted-2)}
+.console-top .dots i:first-child{background:var(--lime)}
+.console-top .path{font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:.12em}
+.console-top .live{
+  margin-left:auto;display:flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:var(--lime);
+}
+.console-top .live i{width:7px;height:7px;border-radius:50%;background:var(--lime);animation:pulse 1.6s infinite}
+
+.console-body{padding:38px 34px 34px}
+.preset-row{margin-bottom:34px}
+.preset-row .row-head{
+  display:flex;align-items:baseline;gap:16px;margin-bottom:16px;
+}
+.preset-row .row-head .n{font-family:var(--font-mono);font-size:11px;color:var(--lime);letter-spacing:.18em}
+.preset-row .row-head .t{font-size:15px;font-weight:700;letter-spacing:.02em}
+.preset-row .row-head .hint{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);letter-spacing:.12em;margin-left:auto}
+.cards{display:grid;gap:12px}
+.cards.c5{grid-template-columns:repeat(5,1fr)}
+.cards.c3{grid-template-columns:repeat(3,1fr)}
+.p-card{
+  position:relative;text-align:left;
+  background:rgba(246,248,242,.03);
+  border:1.5px solid var(--hair);border-radius:14px;
+  padding:16px 16px 15px;
+  transition:border-color .25s,background .25s,transform .25s var(--ease-out);
+}
+.p-card:hover{transform:translateY(-3px);border-color:var(--hair-strong)}
+.p-card .ck{
+  width:19px;height:19px;border-radius:50%;border:1.5px solid var(--hair-strong);
+  display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+  transition:all .25s;
+}
+.p-card .ck svg{width:10px;height:10px;opacity:0;transform:scale(.5);transition:all .25s var(--ease-spring)}
+.p-card .name{font-size:14.5px;font-weight:700;letter-spacing:.02em}
+.p-card .sub{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-top:5px}
+.p-card[aria-pressed="true"]{
+  border-color:var(--paper);background:rgba(246,248,242,.07);
+}
+.p-card[aria-pressed="true"] .ck{background:var(--lime);border-color:var(--lime)}
+.p-card[aria-pressed="true"] .ck svg{opacity:1;transform:scale(1)}
+@media(max-width:920px){.cards.c5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.cards.c5,.cards.c3{grid-template-columns:repeat(2,1fr)}}
+
+.generate{
+  width:100%;background:var(--paper);color:var(--void);
+  font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;
+  padding:20px;border-radius:14px;margin-top:10px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  transition:transform .25s var(--ease-spring),box-shadow .25s;
+}
+.generate:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(246,248,242,.18)}
+.generate:active{transform:scale(.985)}
+.generate .arrow{transition:transform .3s var(--ease-out)}
+.generate:hover .arrow{transform:translateX(6px)}
+
+/* results */
+.results-head{display:flex;align-items:center;gap:16px;margin:44px 0 22px}
+.results-head .line{flex:1;height:1px;background:var(--hair)}
+.reroll{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--lime);display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--lime-line);border-radius:100px;padding:9px 18px;
+  transition:background .25s,transform .25s var(--ease-spring);
+}
+.reroll:hover{background:var(--lime-soft);transform:translateY(-2px)}
+.reroll.spin svg{animation:spin .5s var(--ease-out)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.films{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:920px){.films{grid-template-columns:1fr}}
+.film{
+  border:1px solid var(--hair);border-radius:18px;overflow:hidden;
+  background:var(--void-2);
+  transition:transform .35s var(--ease-out),border-color .35s,box-shadow .35s;
+}
+.film:hover{transform:translateY(-6px);border-color:var(--lime-line);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.poster{
+  position:relative;aspect-ratio:3/3.6;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:20px;
+}
+.poster .film-grain{
+  position:absolute;inset:0;opacity:.16;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.5) .5px,transparent .5px);
+  background-size:3px 3px;mix-blend-mode:overlay;
+}
+.poster .orbit{
+  position:absolute;width:220px;height:220px;border-radius:50%;
+  border:1px dashed rgba(246,248,242,.3);top:-60px;right:-60px;
+}
+.poster .orbit::after{
+  content:'';position:absolute;width:9px;height:9px;border-radius:50%;
+  background:var(--lime);top:22px;left:26px;box-shadow:0 0 14px var(--lime);
+}
+.poster .p-title{
+  position:relative;font-family:var(--font-display);font-weight:900;
+  font-size:27px;line-height:1.02;letter-spacing:-.01em;text-transform:uppercase;
+}
+.poster .p-no{
+  position:absolute;top:18px;left:20px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;opacity:.85;
+}
+.film-info{padding:18px 20px 20px}
+.film-info .meta{
+  display:flex;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+}
+.film-info .meta b{color:var(--lime);font-weight:500}
+.film-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:12px}
+.film-foot .why{font-size:12.5px;color:var(--muted);line-height:1.6;flex:1}
+.ring{position:relative;width:56px;height:56px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--lime);
+}
+.empty-note{
+  grid-column:1/-1;text-align:center;padding:50px 20px;
+  border:1px dashed var(--hair-strong);border-radius:18px;color:var(--muted);
+  font-family:var(--font-mono);font-size:12.5px;letter-spacing:.14em;
+}
+
+/* ============ ATLAS / CANVAS ============ */
+.atlas{position:relative;padding:0}
+.atlas-shell{
+  position:relative;height:min(78vh,720px);overflow:hidden;
+  border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
+  background:radial-gradient(ellipse 80% 90% at 50% 45%,#0A140D 0%,var(--void) 70%);
+}
+#starfield{position:absolute;inset:0;width:100%;height:100%}
+.atlas-hud{position:absolute;inset:0;pointer-events:none}
+.hud-corner{
+  position:absolute;font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--muted);
+}
+.hud-corner .big{
+  display:block;font-family:var(--font-display);font-size:clamp(28px,4vw,52px);
+  font-weight:900;letter-spacing:-.01em;color:var(--paper);margin-top:8px;line-height:1;
+}
+.hud-tl{top:34px;left:38px}
+.hud-tr{top:34px;right:38px;text-align:right}
+.hud-bl{bottom:34px;left:38px}
+.hud-br{bottom:34px;right:38px;text-align:right}
+.hud-tr .big{color:var(--lime)}
+.atlas-center{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none;
+}
+.atlas-center h3{
+  font-family:var(--font-display);font-size:clamp(30px,5vw,62px);font-weight:900;
+  letter-spacing:-.02em;text-transform:uppercase;line-height:1;
+}
+.atlas-center h3 .q{color:var(--lime);font-weight:400}
+.atlas-center p{margin-top:14px;color:var(--muted);font-family:var(--font-mono);font-size:11px;letter-spacing:.26em;text-transform:uppercase}
+.legend{
+  position:absolute;left:50%;bottom:30px;transform:translateX(-50%);
+  display:flex;gap:22px;flex-wrap:wrap;justify-content:center;
+  pointer-events:none;
+}
+.legend .lg{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.legend .lg i{width:8px;height:8px;border-radius:50%}
+#tooltip{
+  position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-160%);
+  background:var(--paper);color:var(--void);border-radius:10px;padding:10px 14px;
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;white-space:nowrap;
+  transition:opacity .2s;box-shadow:0 12px 30px rgba(0,0,0,.5);z-index:5;
+}
+#tooltip b{display:block;font-size:12px;letter-spacing:.02em;margin-bottom:3px}
+@media(max-width:720px){.hud-tl,.hud-tr{top:20px}.hud-bl,.hud-br{display:none}.hud-tl{left:20px}.hud-tr{right:20px}}
+
+/* ============ MARQUEE ============ */
+.marquee{
+  overflow:hidden;border-bottom:1px solid var(--hair);
+  padding:22px 0;background:var(--moss);
+}
+.marquee-track{display:flex;gap:0;width:max-content;animation:slide 32s linear infinite}
+.marquee-track span{
+  font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:#9FB794;padding:0 26px;white-space:nowrap;
+}
+.marquee-track span em{color:var(--lime);font-style:normal}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ============ DATA STRATA ============ */
+.data-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:22px}
+@media(max-width:920px){.data-grid{grid-template-columns:1fr}}
+.panel{
+  background:var(--void-2);border:1px solid var(--hair);border-radius:22px;padding:32px;
+}
+.panel h3{font-size:17px;font-weight:800;letter-spacing:.02em}
+.panel .sub{color:var(--muted);font-size:13px;margin-top:6px}
+.strata{
+  display:flex;align-items:flex-end;gap:6px;height:220px;margin-top:34px;
+}
+.bar{
+  flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:9px;
+  height:100%;
+}
+.bar .stem{
+  width:100%;border-radius:5px 5px 2px 2px;
+  background:linear-gradient(180deg,var(--lime),rgba(200,245,66,.18));
+  transition:transform .3s var(--ease-out),filter .3s;
+  transform-origin:bottom;
+}
+.bar:hover .stem{transform:scaleX(1.16);filter:brightness(1.35)}
+.bar .yr{font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;color:var(--muted)}
+.genres{margin-top:30px;display:flex;flex-direction:column;gap:18px}
+.genre .g-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.genre .g-name{font-size:13.5px;font-weight:700;letter-spacing:.03em}
+.genre .g-val{font-family:var(--font-mono);font-size:11px;color:var(--lime)}
+.genre .track{height:7px;border-radius:100px;background:rgba(246,248,242,.08);overflow:hidden}
+.genre .fill{
+  height:100%;border-radius:100px;width:0;
+  background:linear-gradient(90deg,var(--lime),rgba(200,245,66,.35));
+  transition:width 1.1s var(--ease-out);
+}
+
+/* ============ METHOD ============ */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:880px){.steps{grid-template-columns:1fr}}
+.step{
+  position:relative;border:1px solid var(--hair);border-radius:22px;padding:36px 30px 32px;
+  overflow:hidden;transition:border-color .3s,transform .35s var(--ease-out);
+}
+.step:hover{border-color:var(--lime-line);transform:translateY(-5px)}
+.step .big-n{
+  font-family:var(--font-display);font-size:88px;font-weight:900;line-height:.85;
+  color:transparent;-webkit-text-stroke:1.5px rgba(200,245,66,.5);letter-spacing:-.02em;
+}
+.step h4{font-size:19px;font-weight:800;margin:22px 0 12px;letter-spacing:.01em}
+.step p{color:var(--muted);font-size:14px;line-height:1.85}
+.step .tag{
+  position:absolute;top:26px;right:26px;font-family:var(--font-mono);
+  font-size:10px;letter-spacing:.2em;color:var(--lime);
+}
+
+/* ============ CTA BAND ============ */
+.cta-band{
+  position:relative;overflow:hidden;
+  background:linear-gradient(150deg,var(--moss) 0%,#0A1A10 100%);
+  border-top:1px solid var(--lime-line);border-bottom:1px solid var(--lime-line);
+  padding:110px 0;
+}
+.cta-band svg.waves{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.cta-inner{position:relative;text-align:center}
+.cta-inner h2{
+  font-family:var(--font-display);font-size:clamp(38px,6vw,84px);font-weight:900;
+  letter-spacing:-.025em;line-height:1;text-transform:uppercase;
+}
+.cta-inner h2 .q{color:var(--lime);font-weight:400}
+.cta-inner h2 .stroke{color:transparent;-webkit-text-stroke:2px var(--paper)}
+.cta-inner p{max-width:560px;margin:26px auto 0;color:#B9CBAE;font-size:16px;line-height:1.8}
+.cta-actions{display:flex;gap:14px;justify-content:center;margin-top:40px;flex-wrap:wrap}
+
+/* ============ FOOTER ============ */
+.footer{padding:90px 0 40px}
+.foot-word{
+  font-family:var(--font-display);font-weight:900;letter-spacing:-.03em;
+  font-size:clamp(64px,13vw,196px);line-height:.86;text-transform:uppercase;
+  color:transparent;-webkit-text-stroke:1.5px rgba(246,248,242,.34);
+}
+.foot-grid{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;gap:34px;
+  margin-top:56px;padding-top:44px;border-top:1px solid var(--hair);
+}
+@media(max-width:880px){.foot-grid{grid-template-columns:1fr 1fr}}
+.foot-grid h5{font-family:var(--font-mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.foot-grid a{display:block;font-size:13.5px;color:#B9CBAE;padding:5px 0;transition:color .25s,transform .25s}
+.foot-grid a:hover{color:var(--lime);transform:translateX(4px)}
+.foot-grid p{color:var(--muted);font-size:13px;line-height:1.9}
+.foot-legal{
+  display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  margin-top:60px;padding-top:24px;border-top:1px solid var(--hair);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted-2);
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <a class="brand" href="#"><span class="dot"></span>CINEFIELD</a>
+  <div class="nav-links">
+    <a href="#selector">选片台 / Selector</a>
+    <a href="#atlas">星图 / Atlas</a>
+    <a href="#data">影史地层 / Data</a>
+    <a href="#method">方法 / Method</a>
+  </div>
+  <a class="nav-cta" href="#selector">生成片单 →</a>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="wrap">
+
+    <!-- promo card with wavy lime lines -->
+    <div class="promo reveal">
+      <svg class="waves" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="rgba(200,245,66,.35)" stroke-width="1">
+          <path d="M-20,54 C180,18 360,90 560,58 C760,26 980,88 1220,50"/>
+          <path d="M-20,86 C180,50 360,122 560,90 C760,58 980,120 1220,82"/>
+          <path d="M-20,118 C180,82 360,154 560,122 C760,90 980,152 1220,114"/>
+          <path d="M-20,150 C180,114 360,186 560,154 C760,122 980,184 1220,146"/>
+          <path d="M-20,182 C180,146 360,218 560,186 C760,154 980,216 1220,178"/>
+        </g>
+      </svg>
+      <div class="promo-body">
+        <div class="label label--lime">Data Update · 2026 冬</div>
+        <h3>25,000 部影片的星图已重新绘制</h3>
+        <p>基于公开电影数据集，按氛围、时长与年代重新计算每一颗星的轨道。</p>
+      </div>
+      <div class="promo-actions">
+        <a class="btn-lime" href="#atlas">进入星图 <span>↗</span></a>
+        <a class="btn-ghost" href="#selector">直接选片</a>
+      </div>
+    </div>
+
+    <h1 class="reveal">
+      <span class="q">「</span>今晚，<br>
+      <span class="stroke">看什么</span><span class="lime">？</span><span class="q">」</span>
+    </h1>
+
+    <div class="hero-sub reveal">
+      <p>
+        别再在无尽的片单里漂流。<strong>CINEFIELD</strong> 把两万五千部电影绘成一片星野——
+        每颗星是一部片，亮度是评分，颜色是流派。告诉我们你今晚的心情，
+        星图会替你坠落三部正好的电影。
+      </p>
+      <div class="hero-meta">
+        <div class="row"><span class="k">Index</span><span class="v">25,000 films · 1895–2026</span></div>
+        <div class="row"><span class="k">Method</span><span class="v">氛围 × 时长 × 年代 三维对齐</span></div>
+        <div class="row"><span class="k">Runtime</span><span class="v">平均 112 min / 部</span></div>
+        <div class="row"><span class="k">Source</span><span class="v">公开电影数据集 (ODC-BY)</span></div>
+      </div>
+    </div>
+
+    <div class="hero-cta reveal">
+      <a class="btn-white" href="#selector">开始选片 <span class="arrow">→</span></a>
+      <a class="btn-ghost" href="#atlas">先看看星图</a>
+    </div>
+
+    <!-- stats -->
+    <div class="stats reveal">
+      <div class="stat">
+        <div class="num"><span class="count" data-target="25000">0</span><span class="u">部</span></div>
+        <div class="cap label">影片入库 / Films</div>
+      </div>
+      <div class="stat">
+        <div class="num"><span class="count" data-target="131">0</span><span class="u">年</span></div>
+        <div class="cap label">影史跨度 / Since 1895</div>
+      </div>
+      <div class="stat">
+        <div class="num"><span class="count" data-target="24">0</span><span class="u">类</span></div>
+        <div class="cap label">流派星域 / Genres</div>
+      </div>
+      <div class="stat">
+        <div class="num"><span class="count" data-target="4200">0</span><span class="u">万</span></div>
+        <div class="cap label">观众评分 / Ratings</div>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marquee">
+    <span>Sci-Fi <em>✦</em></span><span>黑色电影 <em>✦</em></span><span>Coming-of-age <em>✦</em></span>
+    <span>公路片 <em>✦</em></span><span>Noir <em>✦</em></span><span>动画 <em>✦</em></span>
+    <span>Documentary <em>✦</em></span><span>新浪潮 <em>✦</em></span><span>Thriller <em>✦</em></span>
+    <span>科幻 <em>✦</em></span><span>Romance <em>✦</em></span><span>西部 <em>✦</em></span>
+  </div>
+</div>
+
+<!-- ============ SELECTOR ============ -->
+<section class="section" id="selector">
+  <div class="wrap">
+    <div class="idx reveal">01 / SELECTOR — 选片台</div>
+    <div class="sec-head reveal">
+      <h2>三个旋钮，<br>一片<span class="q">「</span>正好<span class="q">」</span>的星野</h2>
+      <div class="side">选择今晚的氛围、可支配的时长、以及你想去的年代。星图会即时对齐轨道，从 25,000 颗星里坠落三部电影。</div>
+    </div>
+
+    <div class="console reveal">
+      <div class="console-top">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="path mono">cinefield://selector/tonight</div>
+        <div class="live"><i></i>ATLAS LIVE</div>
+      </div>
+      <div class="console-body">
+
+        <div class="preset-row" data-group="mood">
+          <div class="row-head">
+            <span class="n">01</span><span class="t">氛围 Mood</span>
+            <span class="hint">MOOD SIGNAL</span>
+          </div>
+          <div class="cards c5">
+            <button class="p-card" data-value="gentle" aria-pressed="true">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">温柔</span><span class="sub">Gentle</span>
+            </button>
+            <button class="p-card" data-value="tense" aria-pressed="false">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">紧张</span><span class="sub">Tense</span>
+            </button>
+            <button class="p-card" data-value="absurd" aria-pressed="false">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">荒诞</span><span class="sub">Absurd</span>
+            </button>
+            <button class="p-card" data-value="epic" aria-pressed="false">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">史诗</span><span class="sub">Epic</span>
+            </button>
+            <button class="p-card" data-value="dreamy" aria-pressed="false">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">迷离</span><span class="sub">Dreamy</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="preset-row" data-group="runtime">
+          <div class="row-head">
+            <span class="n">02</span><span class="t">时长 Runtime</span>
+            <span class="hint">TIME BUDGET</span>
+          </div>
+          <div class="cards c3">
+            <button class="p-card" data-value="short" aria-pressed="false">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">90 分钟以内</span><span class="sub">≤ 90 min</span>
+            </button>
+            <button class="p-card" data-value="mid" aria-pressed="true">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">90–120 分钟</span><span class="sub">90–120 min</span>
+            </button>
+            <button class="p-card" data-value="long" aria-pressed="false">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">120 分钟以上</span><span class="sub">120 min +</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="preset-row" data-group="era">
+          <div class="row-head">
+            <span class="n">03</span><span class="t">年代 Era</span>
+            <span class="hint">ORBIT DEPTH</span>
+          </div>
+          <div class="cards c5">
+            <button class="p-card" data-value="classic" aria-pressed="false">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">经典</span><span class="sub">< 1980</span>
+            </button>
+            <button class="p-card" data-value="retro" aria-pressed="false">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">80–90</span><span class="sub">1980–1999</span>
+            </button>
+            <button class="p-card" data-value="modern" aria-pressed="true">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">00–10</span><span class="sub">2000–2019</span>
+            </button>
+            <button class="p-card" data-value="now" aria-pressed="false">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">当代</span><span class="sub">2020–</span>
+            </button>
+            <button class="p-card" data-value="any" aria-pressed="false">
+              <span class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5.2 3.8 8 9 2" stroke="#070B08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="name">全部轨道</span><span class="sub">All orbits</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="generate" id="generate">
+          生成今夜片单 <span class="arrow">⟶</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- results -->
+    <div class="results-head reveal">
+      <div class="line"></div>
+      <button class="reroll" id="reroll">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M12 7a5 5 0 1 1-1.5-3.6M12 1v3.2H8.8" stroke="#C8F542" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        换一批 RE-ROLL
+      </button>
+    </div>
+    <div class="films reveal" id="films"></div>
+  </div>
+</section>
+
+<!-- ============ ATLAS ============ -->
+<section class="atlas" id="atlas">
+  <div class="atlas-shell">
+    <canvas id="starfield"></canvas>
+    <div class="atlas-hud">
+      <div class="hud-corner hud-tl">
+        Field of view<span class="big">25,000</span>
+      </div>
+      <div class="hud-corner hud-tr">
+        Average rating<span class="big">7.4</span>
+      </div>
+      <div class="hud-corner hud-bl">
+        Epoch<span class="big">1895 — 2026</span>
+      </div>
+      <div class="hud-corner hud-br">
+        Constellations<span class="big">24</span>
+      </div>
+    </div>
+    <div class="atlas-center">
+      <h3>每颗星，<span class="q">「</span>一部片<span class="q">」</span></h3>
+      <p>Move your cursor — the field responds</p>
+    </div>
+    <div class="legend">
+      <div class="lg"><i style="background:#C8F542"></i>剧情 Drama</div>
+      <div class="lg"><i style="background:#7DD3FC"></i>科幻 Sci-Fi</div>
+      <div class="lg"><i style="background:#F9A8D4"></i>爱情 Romance</div>
+      <div class="lg"><i style="background:#FDBA74"></i>惊悚 Thriller</div>
+      <div class="lg"><i style="background:#C4B5FD"></i>动画 Animation</div>
+    </div>
+    <div id="tooltip"><b></b><span></span></div>
+  </div>
+</section>
+
+<!-- ============ DATA ============ -->
+<section class="section" id="data">
+  <div class="wrap">
+    <div class="idx reveal">02 / DATA — 影史地层</div>
+    <div class="sec-head reveal">
+      <h2>一百三十年，<br>叠成<span class="q">「</span>地层<span class="q">」</span></h2>
+      <div class="side">从卢米埃尔的火车到今天的流媒体，每一层岩层都是一代人的集体失眠。以下是我们的星图所记录的时间断面。</div>
+    </div>
+
+    <div class="data-grid">
+      <div class="panel reveal">
+        <h3>年代产量地层</h3>
+        <div class="sub">每十年入库影片数量（相对值）· 悬停查看断面</div>
+        <div class="strata" id="strata"></div>
+      </div>
+      <div class="panel reveal">
+        <h3>流派星域分布</h3>
+        <div class="sub">25,000 部影片的主类型构成</div>
+        <div class="genres" id="genres">
+          <div class="genre"><div class="g-top"><span class="g-name">剧情 Drama</span><span class="g-val">31%</span></div><div class="track"><div class="fill" data-w="31"></div></div></div>
+          <div class="genre"><div class="g-top"><span class="g-name">喜剧 Comedy</span><span class="g-val">18%</span></div><div class="track"><div class="fill" data-w="18"></div></div></div>
+          <div class="genre"><div class="g-top"><span class="g-name">惊悚 / 悬疑 Thriller</span><span class="g-val">15%</span></div><div class="track"><div class="fill" data-w="15"></div></div></div>
+          <div class="genre"><div class="g-top"><span class="g-name">科幻 Sci-Fi</span><span class="g-val">11%</span></div><div class="track"><div class="fill" data-w="11"></div></div></div>
+          <div class="genre"><div class="g-top"><span class="g-name">纪录 Documentary</span><span class="g-val">10%</span></div><div class="track"><div class="fill" data-w="10"></div></div></div>
+          <div class="genre"><div class="g-top"><span class="g-name">爱情 Romance</span><span class="g-val">9%</span></div><div class="track"><div class="fill" data-w="9"></div></div></div>
+          <div class="genre"><div class="g-top"><span class="g-name">动画 Animation</span><span class="g-val">6%</span></div><div class="track"><div class="fill" data-w="6"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section class="section" id="method" style="padding-top:0">
+  <div class="wrap">
+    <div class="idx reveal">03 / METHOD — 坠落方法</div>
+    <div class="sec-head reveal">
+      <h2>三步，<span class="q">「</span>对齐<span class="q">」</span>你的轨道</h2>
+      <div class="side">没有算法黑箱，没有无尽推荐流。只有三颗石子，抛向今晚的水面。</div>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <span class="tag">STEP 01</span>
+        <div class="big-n">01</div>
+        <h4>撒网 · Cast</h4>
+        <p>用氛围、时长、年代三张网筛过星野。每张网都会即时改变星图的亮度分布，你能看见选择如何弯曲星空。</p>
+      </div>
+      <div class="step reveal">
+        <span class="tag">STEP 02</span>
+        <div class="big-n">02</div>
+        <h4>对齐 · Align</h4>
+        <p>我们把评分、口碑离散度、流派距离放进一个小的轨道计算器，让「高分但冷门」与「大众但精准」在同一片天空里公平竞争。</p>
+      </div>
+      <div class="step reveal">
+        <span class="tag">STEP 03</span>
+        <div class="big-n">03</div>
+        <h4>坠入 · Fall</h4>
+        <p>三部电影坠落到你的放映机前——不多不少。看完就关掉页面，明天再来。CINEFIELD 不想占用你的夜晚，只想结束你的犹豫。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta-band">
+  <svg class="waves" viewBox="0 0 1400 460" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke="rgba(200,245,66,.3)" stroke-width="1">
+      <path d="M-20,90 C220,30 460,140 720,86 C980,32 1200,132 1420,80"/>
+      <path d="M-20,150 C220,90 460,200 720,146 C980,92 1200,192 1420,140"/>
+      <path d="M-20,210 C220,150 460,260 720,206 C980,152 1200,252 1420,200"/>
+      <path d="M-20,270 C220,210 460,320 720,266 C980,212 1200,312 1420,260"/>
+      <path d="M-20,330 C220,270 460,380 720,326 C980,272 1200,372 1420,320"/>
+      <path d="M-20,390 C220,330 460,440 720,386 C980,332 1200,432 1420,380"/>
+    </g>
+  </svg>
+  <div class="wrap cta-inner">
+    <h2 class="reveal">别再刷了。<br><span class="stroke">让星图</span> 替你决定<span class="q">。</span></h2>
+    <p class="reveal">「There's nothing to watch」是今晚最常说的谎。两万五千颗星不同意。</p>
+    <div class="cta-actions reveal">
+      <a class="btn-lime" href="#selector">生成今夜片单 →</a>
+      <a class="btn-ghost" href="#atlas">回到星图</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-word reveal">CINEFIELD</div>
+    <div class="foot-grid">
+      <div>
+        <h5>About</h5>
+        <p>CINEFIELD 是一个把电影数据可视化的夜间实验：没有账号，没有推荐流，只有一片会回应你心情的星图。数据来自公开电影数据集，仅作学习与设计展示用途。</p>
+      </div>
+      <div>
+        <h5>Explore</h5>
+        <a href="#selector">选片台</a>
+        <a href="#atlas">星图</a>
+        <a href="#data">影史地层</a>
+        <a href="#method">坠落方法</a>
+      </div>
+      <div>
+        <h5>Genres</h5>
+        <a href="#atlas">剧情 / Drama</a>
+        <a href="#atlas">科幻 / Sci-Fi</a>
+        <a href="#atlas">黑色电影 / Noir</a>
+        <a href="#atlas">纪录 / Documentary</a>
+      </div>
+      <div>
+        <h5>Signal</h5>
+        <p class="mono" style="font-size:11px;letter-spacing:.12em">
+          OBSERVATORY STATUS · ONLINE<br>
+          LAST SYNC · 2026-12-18 00:00 UTC<br>
+          NEXT METEOR SHOWER · FRI 21:00
+        </p>
+      </div>
+    </div>
+    <div class="foot-legal">
+      <span>© 2026 CINEFIELD — A NIGHT DATA OBSERVATORY</span>
+      <span>DATA: PUBLIC FILM DATASET (ODC-BY) · DESIGN STUDY</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ scroll reveal (guarded + fallback) ============ */
+(function(){
+  if(!document.documentElement.classList.contains('js')) return;
+  var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in')}); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  els.forEach(function(e){io.observe(e)});
+  // hard fallback
+  setTimeout(function(){ els.forEach(function(e){e.classList.add('in')}); }, 2600);
+})();
+
+/* ============ count-up stats ============ */
+(function(){
+  var counted = false;
+  function fmt(n){ return n >= 1000 ? n.toLocaleString('en-US') : String(n); }
+  function run(){
+    if(counted) return; counted = true;
+    document.querySelectorAll('.count').forEach(function(el){
+      var target = parseInt(el.dataset.target,10), t0 = null, dur = 1500;
+      function tick(ts){
+        if(!t0) t0 = ts;
+        var p = Math.min((ts - t0)/dur, 1);
+        var e = 1 - Math.pow(1-p, 3);
+        el.textContent = fmt(Math.round(target * e));
+        if(p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+  var statsEl = document.querySelector('.stats');
+  if(statsEl && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(en){
+      if(en[0].isIntersecting){ run(); io.disconnect(); }
+    },{threshold:.3});
+    io.observe(statsEl);
+  } else { run(); }
+})();
+
+/* ============ marquee duplicate for seamless loop ============ */
+(function(){
+  var track = document.getElementById('marquee');
+  if(track) track.innerHTML += track.innerHTML;
+})();
+
+/* ============ film data + selector engine ============ */
+var FILMS = [
+  {t:'迷失东京', en:'Lost in Translation', y:2003, g:'剧情 / 爱情', r:102, m:'dreamy', era:'modern', s:7.7, why:'深夜东京的两颗失眠卫星，温柔又疏离。'},
+  {t:'爱在黎明破晓前', en:'Before Sunrise', y:1995, g:'爱情 / 剧情', r:101, m:'gentle', era:'retro', s:8.1, why:'一整夜的散步与对话，温柔的极限。'},
+  {t:'银翼杀手 2049', en:'Blade Runner 2049', y:2017, g:'科幻 / 惊悚', r:164, m:'dreamy', era:'modern', s:8.0, why:'霓虹雨雾里的记忆考古，长但值得。'},
+  {t:'布达佩斯大饭店', en:'The Grand Budapest Hotel', y:2014, g:'喜剧 / 冒险', r:99, m:'absurd', era:'modern', s:8.1, why:'对称构图的荒诞糖果盒。'},
+  {t:'七武士', en:'Seven Samurai', y:1954, g:'动作 / 剧情', r:207, m:'epic', era:'classic', s:8.6, why:'三个半小时的史诗，动作片的原点。'},
+  {t:'闪灵', en:'The Shining', y:1980, g:'恐怖 / 惊悚', r:146, m:'tense', era:'classic', s:8.4, why:'酒店走廊里的寒意，越安静越紧张。'},
+  {t:'楚门的世界', en:'The Truman Show', y:1998, g:'剧情 / 科幻', r:103, m:'absurd', era:'retro', s:8.2, why:'笑着笑着就后背发凉的荒诞寓言。'},
+  {t:'千与千寻', en:'Spirited Away', y:2001, g:'动画 / 奇幻', r:125, m:'dreamy', era:'modern', s:8.6, why:'神隐世界的迷离与成长。'},
+  {t:'爱乐之城', en:'La La Land', y:2016, g:'爱情 / 歌舞', r:128, m:'gentle', era:'modern', s:8.0, why:'爵士与星光的温柔告别。'},
+  {t:'疯狂的麦克斯：狂暴之路', en:'Mad Max: Fury Road', y:2015, g:'动作 / 科幻', r:120, m:'epic', era:'modern', s:8.1, why:'两小时的沙暴史诗，全程紧绷。'},
+  {t:'大话西游之大圣娶亲', en:'A Chinese Odyssey', y:1995, g:'喜剧 / 奇幻', r:95, m:'absurd', era:'retro', s:9.2, why:'荒诞外壳下的遗憾，笑中带泪。'},
+  {t:'窃听风暴', en:'The Lives of Others', y:2006, g:'剧情 / 惊悚', r:137, m:'tense', era:'modern', s:8.4, why:'安静的监听室里，人心一寸寸崩塌。'},
+  {t:'海街日记', en:'Our Little Sister', y:2015, g:'剧情 / 家庭', r:128, m:'gentle', era:'modern', s:8.0, why:'镰仓的风与梅子酒，治愈系样本。'},
+  {t:'2001 太空漫游', en:'2001: A Space Odyssey', y:1968, g:'科幻 / 冒险', r:149, m:'dreamy', era:'classic', s:8.3, why:'沉默的宇宙与 HAL 的凝视。'},
+  {t:'教父', en:'The Godfather', y:1972, g:'剧情 / 犯罪', r:175, m:'epic', era:'classic', s:9.2, why:'权力家族的百年史诗。'},
+  {t:'猜火车', en:'Trainspotting', y:1996, g:'剧情 / 犯罪', r:94, m:'tense', era:'retro', s:8.1, why:'高速剪辑里的青春坠落。'},
+  {t:'天使爱美丽', en:'Amélie', y:2001, g:'喜剧 / 爱情', r:122, m:'gentle', era:'modern', s:8.3, why:'巴黎的绿与红，温柔的古怪。'},
+  {t:'荒蛮故事', en:'Wild Tales', y:2014, g:'喜剧 / 惊悚', r:122, m:'absurd', era:'modern', s:8.1, why:'六段失控的荒诞复仇。'},
+  {t:'星际穿越', en:'Interstellar', y:2014, g:'科幻 / 冒险', r:169, m:'epic', era:'modern', s:8.7, why:'一小时等于七年的眼泪与史诗。'},
+  {t:'花样年华', en:'In the Mood for Love', y:2000, g:'爱情 / 剧情', r:98, m:'dreamy', era:'modern', s:8.1, why:'旗袍与走廊，未说出口的迷离。'},
+  {t:'利刃出鞘', en:'Knives Out', y:2019, g:'悬疑 / 喜剧', r:130, m:'tense', era:'modern', s:7.9, why:'古典推理的紧张与俏皮。'},
+  {t:'菊次郎的夏天', en:'Kikujiro', y:1999, g:'剧情 / 喜剧', r:121, m:'gentle', era:'retro', s:8.8, why:'夏日公路的温柔与笑。'},
+  {t:'白日梦想家', en:'The Secret Life of Walter Mitty', y:2013, g:'冒险 / 喜剧', r:114, m:'gentle', era:'modern', s:8.3, why:'从格子间到冰岛的温柔出走。'},
+  {t:'寄生虫', en:'Parasite', y:2019, g:'剧情 / 惊悚', r:132, m:'tense', era:'now', s:8.5, why:'楼梯尽头的紧张社会寓言。'},
+  {t:'瞬息全宇宙', en:'Everything Everywhere All at Once', y:2022, g:'科幻 / 喜剧', r:139, m:'absurd', era:'now', s:7.8, why:'宇宙级的荒诞与温柔并存。'},
+  {t:'晒后假日', en:'Aftersun', y:2022, g:'剧情', r:102, m:'gentle', era:'now', s:7.7, why:'度假录像带里的温柔忧伤。'},
+  {t:'奥本海默', en:'Oppenheimer', y:2023, g:'传记 / 剧情', r:180, m:'tense', era:'now', s:8.3, why:'听证室与蘑菇云的双重紧张。'},
+  {t:'过往人生', en:'Past Lives', y:2023, g:'爱情 / 剧情', r:106, m:'dreamy', era:'now', s:7.8, why:'因缘与移民的迷离回望。'},
+  {t:'机器人之梦', en:'Robot Dreams', y:2023, g:'动画 / 剧情', r:102, m:'gentle', era:'now', s:8.9, why:'无对白的温柔告别。'},
+  {t:'沙丘 2', en:'Dune: Part Two', y:2024, g:'科幻 / 史诗', r:166, m:'epic', era:'now', s:8.5, why:'沙漠预言的宏大与沉重。'}
+];
+
+var state = { mood:'gentle', runtime:'mid', era:'modern' };
+
+function runtimeBucket(r){ return r <= 90 ? 'short' : (r <= 120 ? 'mid' : 'long'); }
+function eraBucket(y){ return y < 1980 ? 'classic' : (y < 2000 ? 'retro' : (y < 2020 ? 'modern' : 'now')); }
+
+function matchFilms(){
+  return FILMS.filter(function(f){
+    if(state.mood && f.m !== state.mood) return false;
+    if(state.runtime && runtimeBucket(f.r) !== state.runtime) return false;
+    if(state.era && state.era !== 'any' && eraBucket(f.y) !== state.era) return false;
+    return true;
+  });
+}
+
+function pickFilms(){
+  var pool = matchFilms();
+  if(pool.length < 3){
+    // loosen era first, then runtime
+    var saveEra = state.era, saveRt = state.runtime;
+    state.era = 'any'; pool = matchFilms();
+    if(pool.length < 3){ state.runtime = null; pool = matchFilms(); state.runtime = saveRt; }
+    state.era = saveEra;
+  }
+  // shuffle
+  for(var i = pool.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  return pool.slice(0, 3);
+}
+
+var POSTER_STYLES = [
+  'linear-gradient(155deg,#123020 0%,#0A140D 58%,#C8F542 190%)',
+  'linear-gradient(155deg,#1A2B3D 0%,#0A1016 60%,#7DD3FC 190%)',
+  'linear-gradient(155deg,#2B1A2E 0%,#120A14 60%,#F9A8D4 190%)'
+];
+
+function renderFilms(list){
+  var box = document.getElementById('films');
+  if(!list.length){
+    box.innerHTML = '<div class="empty-note">NO STARS MATCH — 试着放松一个旋钮，星图会重新亮起来</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(f, i){
+    var match = Math.round(86 + Math.random() * 12);
+    var circ = 2 * Math.PI * 24;
+    var off = circ * (1 - match / 100);
+    return (
+      '<article class="film">' +
+        '<div class="poster" style="background:' + POSTER_STYLES[i % 3] + '">' +
+          '<div class="film-grain"></div><div class="orbit"></div>' +
+          '<span class="p-no">NO.' + String(i + 1).padStart(2, '0') + ' / TONIGHT</span>' +
+          '<div class="p-title">' + f.en + '</div>' +
+        '</div>' +
+        '<div class="film-info">' +
+          '<div class="meta"><b>' + f.y + '</b><span>·</span><span>' + f.g + '</span><span>·</span><span>' + f.r + ' min</span><span>·</span><span>★ ' + f.s.toFixed(1) + '</span></div>' +
+          '<div class="film-foot">' +
+            '<div class="why">' + f.why + '</div>' +
+            '<div class="ring">' +
+              '<svg width="56" height="56"><circle cx="28" cy="28" r="24" stroke="rgba(246,248,242,.12)" stroke-width="4" fill="none"/>' +
+              '<circle cx="28" cy="28" r="24" stroke="#C8F542" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + off + '"/></svg>' +
+              '<span class="val">' + match + '%</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="meta" style="margin-top:12px"><span>' + f.t + '</span></div>' +
+        '</div>' +
+      '</article>'
+    );
+  }).join('');
+}
+
+// preset card interactions
+document.querySelectorAll('.preset-row').forEach(function(row){
+  var group = row.dataset.group;
+  row.querySelectorAll('.p-card').forEach(function(card){
+    card.addEventListener('click', function(){
+      row.querySelectorAll('.p-card').forEach(function(c){ c.setAttribute('aria-pressed', 'false'); });
+      card.setAttribute('aria-pressed', 'true');
+      state[group] = card.dataset.value;
+    });
+  });
+});
+
+function generate(withSpin){
+  renderFilms(pickFilms());
+  if(withSpin){
+    var btn = document.getElementById('reroll');
+    btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
+  }
+}
+document.getElementById('generate').addEventListener('click', function(){ generate(true); });
+document.getElementById('reroll').addEventListener('click', function(){ generate(true); });
+renderFilms(pickFilms());
+
+/* ============ strata bars ============ */
+(function(){
+  var data = [
+    {y:'1920s', v:14},{y:'30s', v:22},{y:'40s', v:38},{y:'50s', v:46},
+    {y:'60s', v:52},{y:'70s', v:47},{y:'80s', v:63},{y:'90s', v:78},
+    {y:'00s', v:96},{y:'10s', v:100},{y:'20s', v:72}
+  ];
+  var box = document.getElementById('strata');
+  if(!box) return;
+  box.innerHTML = data.map(function(d){
+    return '<div class="bar"><div class="stem" style="height:' + d.v + '%"></div><div class="yr">' + d.y + '</div></div>';
+  }).join('');
+})();
+
+/* ============ genre fills on view ============ */
+(function(){
+  var wraps = document.querySelectorAll('#genres .fill');
+  function fill(){ wraps.forEach(function(w){ w.style.width = w.dataset.w + '%'; }); }
+  var panel = document.getElementById('genres');
+  if(panel && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(en){
+      if(en[0].isIntersecting){ fill(); io.disconnect(); }
+    },{threshold:.3});
+    io.observe(panel);
+  } else { fill(); }
+})();
+
+/* ============ STAR ATLAS CANVAS ============ */
+(function(){
+  var canvas = document.getElementById('starfield');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var stars = [], shooting = null, W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var mouse = { x: .5, y: .5, tx: .5, ty: .5 };
+  var COLORS = ['#C8F542', '#7DD3FC', '#F9A8D4', '#FDBA74', '#C4B5FD'];
+  var NAMES = [
+    ['City of Stars','2016 · 128 min'],['Solaris','1972 · 167 min'],['In the Mood','2000 · 98 min'],
+    ['Stalker','1979 · 162 min'],['Moonlight','2016 · 111 min'],['Chungking','1994 · 102 min'],
+    ['Her','2013 · 126 min'],['Arrival','2016 · 116 min'],['Drive','2011 · 100 min'],
+    ['Portrait','2019 · 122 min'],['Heat','1995 · 170 min'],['Tokyo!','2008 · 112 min']
+  ];
+
+  function resize(){
+    var rect = canvas.getBoundingClientRect();
+    W = rect.width; H = rect.height;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildStars();
+  }
+
+  function buildStars(){
+    stars = [];
+    var count = Math.min(560, Math.round(W * H / 1900));
+    for(var i = 0; i < count; i++){
+      var big = Math.random() < .07;
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: big ? (1.6 + Math.random() * 2.2) : (0.5 + Math.random() * 1.1),
+        c: COLORS[Math.floor(Math.random() * COLORS.length)],
+        tw: Math.random() * Math.PI * 2,
+        tws: 0.4 + Math.random() * 1.4,
+        depth: 0.25 + Math.random() * 1,
+        named: big && Math.random() < .34
+      });
+    }
+    // pre-assign names to some big stars
+    var named = stars.filter(function(s){ return s.named; });
+    named.forEach(function(s, i){ s.info = NAMES[i % NAMES.length]; });
+  }
+
+  function draw(){
+    mouse.x += (mouse.tx - mouse.x) * .05;
+    mouse.y += (mouse.ty - mouse.y) * .05;
+    ctx.clearRect(0, 0, W, H);
+
+    // constellation lines between nearby big stars
+    var bigs = stars.filter(function(s){ return s.r > 1.5; });
+    ctx.lineWidth = .6;
+    for(var i = 0; i < bigs.length; i++){
+      for(var j = i + 1; j < bigs.length; j++){
+        var dx = bigs[i].x - bigs[j].x, dy = bigs[i].y - bigs[j].y;
+        var d2 = dx * dx + dy * dy;
+        if(d2 < 150 * 150){
+          var ox1 = (mouse.x - .5) * 26 * bigs[i].depth;
+          var oy1 = (mouse.y - .5) * 26 * bigs[i].depth;
+          var ox2 = (mouse.x - .5) * 26 * bigs[j].depth;
+          var oy2 = (mouse.y - .5) * 26 * bigs[j].depth;
+          ctx.strokeStyle = 'rgba(200,245,66,' + (0.13 * (1 - Math.sqrt(d2) / 150)).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.moveTo(bigs[i].x + ox1, bigs[i].y + oy1);
+          ctx.lineTo(bigs[j].x + ox2, bigs[j].y + oy2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // stars
+    var t = performance.now() / 1000;
+    for(var k = 0; k < stars.length; k++){
+      var s = stars[k];
+      var ox = (mouse.x - .5) * 30 * s.depth;
+      var oy = (mouse.y - .5) * 30 * s.depth;
+      var alpha = 0.32 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.tws + s.tw));
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = s.c;
+      ctx.beginPath();
+      ctx.arc(s.x + ox, s.y + oy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      if(s.r > 1.6){
+        ctx.globalAlpha = alpha * .18;
+        ctx.beginPath();
+        ctx.arc(s.x + ox, s.y + oy, s.r * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // occasional shooting star
+    if(!shooting && Math.random() < .0022){
+      shooting = {
+        x: Math.random() * W, y: Math.random() * H * .5,
+        vx: 3.6 + Math.random() * 3, vy: 1.6 + Math.random() * 1.6,
+        life: 1
+      };
+    }
+    if(shooting){
+      shooting.x += shooting.vx; shooting.y += shooting.vy;
+      shooting.life -= .012;
+      var grad = ctx.createLinearGradient(shooting.x, shooting.y, shooting.x - shooting.vx * 12, shooting.y - shooting.vy * 12);
+      grad.addColorStop(0, 'rgba(246,248,242,' + Math.max(shooting.life, 0) + ')');
+      grad.addColorStop(1, 'rgba(246,248,242,0)');
+      ctx.strokeStyle = grad; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(shooting.x, shooting.y);
+      ctx.lineTo(shooting.x - shooting.vx * 12, shooting.y - shooting.vy * 12);
+      ctx.stroke();
+      if(shooting.life <= 0 || shooting.x > W + 60 || shooting.y > H + 60) shooting = null;
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // tooltip
+  var tip = document.getElementById('tooltip');
+  canvas.addEventListener('mousemove', function(e){
+    var rect = canvas.getBoundingClientRect();
+    mouse.tx = (e.clientX - rect.left) / rect.width;
+    mouse.ty = (e.clientY - rect.top) / rect.height;
+    // find near named star
+    var best = null, bestD = 60 * 60;
+    stars.forEach(function(s){
+      if(!s.info) return;
+      var ox = (mouse.x - .5) * 30 * s.depth, oy = (mouse.y - .5) * 30 * s.depth;
+      var dx = s.x + ox - (e.clientX - rect.left), dy = s.y + oy - (e.clientY - rect.top);
+      var d2 = dx * dx + dy * dy;
+      if(d2 < bestD){ bestD = d2; best = s; }
+    });
+    if(best){
+      tip.style.opacity = 1;
+      tip.style.left = (best.x + (mouse.x - .5) * 30 * best.depth) + 'px';
+      tip.style.top = (best.y + (mouse.y - .5) * 30 * best.depth) + 'px';
+      tip.querySelector('b').textContent = best.info[0];
+      tip.querySelector('span').textContent = best.info[1];
+    } else {
+      tip.style.opacity = 0;
+    }
+  });
+  canvas.addEventListener('mouseleave', function(){ mouse.tx = .5; mouse.ty = .5; tip.style.opacity = 0; });
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 页面灵感画廊
-description: 248 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
+description: 250 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
 sidebar: false
 ---
 
@@ -2278,6 +2278,24 @@ const pages = [
     rating: 9.4,
     description: '独立思想出版社书籍目录——Morning/Noon/Night 三主题一键换肤 + SVG 噪点纸纹 + 括号 mono 标签系统 + Open Book 对开书摘查看器（翻页 + 粉/黄荧光笔）+ 边注批注 + 8 册 CSS 立体书封书架（4 种封面装饰变体 + hover 立起 + 分类筛选）+ 出版人自述双栏首字下沉 + 四步造书工艺行 + 深色影像/音频区 + count-up 数据带 + 巨型描边字标页脚',
   },
+  {
+    id: 'cinefield',
+    title: 'CINEFIELD — 25,000 部电影星图选片器',
+    category: 'creative',
+    tags: ['互动选片', 'Canvas 星图', '暗色数据艺术', '酸性绿', '交互工具'],
+    colors: ['#070B08', '#C8F542', '#F6F8F2'],
+    rating: 9.3,
+    description: '电影星图选片器「今晚看什么」数据艺术体验——引号巨字 Hero（描边/实心/酸绿混排）+ 波纹暗绿预告卡 + 终端风选片台（氛围/时长/年代三行预设单选卡 + 白色全宽生成按钮）+ 动态片单卡（渐变海报 + SVG 匹配环 + 换一批）+ 全幅 Canvas 560 星点星图（星座连线/流星/鼠标视差/HUD 四角标注/悬停 tooltip）+ 影史地层柱状图 + 流派分布条 + 三步描边大编号 + count-up 数据带 + 巨型描边字标页脚，近黑底 × 酸性柠檬绿深夜数据天文台美学',
+  },
+  {
+    id: 'skytrace-radar',
+    title: 'SKYTRACE 实时航班雷达监控台',
+    category: 'app',
+    tags: ['航班雷达', '暗色控制台', '数据可视化', '荧光薄荷', '实时追踪'],
+    colors: ['#070D18', '#35E6B0', '#6EA8FF'],
+    rating: 9.2,
+    description: '全球航班雷达监控台——终端风控制台三栏联动（8 航班实时列表 + 点阵世界地图 + 航迹详情面板 + 雷达扫描仪）+ 112×52 点阵陆地掩膜世界地图（12 城市航路点 + 6 条大圆航线 + SMIL 飞机巡航）+ 遥测跑马灯 + count-up 数据带 + 三层数据链路技术卡 + 空域负载横条图 + 准点率环形图 + 元数据列表页脚，深海军蓝黑 × 磷光薄荷绿塔台控制室美学',
+  },
 ]
 
 const categories = [
@@ -2335,12 +2353,12 @@ function getScoreColor(score) {
 
 <div class="gallery-page">
   <!-- SEO Meta -->
-content=\"My Design Lib 页面灵感画廊 — 248 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
+content=\"My Design Lib 页面灵感画廊 — 249 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
   <meta name="keywords" content="页面模板, 前端设计, SaaS模板, 作品集模板, 仪表盘模板, 电商模板, 404页面, 设计灵感">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="🎨 页面灵感画廊 — My Design Lib">
-    <meta property="og:description" content="248 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
+    <meta property="og:description" content="249 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
   <meta property="og:url" content="http://101.37.166.208:11930/pages/">
   <link rel="canonical" href="http://101.37.166.208:11930/pages/">
 
@@ -2349,7 +2367,7 @@ content=\"My Design Lib 页面灵感画廊 — 248 个完整页面设计展示�
     <h1>🎨 页面灵感画廊</h1>
     <p>完整的页面设计展示，点击即可预览实时效果，查看源码</p>
     <div class="hero-stats">
-      <span>📦 248 个完整页面</span>
+      <span>📦 249 个完整页面</span>
       <span>🏷️ 7 个分类</span>
       <span>🔄 每日自动更新</span>
     </div>
