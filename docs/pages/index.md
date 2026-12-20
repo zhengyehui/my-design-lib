@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 页面灵感画廊
-description: 250 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
+description: 251 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
 sidebar: false
 ---
 
@@ -2296,6 +2296,15 @@ const pages = [
     rating: 9.2,
     description: '全球航班雷达监控台——终端风控制台三栏联动（8 航班实时列表 + 点阵世界地图 + 航迹详情面板 + 雷达扫描仪）+ 112×52 点阵陆地掩膜世界地图（12 城市航路点 + 6 条大圆航线 + SMIL 飞机巡航）+ 遥测跑马灯 + count-up 数据带 + 三层数据链路技术卡 + 空域负载横条图 + 准点率环形图 + 元数据列表页脚，深海军蓝黑 × 磷光薄荷绿塔台控制室美学',
   },
+  {
+    id: 'fleurage-flowers',
+    title: 'FLEURAGE 周花订阅',
+    category: 'landing',
+    tags: ['鲜花订阅', '植物美学', '品牌落地页', 'SVG插画', '编辑排版'],
+    colors: ['#F7F3EC', '#24422F', '#D97757'],
+    rating: 9.2,
+    description: '鲜花订阅品牌落地页——巨型全宽衬线字标页头 + 索引式发丝线版式 + 纯 SVG 手绘花束 Hero（7 朵抽象花 feDropShadow 柔影 + 花茎错落）+ CSS-only 无限跑马灯 + count-up 数据条 + 本周花束三卡网格（01-03 补零编号 + hover 上浮轻摆）+ 三档订阅定价（深林绿反白推荐档）+ 花材时历排版表格（色片 + 行 hover 高亮）+ 四步流程时间线 + 编辑体引言 + 原生 FAQ 手风琴（加号旋转成减号）+ 深绿 CTA 带 + 发丝线页脚，奶油纸底 × 植物墨绿花艺品牌美学',
+  },
 ]
 
 const categories = [
@@ -2353,12 +2362,12 @@ function getScoreColor(score) {
 
 <div class="gallery-page">
   <!-- SEO Meta -->
-content=\"My Design Lib 页面灵感画廊 — 250 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
+content=\"My Design Lib 页面灵感画廊 — 251 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
   <meta name="keywords" content="页面模板, 前端设计, SaaS模板, 作品集模板, 仪表盘模板, 电商模板, 404页面, 设计灵感">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="🎨 页面灵感画廊 — My Design Lib">
-    <meta property="og:description" content="250 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
+    <meta property="og:description" content="251 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
   <meta property="og:url" content="http://101.37.166.208:11930/pages/">
   <link rel="canonical" href="http://101.37.166.208:11930/pages/">
 
@@ -2367,7 +2376,7 @@ content=\"My Design Lib 页面灵感画廊 — 250 个完整页面设计展示�
     <h1>🎨 页面灵感画廊</h1>
     <p>完整的页面设计展示，点击即可预览实时效果，查看源码</p>
     <div class="hero-stats">
-      <span>📦 250 个完整页面</span>
+      <span>📦 251 个完整页面</span>
       <span>🏷️ 7 个分类</span>
       <span>🔄 每日自动更新</span>
     </div>

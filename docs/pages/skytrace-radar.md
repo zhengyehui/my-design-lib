@@ -36,6 +36,9 @@ pageDetail:
   prev:
     text: CINEFIELD 电影星图选片器
     link: /pages/cinefield.html
+  next:
+    text: FLEURAGE 周花订阅
+    link: /pages/fleurage-flowers.html
 ---
 
 <PageDetail />
