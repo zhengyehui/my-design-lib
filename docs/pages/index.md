@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 页面灵感画廊
-description: 251 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
+description: 253 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
 sidebar: false
 ---
 
@@ -2305,6 +2305,24 @@ const pages = [
     rating: 9.2,
     description: '鲜花订阅品牌落地页——巨型全宽衬线字标页头 + 索引式发丝线版式 + 纯 SVG 手绘花束 Hero（7 朵抽象花 feDropShadow 柔影 + 花茎错落）+ CSS-only 无限跑马灯 + count-up 数据条 + 本周花束三卡网格（01-03 补零编号 + hover 上浮轻摆）+ 三档订阅定价（深林绿反白推荐档）+ 花材时历排版表格（色片 + 行 hover 高亮）+ 四步流程时间线 + 编辑体引言 + 原生 FAQ 手风琴（加号旋转成减号）+ 深绿 CTA 带 + 发丝线页脚，奶油纸底 × 植物墨绿花艺品牌美学',
   },
+  {
+    id: 'yuzhen-atelier',
+    title: 'YUZHEN 余真 时装设计师作品集',
+    category: 'portfolio',
+    tags: ['时装设计师', '作品集', '编辑拼贴', 'SVG服装线稿', '竖排排版'],
+    colors: ['#F4F0E8', '#16120E', '#C93A24'],
+    rating: 9.4,
+    description: '时装设计师作品集——实验编辑拼贴风：巨型拆字字标 Hero（末字母朱砂红 + SVG 服装剪影拼贴 + 放射斜线）+ 反向双轨跑马灯 + 竖排宣言栏（writing-mode 侧栏 + count-up 数据带）+ 三大系列索引大字行（hover 反黑展开详情）+ 8 张有机 blob 裁切 Lookbook 卡（CSS 面料渐变 + 线稿 hover 上浮微旋）+ 01-04 工艺流程编号行（手作工时横条）+ 媒体引言 + 秀场日历表格 + 买手店字体表格 + 描边大字 CTA，骨白 × 墨黑 × 朱砂时装编辑美学',
+  },
+  {
+    id: 'weekend-city-guide',
+    title: 'THIS WEEKEND 本周末 城市文化周末指南',
+    category: 'content',
+    tags: ['城市指南', '活动日程', '报纸排版', '票根卡片', '高亮笔'],
+    colors: ['#F4F1E8', '#1B2430', '#F2C53D'],
+    rating: 9.4,
+    description: '城市周末活动指南——新闻纸周报版式：双语巨型报头 Hero（SVG 票根/唱片/咖啡杯拼贴散布）+ 三日 Tab 切换日程（12 张票根卡：radial-gradient 打孔 + 虚线撕边 + 旋转印章 + hover 上浮微旋）+ 编辑精选大卡（荧光黄高亮句 + 现场手记引言）+ count-up 数据带（横条图 + 环形图）+ CSS Grid 抽象街区地图（hover 显示推荐）+ 吃喝三卡 + 编辑部私藏编号行 + 深色订阅带 + 期号徽章页脚，新闻纸米白 × 墨蓝黑 × 荧光黄周报美学',
+  },
 ]
 
 const categories = [
@@ -2362,12 +2380,12 @@ function getScoreColor(score) {
 
 <div class="gallery-page">
   <!-- SEO Meta -->
-content=\"My Design Lib 页面灵感画廊 — 251 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
+content=\"My Design Lib 页面灵感画廊 — 253 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
   <meta name="keywords" content="页面模板, 前端设计, SaaS模板, 作品集模板, 仪表盘模板, 电商模板, 404页面, 设计灵感">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="🎨 页面灵感画廊 — My Design Lib">
-    <meta property="og:description" content="251 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
+    <meta property="og:description" content="253 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
   <meta property="og:url" content="http://101.37.166.208:11930/pages/">
   <link rel="canonical" href="http://101.37.166.208:11930/pages/">
 
@@ -2376,7 +2394,7 @@ content=\"My Design Lib 页面灵感画廊 — 251 个完整页面设计展示�
     <h1>🎨 页面灵感画廊</h1>
     <p>完整的页面设计展示，点击即可预览实时效果，查看源码</p>
     <div class="hero-stats">
-      <span>📦 251 个完整页面</span>
+      <span>📦 253 个完整页面</span>
       <span>🏷️ 7 个分类</span>
       <span>🔄 每日自动更新</span>
     </div>

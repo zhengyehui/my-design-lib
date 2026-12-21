@@ -34,6 +34,9 @@ pageDetail:
   prev:
     text: SKYTRACE 实时航班雷达监控台
     link: /pages/skytrace-radar.html
+  next:
+    text: YUZHEN 余真 时装设计师作品集
+    link: /pages/yuzhen-atelier.html
 ---
 
 <PageDetail />
