@@ -349,7 +349,8 @@ export default defineConfig({
             { text: 'MEDIKA 数字药房', link: '/pages/medika-pharmacy' },
             { text: 'MetroPulse 城市出行', link: '/pages/metro-pulse' },
             { text: 'OPSDECK 仓储运营中枢', link: '/pages/opsdeck' },
-            { text: 'SKYTRACE 航班雷达', link: '/pages/skytrace-radar' }
+            { text: 'SKYTRACE 航班雷达', link: '/pages/skytrace-radar' },
+            { text: 'LULL 睡眠追踪应用', link: '/pages/lull-sleep' }
           ]
         },
         {
@@ -391,7 +392,8 @@ export default defineConfig({
             { text: 'VOLTA 精品数码商店', link: '/pages/volta-electronics' },
             { text: 'HALLOWAY 当代艺术拍卖行', link: '/pages/halloway-auctions' },
             { text: 'Harvest Market 都市生鲜超市', link: '/pages/harvest-market' },
-            { text: 'Playform 设计积木玩具商店', link: '/pages/playform-toys' }
+            { text: 'Playform 设计积木玩具商店', link: '/pages/playform-toys' },
+            { text: 'PIGMENT SUPPLY 画材商店', link: '/pages/pigment-supply' }
           ]
         },
         {

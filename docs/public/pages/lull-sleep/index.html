@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LULL · 睡眠追踪与助眠应用</title>
+<meta name="description" content="LULL — 夜间睡眠追踪与助眠应用。睡眠评分、睡眠阶段图谱、声景助眠、每周趋势与睡前仪式。">
+<link rel="stylesheet" href="/tokens/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ============================================================
+   LULL — 睡眠追踪与助眠应用
+   夜航仪表盘：星野微光 + 月相 + 睡眠图谱 · 纯 HTML/CSS/vanilla JS
+   灵感：recent.design「Nothing to Watch」暗色选择器/柔光
+         Awwwards SOTD「Monet 100」编辑衬线 + 元数据排版
+============================================================ */
+:root {
+  --night-0: #070915;
+  --night-1: #0B0E20;
+  --night-2: #111531;
+  --card: #151A36;
+  --card-2: #1A2040;
+  --line: rgba(160, 170, 230, .14);
+  --line-2: rgba(160, 170, 230, .26);
+  --txt: #E9ECFB;
+  --txt-2: #A8AFD4;
+  --txt-3: #6B739E;
+  --moon: #C9D2FF;
+  --lav: #8B93F7;
+  --lav-soft: rgba(139, 147, 247, .16);
+  --amber: #F2B866;
+  --amber-soft: rgba(242, 184, 102, .15);
+  --teal: #7FD4C1;
+  --teal-soft: rgba(127, 212, 193, .14);
+  --rose: #E88FA8;
+  --deep: #5D6BE8;
+  --serif: 'Fraunces', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+  --sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', Helvetica, Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box }
+html { scroll-behavior: smooth }
+body {
+  background: var(--night-0);
+  color: var(--txt);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+/* ── 星野：两层 radial-gradient 微光点 ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(201, 210, 255, .55), transparent 60%),
+    radial-gradient(1px 1px at 34% 8%, rgba(201, 210, 255, .38), transparent 60%),
+    radial-gradient(1.4px 1.4px at 58% 22%, rgba(201, 210, 255, .5), transparent 60%),
+    radial-gradient(1px 1px at 76% 12%, rgba(201, 210, 255, .34), transparent 60%),
+    radial-gradient(1.1px 1.1px at 90% 30%, rgba(201, 210, 255, .42), transparent 60%),
+    radial-gradient(1px 1px at 22% 44%, rgba(201, 210, 255, .26), transparent 60%),
+    radial-gradient(1.3px 1.3px at 68% 52%, rgba(201, 210, 255, .3), transparent 60%),
+    radial-gradient(1px 1px at 44% 66%, rgba(201, 210, 255, .22), transparent 60%),
+    radial-gradient(1.1px 1.1px at 84% 74%, rgba(201, 210, 255, .26), transparent 60%),
+    radial-gradient(1px 1px at 8% 82%, rgba(201, 210, 255, .2), transparent 60%);
+}
+/* ── 夜色渐晕 ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(1200px 600px at 82% -8%, rgba(93, 107, 232, .18), transparent 62%),
+    radial-gradient(900px 520px at 8% 110%, rgba(127, 212, 193, .07), transparent 60%);
+}
+.shell { position: relative; z-index: 1; display: grid; grid-template-columns: 236px 1fr; min-height: 100vh }
+
+/* ════ 侧边栏 ════ */
+.side {
+  border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(21, 26, 54, .72), rgba(11, 14, 32, .4));
+  padding: 28px 20px;
+  display: flex; flex-direction: column; gap: 30px;
+  position: sticky; top: 0; height: 100vh;
+}
+.logo { display: flex; align-items: center; gap: 11px; padding: 0 8px }
+.logo-moon {
+  width: 38px; height: 38px; border-radius: 13px;
+  background: linear-gradient(145deg, var(--deep), var(--lav));
+  display: grid; place-items: center;
+  box-shadow: 0 8px 28px rgba(93, 107, 232, .4);
+}
+.logo-name { font-family: var(--serif); font-size: 21px; letter-spacing: .06em }
+.logo-name em { font-style: italic; color: var(--moon); font-weight: 400 }
+.nav { display: flex; flex-direction: column; gap: 4px }
+.nav-label { font-family: var(--mono); font-size: 10px; letter-spacing: .22em; color: var(--txt-3); padding: 0 12px 10px; text-transform: uppercase }
+.nav a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 13px; border-radius: 12px;
+  color: var(--txt-2); text-decoration: none; font-size: 14px; font-weight: 500;
+  border: 1px solid transparent;
+  transition: all .22s ease;
+}
+.nav a:hover { background: var(--lav-soft); color: var(--txt) }
+.nav a.on {
+  background: linear-gradient(135deg, rgba(93, 107, 232, .28), rgba(139, 147, 247, .12));
+  border-color: rgba(139, 147, 247, .35);
+  color: var(--txt);
+  box-shadow: 0 6px 24px rgba(93, 107, 232, .18);
+}
+.nav svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .9 }
+.side-card {
+  margin-top: auto;
+  border: 1px solid var(--line-2); border-radius: 16px;
+  background: linear-gradient(160deg, rgba(93, 107, 232, .16), rgba(21, 26, 54, .4));
+  padding: 16px;
+}
+.side-card .mono { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; color: var(--moon); opacity: .8; text-transform: uppercase }
+.side-card h4 { font-family: var(--serif); font-size: 15px; margin: 7px 0 4px; font-weight: 600 }
+.side-card p { font-size: 12px; color: var(--txt-2); line-height: 1.55 }
+.side-card .mini-bar { height: 5px; border-radius: 99px; background: rgba(160, 170, 230, .18); margin-top: 11px; overflow: hidden }
+.side-card .mini-bar i { display: block; height: 100%; width: 68%; border-radius: 99px; background: linear-gradient(90deg, var(--lav), var(--teal)) }
+.user-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(145deg, var(--amber), var(--rose));
+  display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--night-0);
+}
+.user-row .u-name { font-size: 13px; font-weight: 600 }
+.user-row .u-sub { font-family: var(--mono); font-size: 10px; color: var(--txt-3) }
+
+/* ════ 主区 ════ */
+.main { padding: 30px 38px 60px; max-width: 1220px; width: 100% }
+.top { display: flex; align-items: center; gap: 22px; margin-bottom: 30px }
+.greet h1 { font-family: var(--serif); font-size: clamp(26px, 2.4vw, 34px); font-weight: 600; letter-spacing: .01em }
+.greet h1 em { font-style: italic; color: var(--moon); font-weight: 400 }
+.greet .date { font-family: var(--mono); font-size: 11.5px; letter-spacing: .16em; color: var(--txt-3); text-transform: uppercase; margin-top: 4px }
+.top-right { margin-left: auto; display: flex; align-items: center; gap: 14px }
+.moonchip {
+  display: flex; align-items: center; gap: 11px;
+  border: 1px solid var(--line-2); border-radius: 99px; padding: 9px 18px 9px 11px;
+  background: rgba(21, 26, 54, .55);
+}
+.moonchip .disc {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle at 66% 34%, var(--moon) 0 46%, rgba(93, 107, 232, .55) 47% 100%);
+  box-shadow: 0 0 22px rgba(201, 210, 255, .35);
+}
+.moonchip .m-t { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--txt-3); text-transform: uppercase }
+.moonchip .m-v { font-size: 13px; font-weight: 600 }
+.glow-btn {
+  border: 0; cursor: pointer;
+  font-family: var(--sans); font-size: 14px; font-weight: 700; color: var(--night-0);
+  background: linear-gradient(135deg, var(--moon), var(--lav));
+  padding: 13px 26px; border-radius: 99px;
+  box-shadow: 0 0 0 1px rgba(201, 210, 255, .25), 0 10px 38px rgba(139, 147, 247, .45);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.glow-btn:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(201, 210, 255, .4), 0 16px 46px rgba(139, 147, 247, .6) }
+
+/* ── 卡片基座 ── */
+.card {
+  background: linear-gradient(165deg, rgba(26, 32, 64, .82), rgba(17, 21, 49, .82));
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 26px 28px;
+  position: relative; overflow: hidden;
+  transition: border-color .25s ease, transform .25s ease;
+}
+.card:hover { border-color: var(--line-2) }
+.card .k-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--txt-3) }
+.card h3 { font-family: var(--serif); font-size: 19px; font-weight: 600; margin: 8px 0 0 }
+
+.grid-hero { display: grid; grid-template-columns: 340px 1fr; gap: 22px; margin-bottom: 22px }
+
+/* ── 睡眠评分环 ── */
+.score-card { display: flex; flex-direction: column; align-items: center; text-align: center }
+.ring-wrap { position: relative; width: 224px; height: 224px; margin: 18px 0 6px }
+.ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg) }
+.ring-bg { fill: none; stroke: rgba(160, 170, 230, .16); stroke-width: 11 }
+.ring-fg {
+  fill: none; stroke: url(#ringGrad); stroke-width: 11; stroke-linecap: round;
+  stroke-dasharray: 609; stroke-dashoffset: 609;
+  filter: drop-shadow(0 0 14px rgba(139, 147, 247, .55));
+}
+.js .ring-fg { transition: stroke-dashoffset 1.6s cubic-bezier(.22, .8, .28, 1) .25s }
+.ring-center { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 0 }
+.ring-num { font-family: var(--serif); font-size: 68px; font-weight: 600; line-height: 1; letter-spacing: -.01em }
+.ring-num small { font-size: 22px; color: var(--txt-3); font-weight: 400 }
+.ring-tag { font-family: var(--mono); font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--teal); margin-top: 8px }
+.score-note { font-size: 12.5px; color: var(--txt-2); max-width: 250px; line-height: 1.6 }
+.score-note b { color: var(--moon); font-weight: 600 }
+
+/* ── 昨晚概览 ── */
+.night-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px }
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px }
+.stat {
+  border: 1px solid var(--line); border-radius: 15px; padding: 14px 15px;
+  background: rgba(11, 14, 32, .38);
+  transition: background .25s ease, border-color .25s ease, transform .25s ease;
+}
+.stat:hover { background: rgba(93, 107, 232, .12); border-color: var(--line-2); transform: translateY(-3px) }
+.stat .s-v { font-family: var(--serif); font-size: 25px; font-weight: 600; letter-spacing: .01em }
+.stat .s-v small { font-family: var(--mono); font-size: 11px; color: var(--txt-3); margin-left: 3px; font-weight: 400 }
+.stat .s-k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--txt-3); margin-top: 5px }
+.stat .s-d { font-size: 11px; margin-top: 4px; color: var(--teal); font-weight: 600 }
+.stat .s-d.down { color: var(--rose) }
+
+/* ── 睡眠阶段条 ── */
+.stages { margin-top: 18px; display: flex; flex-direction: column; gap: 13px }
+.stage-row { display: grid; grid-template-columns: 78px 1fr 66px; align-items: center; gap: 13px }
+.stage-row .st-k { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 8px }
+.dot { width: 8px; height: 8px; border-radius: 50% }
+.st-bar { height: 9px; border-radius: 99px; background: rgba(160, 170, 230, .13); overflow: hidden }
+.st-bar i { display: block; height: 100%; border-radius: 99px; width: 0 }
+.js .st-bar i { transition: width 1.3s cubic-bezier(.22, .8, .28, 1) .5s }
+.stage-row .st-v { font-family: var(--mono); font-size: 11.5px; color: var(--txt-2); text-align: right }
+
+/* ── 图谱 ── */
+.chart-card { margin-bottom: 22px }
+.chart-head { display: flex; align-items: flex-end; gap: 18px }
+.pill-group { margin-left: auto; display: flex; gap: 4px; border: 1px solid var(--line-2); border-radius: 99px; padding: 4px; background: rgba(11, 14, 32, .5) }
+.pill {
+  border: 0; cursor: pointer; background: transparent; color: var(--txt-2);
+  font-family: var(--sans); font-size: 12px; font-weight: 600;
+  padding: 7px 18px; border-radius: 99px; transition: all .22s ease;
+}
+.pill:hover { color: var(--txt) }
+.pill.on { background: var(--moon); color: var(--night-0); box-shadow: 0 4px 18px rgba(201, 210, 255, .3) }
+.hypno-wrap { margin-top: 22px; position: relative }
+.hypno-wrap svg { width: 100%; height: 250px; display: block }
+.hypno-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round }
+.hypno-area { opacity: .16 }
+.axis-t { font-family: var(--mono); font-size: 10px; fill: var(--txt-3); letter-spacing: .12em }
+.legend { display: flex; gap: 22px; margin-top: 15px; flex-wrap: wrap }
+.legend span { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-2) }
+
+/* ── 本周趋势 ── */
+.two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; margin-bottom: 22px }
+.week-chart { display: flex; align-items: flex-end; gap: 15px; height: 190px; margin-top: 24px; padding: 0 4px; border-bottom: 1px solid var(--line) }
+.wbar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 9px; height: 100%; justify-content: flex-end }
+.wbar .b {
+  width: 100%; max-width: 34px; border-radius: 9px 9px 3px 3px;
+  background: linear-gradient(180deg, var(--lav), rgba(93, 107, 232, .35));
+  height: 0; position: relative;
+}
+.js .wbar .b { transition: height 1.1s cubic-bezier(.22, .8, .28, 1) }
+.wbar.best .b { background: linear-gradient(180deg, var(--teal), rgba(127, 212, 193, .35)); box-shadow: 0 0 22px rgba(127, 212, 193, .35) }
+.wbar .b span {
+  position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+  font-family: var(--mono); font-size: 10px; color: var(--txt-2); white-space: nowrap;
+}
+.wbar .w { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--txt-3); text-transform: uppercase }
+.goal-line { position: relative; height: 0; border-top: 1px dashed rgba(242, 184, 102, .5); margin: -190px 0 0 0; pointer-events: none }
+.goal-line em { position: absolute; right: 0; top: -20px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .16em; color: var(--amber); text-transform: uppercase; font-style: normal }
+
+/* ── 洞察 ── */
+.insight { display: flex; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--line) }
+.insight:last-child { border-bottom: 0; padding-bottom: 0 }
+.insight:first-of-type { padding-top: 18px }
+.ins-ic {
+  flex: 0 0 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--lav-soft); border: 1px solid rgba(139, 147, 247, .25);
+}
+.ins-ic svg { width: 19px; height: 19px; stroke: var(--moon); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.insight .i-t { font-size: 13.5px; font-weight: 600 }
+.insight .i-d { font-size: 12px; color: var(--txt-2); line-height: 1.6; margin-top: 2px }
+.insight .i-tag {
+  margin-left: auto; align-self: center; flex: 0 0 auto;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .12em; padding: 5px 11px; border-radius: 99px; text-transform: uppercase;
+}
+.tag-up { color: var(--teal); background: var(--teal-soft); border: 1px solid rgba(127, 212, 193, .3) }
+.tag-down { color: var(--rose); background: rgba(232, 143, 168, .12); border: 1px solid rgba(232, 143, 168, .3) }
+.tag-flat { color: var(--amber); background: var(--amber-soft); border: 1px solid rgba(242, 184, 102, .3) }
+
+/* ── 声景 ── */
+.sound-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 22px }
+.sound {
+  cursor: pointer; user-select: none;
+  border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 16px;
+  background: rgba(11, 14, 32, .42);
+  position: relative;
+  transition: all .25s ease;
+}
+.sound:hover { transform: translateY(-4px); border-color: var(--line-2) }
+.sound.sel {
+  border-color: rgba(201, 210, 255, .65);
+  background: linear-gradient(165deg, rgba(93, 107, 232, .28), rgba(17, 21, 49, .6));
+  box-shadow: 0 12px 42px rgba(93, 107, 232, .35), inset 0 0 0 1px rgba(201, 210, 255, .18);
+}
+.sound .check {
+  position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--line-2); display: grid; place-items: center;
+  transition: all .25s ease;
+}
+.sound.sel .check { background: var(--moon); border-color: var(--moon) }
+.sound .check svg { width: 11px; height: 11px; stroke: var(--night-0); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .2s ease }
+.sound.sel .check svg { opacity: 1 }
+.sound .wave { display: flex; align-items: flex-end; gap: 3.5px; height: 32px; margin-bottom: 13px }
+.sound .wave i { width: 3.5px; border-radius: 99px; background: var(--txt-3); transition: background .25s ease }
+.sound.sel .wave i { background: var(--moon) }
+.sound .s-name { font-size: 13.5px; font-weight: 700 }
+.sound .s-sub { font-family: var(--mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--txt-3); margin-top: 3px }
+.mix-row { display: flex; align-items: center; gap: 16px; margin-top: 22px; border: 1px solid var(--line); border-radius: 16px; padding: 15px 20px; background: rgba(11, 14, 32, .38) }
+.mix-row .m-lab { font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--txt-3) }
+.slider { flex: 1; height: 6px; border-radius: 99px; background: rgba(160, 170, 230, .16); position: relative }
+.slider .fill { position: absolute; inset: 0 auto 0 0; width: 62%; border-radius: 99px; background: linear-gradient(90deg, var(--lav), var(--moon)) }
+.slider .knob {
+  position: absolute; top: 50%; left: 62%; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--moon); transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 4px rgba(201, 210, 255, .18), 0 4px 14px rgba(0, 0, 0, .4);
+}
+.mix-row .m-v { font-family: var(--mono); font-size: 12px; color: var(--moon) }
+
+/* ── 睡前仪式 ── */
+.ritual-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px }
+.ritual {
+  display: flex; align-items: center; gap: 13px;
+  border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px;
+  background: rgba(11, 14, 32, .34);
+  transition: all .25s ease;
+}
+.ritual:hover { border-color: var(--line-2); transform: translateX(4px) }
+.r-check {
+  width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--line-2);
+  display: grid; place-items: center; flex: 0 0 auto;
+}
+.ritual.done .r-check { background: var(--teal); border-color: var(--teal) }
+.r-check svg { width: 11px; height: 11px; stroke: var(--night-0); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0 }
+.ritual.done .r-check svg { opacity: 1 }
+.ritual .r-t { font-size: 13px; font-weight: 600 }
+.ritual.done .r-t { color: var(--txt-3); text-decoration: line-through; text-decoration-color: var(--txt-3) }
+.ritual .r-time { margin-left: auto; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; color: var(--txt-3) }
+.ritual .r-min {
+  font-family: var(--mono); font-size: 10px; padding: 4px 10px; border-radius: 99px;
+  background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(242, 184, 102, .28);
+}
+
+/* ── 底部状态栏 ── */
+.statusbar {
+  margin-top: 34px; border-top: 1px solid var(--line); padding-top: 20px;
+  display: flex; align-items: center; gap: 26px; flex-wrap: wrap;
+}
+.statusbar .sb { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-3) }
+.statusbar .sb i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px rgba(127, 212, 193, .8) }
+.statusbar .sb.dim i { background: var(--txt-3); box-shadow: none }
+.statusbar .sig { margin-left: auto; font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--txt-3) }
+
+/* ── 响应式 ── */
+@media (max-width: 1120px) {
+  .grid-hero, .night-grid, .two-col { grid-template-columns: 1fr }
+  .sound-grid { grid-template-columns: repeat(2, 1fr) }
+}
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr }
+  .side { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 14px }
+  .nav { flex-direction: row; flex-wrap: wrap }
+  .nav-label, .side-card, .user-row { display: none }
+  .main { padding: 22px 18px 48px }
+  .top { flex-wrap: wrap }
+  .stat-row { grid-template-columns: repeat(2, 1fr) }
+  .sound-grid { grid-template-columns: 1fr }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ══════ 侧边栏 ══════ -->
+  <aside class="side">
+    <div class="logo">
+      <div class="logo-moon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z" fill="#0B0E20"/></svg>
+      </div>
+      <div class="logo-name">LULL<em>·night</em></div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">今夜 Tonight</div>
+      <a href="#" class="on">
+        <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+        睡眠概览
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 5-8 4 5"/></svg>
+        睡眠图谱
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        声景助眠
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+        睡眠日记
+      </a>
+      <div class="nav-label" style="padding-top:16px">本周 Week</div>
+      <a href="#">
+        <svg viewBox="0 0 24 24"><path d="M12 20V10M6 20v-6M18 20V4"/></svg>
+        趋势报告
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 1 1-7-7"/></svg>
+        目标与提醒
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+        我的
+      </a>
+    </nav>
+
+    <div class="side-card">
+      <div class="mono">连续达标 12 天</div>
+      <h4>睡眠节律稳定中</h4>
+      <p>保持固定起床时间，生物钟正在向 23:00 入睡靠拢。</p>
+      <div class="mini-bar"><i></i></div>
+    </div>
+
+    <div class="user-row">
+      <div class="avatar">A</div>
+      <div>
+        <div class="u-name">Aria Lin</div>
+        <div class="u-sub">LULL PLUS · 已同步</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════ 主内容 ══════ -->
+  <main class="main">
+
+    <!-- 顶栏 -->
+    <div class="top">
+      <div class="greet">
+        <h1>晚安，<em>Aria</em></h1>
+        <div class="date">2026 · 12 · 22 &nbsp;—&nbsp; 冬至 · 距离目标就寝还有 2 小时 14 分</div>
+      </div>
+      <div class="top-right">
+        <div class="moonchip">
+          <div class="disc"></div>
+          <div>
+            <div class="m-t">今夜月相</div>
+            <div class="m-v">盈凸月 · 78%</div>
+          </div>
+        </div>
+        <button class="glow-btn" id="windBtn">开始助眠</button>
+      </div>
+    </div>
+
+    <!-- 评分 + 昨晚 -->
+    <section class="grid-hero">
+      <div class="card score-card">
+        <div class="k-label">Last Night · 睡眠评分</div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 224 224">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7FD4C1"/>
+                <stop offset="55%" stop-color="#8B93F7"/>
+                <stop offset="100%" stop-color="#C9D2FF"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="112" cy="112" r="97"/>
+            <circle class="ring-fg" id="ringFg" cx="112" cy="112" r="97"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-num"><span id="scoreNum">0</span><small>分</small></div>
+            <div class="ring-tag">Excellent · 优秀</div>
+          </div>
+        </div>
+        <p class="score-note">深度睡眠 <b>1 小时 47 分</b>，占 22%，高于你近 30 天的平均水平。夜间醒来 1 次，很快重新入睡。</p>
+      </div>
+
+      <div class="night-grid">
+        <div class="card">
+          <div class="k-label">Sleep Summary · 昨晚睡眠</div>
+          <h3>23:18 入睡 — 06:52 醒来</h3>
+          <div class="stat-row">
+            <div class="stat">
+              <div class="s-v"><span class="count" data-to="7">0</span>h <span class="count" data-to="34">0</span>m</div>
+              <div class="s-k">总睡眠</div>
+              <div class="s-d">▲ 22 分钟</div>
+            </div>
+            <div class="stat">
+              <div class="s-v"><span class="count" data-to="94">0</span><small>%</small></div>
+              <div class="s-k">睡眠效率</div>
+              <div class="s-d">▲ 3%</div>
+            </div>
+            <div class="stat">
+              <div class="s-v"><span class="count" data-to="12">0</span><small>min</small></div>
+              <div class="s-k">入睡耗时</div>
+              <div class="s-d">▼ 6 分钟</div>
+            </div>
+            <div class="stat">
+              <div class="s-v"><span class="count" data-to="1">0</span><small>次</small></div>
+              <div class="s-k">夜间醒来</div>
+              <div class="s-d down">▲ 1 次</div>
+            </div>
+          </div>
+
+          <div class="stages">
+            <div class="stage-row">
+              <div class="st-k"><span class="dot" style="background:var(--deep)"></span>深睡</div>
+              <div class="st-bar"><i data-w="22%" style="background:linear-gradient(90deg,#5D6BE8,#8B93F7)"></i></div>
+              <div class="st-v">1h 47m</div>
+            </div>
+            <div class="stage-row">
+              <div class="st-k"><span class="dot" style="background:var(--lav)"></span>浅睡</div>
+              <div class="st-bar"><i data-w="48%" style="background:linear-gradient(90deg,#8B93F7,#A8AFD4)"></i></div>
+              <div class="st-v">3h 55m</div>
+            </div>
+            <div class="stage-row">
+              <div class="st-k"><span class="dot" style="background:var(--teal)"></span>REM</div>
+              <div class="st-bar"><i data-w="26%" style="background:linear-gradient(90deg,#7FD4C1,#C9D2FF)"></i></div>
+              <div class="st-v">2h 04m</div>
+            </div>
+            <div class="stage-row">
+              <div class="st-k"><span class="dot" style="background:var(--amber)"></span>清醒</div>
+              <div class="st-bar"><i data-w="4%" style="background:linear-gradient(90deg,#F2B866,#E88FA8)"></i></div>
+              <div class="st-v">18m</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="k-label">Tonight · 环境建议</div>
+          <h3>卧室 19.2°C · 湿度 54%</h3>
+          <div class="insight" style="border-bottom:1px solid var(--line)">
+            <div class="ins-ic"><svg viewBox="0 0 24 24"><path d="M12 2v2M12 20v2M4 12H2M22 12h-2"/><circle cx="12" cy="12" r="5"/></svg></div>
+            <div>
+              <div class="i-t">温度接近最佳区间</div>
+              <div class="i-d">18–20°C 最利于核心体温下降，促进入睡。</div>
+            </div>
+          </div>
+          <div class="insight" style="border-bottom:1px solid var(--line)">
+            <div class="ins-ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div>
+              <div class="i-t">建议 22:45 开始助眠</div>
+              <div class="i-d">按你的 12 分钟平均入睡时间倒推。</div>
+            </div>
+          </div>
+          <div class="insight">
+            <div class="ins-ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
+            <div>
+              <div class="i-t">屏幕时间偏长</div>
+              <div class="i-d">睡前一小时蓝光暴露 47 分钟，建议调低亮度。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 睡眠图谱 -->
+    <section class="card chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="k-label">Hypnogram · 睡眠阶段图谱</div>
+          <h3>昨夜 23:18 — 06:52 · 四阶段切换</h3>
+        </div>
+        <div class="pill-group" id="rangePills">
+          <button class="pill on">昨夜</button>
+          <button class="pill">近 7 天</button>
+          <button class="pill">近 30 天</button>
+        </div>
+      </div>
+      <div class="hypno-wrap">
+        <svg viewBox="0 0 1120 250" preserveAspectRatio="none" aria-label="睡眠阶段图谱">
+          <defs>
+            <linearGradient id="hArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8B93F7"/>
+              <stop offset="100%" stop-color="#8B93F7" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- 网格 -->
+          <g stroke="rgba(160,170,230,.12)" stroke-width="1">
+            <line x1="0" y1="30" x2="1120" y2="30"/>
+            <line x1="0" y1="85" x2="1120" y2="85"/>
+            <line x1="0" y1="140" x2="1120" y2="140"/>
+            <line x1="0" y1="195" x2="1120" y2="195"/>
+          </g>
+          <!-- 阶段区带 -->
+          <g class="axis-t">
+            <text x="8" y="24">清醒</text>
+            <text x="8" y="79">REM</text>
+            <text x="8" y="134">浅睡</text>
+            <text x="8" y="189">深睡</text>
+          </g>
+          <!-- 阶梯线（昨夜示意） -->
+          <polyline class="hypno-line" stroke="#C9D2FF" fill="none" points="
+            70,30 130,30 130,140 240,140 240,195 360,195 360,140 440,140 440,85 520,85
+            520,140 620,140 620,195 720,195 720,140 800,140 800,85 880,85 880,140 960,140
+            960,30 1010,30 1010,85 1060,85 1060,30 1110,30"/>
+          <polygon class="hypno-area" fill="url(#hArea)" points="
+            70,30 130,30 130,140 240,140 240,195 360,195 360,140 440,140 440,85 520,85
+            520,140 620,140 620,195 720,195 720,140 800,140 800,85 880,85 880,140 960,140
+            960,30 1010,30 1010,85 1060,85 1060,30 1110,30 1110,235 70,235"/>
+          <!-- 时间轴 -->
+          <g class="axis-t">
+            <text x="70" y="245">23:00</text>
+            <text x="310" y="245">01:00</text>
+            <text x="550" y="245">03:00</text>
+            <text x="790" y="245">05:00</text>
+            <text x="1030" y="245">07:00</text>
+          </g>
+        </svg>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--amber)"></i>清醒 · 18m</span>
+        <span><i class="dot" style="background:var(--teal)"></i>REM · 2h 04m</span>
+        <span><i class="dot" style="background:var(--lav)"></i>浅睡 · 3h 55m</span>
+        <span><i class="dot" style="background:var(--deep)"></i>深睡 · 1h 47m</span>
+        <span style="margin-left:auto;color:var(--txt-3)">数据来源 · LULL Ring 2 · 30 秒采样</span>
+      </div>
+    </section>
+
+    <!-- 趋势 + 洞察 -->
+    <section class="two-col">
+      <div class="card">
+        <div class="k-label">Weekly Trend · 本周睡眠时长</div>
+        <h3>平均 7 小时 18 分 · 达标 5 / 7 天</h3>
+        <div class="week-chart" id="weekChart">
+          <div class="wbar"><div class="b" data-h="62%"><span>6h12</span></div><div class="w">周一</div></div>
+          <div class="wbar"><div class="b" data-h="78%"><span>7h05</span></div><div class="w">周二</div></div>
+          <div class="wbar"><div class="b" data-h="86%"><span>7h41</span></div><div class="w">周三</div></div>
+          <div class="wbar"><div class="b" data-h="70%"><span>6h38</span></div><div class="w">周四</div></div>
+          <div class="wbar best"><div class="b" data-h="96%"><span>8h12</span></div><div class="w">周五</div></div>
+          <div class="wbar"><div class="b" data-h="88%"><span>7h52</span></div><div class="w">周六</div></div>
+          <div class="wbar"><div class="b" data-h="81%"><span>7h34</span></div><div class="w">周日</div></div>
+        </div>
+        <div class="goal-line"><em>目标 7h 30m</em></div>
+      </div>
+
+      <div class="card">
+        <div class="k-label">Insights · 本周洞察</div>
+        <h3>3 条来自 LULL 的发现</h3>
+        <div class="insight">
+          <div class="ins-ic"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4.5"/></svg></div>
+          <div>
+            <div class="i-t">深睡集中在前半夜</div>
+            <div class="i-d">你的深度睡眠 76% 发生在 02:00 前，保持 23 点前入睡效果最佳。</div>
+          </div>
+          <div class="i-tag tag-up">+12%</div>
+        </div>
+        <div class="insight">
+          <div class="ins-ic"><svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8"/></svg></div>
+          <div>
+            <div class="i-t">咖啡因后移影响入睡</div>
+            <div class="i-d">15:00 后饮用咖啡的两晚，入睡耗时平均多 9 分钟。</div>
+          </div>
+          <div class="i-tag tag-down">需注意</div>
+        </div>
+        <div class="insight">
+          <div class="ins-ic"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3"/><path d="M21 3v6h-6"/></svg></div>
+          <div>
+            <div class="i-t">REM 比例上升</div>
+            <div class="i-d">近两周 REM 占比从 21% 升至 26%，梦境期记忆巩固更充分。</div>
+          </div>
+          <div class="i-tag tag-flat">稳定</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 声景助眠 -->
+    <section class="card">
+      <div class="chart-head">
+        <div>
+          <div class="k-label">Soundscapes · 声景助眠</div>
+          <h3>选择今晚的入睡声景</h3>
+        </div>
+        <div class="pill-group" id="soundPills">
+          <button class="pill on">自然</button>
+          <button class="pill">氛围</button>
+          <button class="pill">白噪音</button>
+        </div>
+      </div>
+
+      <div class="sound-grid" id="soundGrid">
+        <div class="sound sel" data-name="雨夜 · Rain">
+          <div class="check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+          <div class="wave"><i style="height:38%"></i><i style="height:70%"></i><i style="height:52%"></i><i style="height:92%"></i><i style="height:60%"></i><i style="height:78%"></i><i style="height:44%"></i><i style="height:66%"></i><i style="height:30%"></i></div>
+          <div class="s-name">雨夜</div>
+          <div class="s-sub">Rain · 屋檐 · 远雷</div>
+        </div>
+        <div class="sound sel" data-name="海浪 · Waves">
+          <div class="check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+          <div class="wave"><i style="height:52%"></i><i style="height:36%"></i><i style="height:74%"></i><i style="height:48%"></i><i style="height:88%"></i><i style="height:56%"></i><i style="height:40%"></i><i style="height:72%"></i><i style="height:34%"></i></div>
+          <div class="s-name">海浪</div>
+          <div class="s-sub">Waves · 涨潮 · 礁石</div>
+        </div>
+        <div class="sound" data-name="松林 · Pines">
+          <div class="check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+          <div class="wave"><i style="height:30%"></i><i style="height:58%"></i><i style="height:42%"></i><i style="height:64%"></i><i style="height:36%"></i><i style="height:80%"></i><i style="height:50%"></i><i style="height:62%"></i><i style="height:28%"></i></div>
+          <div class="s-name">松林风</div>
+          <div class="s-sub">Pines · 风声 · 叶隙</div>
+        </div>
+        <div class="sound" data-name="壁炉 · Hearth">
+          <div class="check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+          <div class="wave"><i style="height:64%"></i><i style="height:44%"></i><i style="height:82%"></i><i style="height:38%"></i><i style="height:58%"></i><i style="height:70%"></i><i style="height:32%"></i><i style="height:76%"></i><i style="height:46%"></i></div>
+          <div class="s-name">壁炉</div>
+          <div class="s-sub">Hearth · 柴火 · 毕剥</div>
+        </div>
+      </div>
+
+      <div class="mix-row">
+        <div class="m-lab">音量 Mix</div>
+        <div class="slider"><div class="fill"></div><div class="knob"></div></div>
+        <div class="m-v">62%</div>
+        <div class="m-lab" style="margin-left:8px">定时</div>
+        <div class="m-v" style="color:var(--amber)">45 min</div>
+      </div>
+    </section>
+
+    <!-- 睡前仪式 -->
+    <section class="two-col" style="margin-top:22px">
+      <div class="card">
+        <div class="k-label">Wind-down · 睡前仪式</div>
+        <h3>今晚的 4 步放松流程</h3>
+        <div class="ritual-list">
+          <div class="ritual done">
+            <div class="r-check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+            <div class="r-t">调暗灯光至 20%</div>
+            <div class="r-min">2 min</div>
+            <div class="r-time">22:30</div>
+          </div>
+          <div class="ritual done">
+            <div class="r-check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+            <div class="r-t">4-7-8 呼吸练习</div>
+            <div class="r-min">5 min</div>
+            <div class="r-time">22:40</div>
+          </div>
+          <div class="ritual">
+            <div class="r-check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+            <div class="r-t">轻阅读 · 纸质书</div>
+            <div class="r-min">15 min</div>
+            <div class="r-time">22:50</div>
+          </div>
+          <div class="ritual">
+            <div class="r-check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+            <div class="r-t">声景入睡 · 雨夜 + 海浪</div>
+            <div class="r-min">45 min</div>
+            <div class="r-time">23:10</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="k-label">Alarm · 智能唤醒</div>
+        <h3>06:45 — 07:00 浅睡窗口唤醒</h3>
+        <div class="stat-row" style="grid-template-columns:repeat(2,1fr)">
+          <div class="stat">
+            <div class="s-v">06:45<small>—07:00</small></div>
+            <div class="s-k">唤醒窗口</div>
+            <div class="s-d">在浅睡期轻柔唤醒</div>
+          </div>
+          <div class="stat">
+            <div class="s-v">18<small>min</small></div>
+            <div class="s-k">渐亮模拟日出</div>
+            <div class="s-d down">灯组 · 床头</div>
+          </div>
+        </div>
+        <div class="insight" style="margin-top:8px">
+          <div class="ins-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+          <div>
+            <div class="i-t">明早有 09:30 会议</div>
+            <div class="i-d">按 25 分钟通勤计算，07:00 后起床会偏紧。</div>
+          </div>
+          <div class="i-tag tag-flat">建议提前</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 状态栏 -->
+    <div class="statusbar">
+      <div class="sb"><i></i>LULL Ring 2 · 已连接</div>
+      <div class="sb"><i></i>床头传感器 · 正常</div>
+      <div class="sb dim"><i></i>卧室灯组 · 已调暗 20%</div>
+      <div class="sb dim"><i></i>数据同步 · 2 分钟前</div>
+      <div class="sig">“Sleep is the best meditation.” — 后台安静运行中</div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  // 睡眠评分 count-up + 圆环动画
+  var scoreTarget = 92;
+  var ring = document.getElementById('ringFg');
+  var num = document.getElementById('scoreNum');
+  var C = 2 * Math.PI * 97;
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function countUp(el, target, dur, suffix) {
+    var t0 = null;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / dur, 1);
+      el.textContent = Math.round(easeOut(p) * target) + (suffix || '');
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      ring.style.strokeDashoffset = C * (1 - scoreTarget / 100);
+      countUp(num, scoreTarget, 1500);
+    }, 200);
+
+    // 统计数字
+    document.querySelectorAll('.count').forEach(function (el, i) {
+      setTimeout(function () { countUp(el, +el.dataset.to, 1200); }, 350 + i * 90);
+    });
+
+    // 阶段条
+    document.querySelectorAll('.st-bar i').forEach(function (el) {
+      el.style.width = el.dataset.w;
+    });
+
+    // 周条形
+    document.querySelectorAll('.wbar .b').forEach(function (el, i) {
+      setTimeout(function () { el.style.height = el.dataset.h; }, 300 + i * 80);
+    });
+  });
+
+  // 分段 pill 切换（仅视觉状态）
+  ['rangePills', 'soundPills'].forEach(function (id) {
+    var group = document.getElementById(id);
+    if (!group) return;
+    group.addEventListener('click', function (e) {
+      var btn = e.target.closest('.pill');
+      if (!btn) return;
+      group.querySelectorAll('.pill').forEach(function (p) { p.classList.remove('on'); });
+      btn.classList.add('on');
+    });
+  });
+
+  // 声景卡片选择（多选）
+  var grid = document.getElementById('soundGrid');
+  grid.addEventListener('click', function (e) {
+    var card = e.target.closest('.sound');
+    if (!card) return;
+    card.classList.toggle('sel');
+  });
+
+  // 音量滑杆（点击定位）
+  var slider = document.querySelector('.slider');
+  if (slider) {
+    slider.addEventListener('click', function (e) {
+      var r = slider.getBoundingClientRect();
+      var pct = Math.max(2, Math.min(100, Math.round((e.clientX - r.left) / r.width * 100)));
+      slider.querySelector('.fill').style.width = pct + '%';
+      slider.querySelector('.knob').style.left = pct + '%';
+      slider.parentElement.querySelector('.m-v').textContent = pct + '%';
+    });
+  }
+
+  // 睡前仪式勾选
+  document.querySelectorAll('.ritual').forEach(function (r) {
+    r.addEventListener('click', function () { r.classList.toggle('done'); });
+  });
+
+  // 助眠按钮微交互
+  var wind = document.getElementById('windBtn');
+  wind.addEventListener('click', function () {
+    wind.textContent = wind.textContent === '开始助眠' ? '助眠中 · 雨夜' : '开始助眠';
+  });
+})();
+</script>
+</body>
+</html>

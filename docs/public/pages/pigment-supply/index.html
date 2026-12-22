@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIGMENT SUPPLY · 艺术家颜料与画材商店</title>
+<meta name="description" content="PIGMENT SUPPLY — 专业美术画材商店。手工研磨颜料、亚麻画布、动物毛画笔与纸本，为每一克颜色负责。">
+<link rel="stylesheet" href="/tokens/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ============================================================
+   PIGMENT SUPPLY — 艺术家颜料与画材商店
+   美术馆编辑风电商：奶油纸底 + 深藏青 + 颜料色斑 · 纯 HTML/CSS/vanilla JS
+   灵感：Awwwards SOTD「Monet 100」奶油 #FBF4E6 × 藏青 #1C2440
+         Didone 大字 + 手写斜体 + 年份/馆藏元数据 + 圆形描边按钮
+         recent.design「Nothing to Watch」分段 pill / 卡片选择器
+============================================================ */
+:root {
+  --paper: #FBF4E6;
+  --paper-2: #F4EADA;
+  --ink: #1C2440;
+  --ink-70: rgba(28, 36, 64, .7);
+  --ink-45: rgba(28, 36, 64, .45);
+  --ink-15: rgba(28, 36, 64, .15);
+  --ink-08: rgba(28, 36, 64, .08);
+  --ultra: #3E6E8E;   /* 群青 */
+  --madder: #C4553B;  /* 茜红 */
+  --cadmium: #E8B04B; /* 镉黄 */
+  --moss: #6B7F5E;    /* 苔绿 */
+  --orchid: #8D6E9C;  /* 藕紫 */
+  --serif: 'Playfair Display', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+  --sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', Helvetica, Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box }
+html { scroll-behavior: smooth }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+/* 纸纹：极细网点 */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 999; opacity: .5;
+  background-image: radial-gradient(rgba(28, 36, 64, .055) 1px, transparent 1.1px);
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+}
+.wrap { width: min(1280px, 92vw); margin-inline: auto }
+.mono { font-family: var(--mono) }
+
+/* ════ 顶部信息条 ════ */
+.topbar {
+  border-bottom: 1px solid var(--ink-15);
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--ink-45);
+}
+.topbar .wrap { display: flex; align-items: center; gap: 26px; padding: 10px 0 }
+.topbar .dotsep { width: 4px; height: 4px; border-radius: 50%; background: var(--madder) }
+.topbar .right { margin-left: auto; display: flex; gap: 26px }
+.topbar .right b { color: var(--ink); font-weight: 500 }
+
+/* ════ 主导航 ════ */
+.nav {
+  display: flex; align-items: center; gap: 34px;
+  padding: 22px 0 20px;
+  border-bottom: 2px solid var(--ink);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink) }
+.brand .b-main { font-family: var(--serif); font-size: 27px; font-weight: 900; letter-spacing: .04em }
+.brand .b-main sup { font-family: var(--mono); font-size: 9px; letter-spacing: .2em; font-weight: 400; color: var(--ink-45); margin-left: 2px }
+.brand .b-script { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 19px; color: var(--madder) }
+.nav-links { display: flex; gap: 28px; margin-left: 18px }
+.nav-links a {
+  color: var(--ink-70); text-decoration: none; font-size: 13.5px; font-weight: 600;
+  letter-spacing: .04em; position: relative; padding: 4px 0;
+}
+.nav-links a::after {
+  content: ''; position: absolute; left: 0; right: 100%; bottom: -2px; height: 2px;
+  background: var(--madder); transition: right .28s ease;
+}
+.nav-links a:hover { color: var(--ink) }
+.nav-links a:hover::after { right: 0 }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 18px }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--ink-15);
+  background: transparent; cursor: pointer; display: grid; place-items: center;
+  transition: all .22s ease;
+}
+.icon-btn:hover { border-color: var(--ink); transform: translateY(-2px) }
+.icon-btn svg { width: 17px; height: 17px; stroke: var(--ink); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.cart-btn {
+  display: flex; align-items: center; gap: 9px;
+  border: 1.5px solid var(--ink); border-radius: 99px; background: var(--ink); color: var(--paper);
+  font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: .03em;
+  padding: 11px 21px; cursor: pointer;
+  transition: all .22s ease;
+}
+.cart-btn:hover { background: var(--madder); border-color: var(--madder); transform: translateY(-2px) }
+.cart-count {
+  min-width: 20px; height: 20px; border-radius: 99px; background: var(--cadmium); color: var(--ink);
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  display: grid; place-items: center; padding: 0 5px;
+}
+
+/* ════ HERO ════ */
+.hero { position: relative; padding: 74px 0 66px; overflow: hidden }
+.hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 60px; align-items: center }
+.hero-kicker {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .32em; text-transform: uppercase;
+  color: var(--ink-45); display: flex; align-items: center; gap: 14px;
+}
+.hero-kicker::before { content: ''; width: 42px; height: 1.5px; background: var(--madder) }
+.hero h1 {
+  font-family: var(--serif); font-weight: 900;
+  font-size: clamp(46px, 5.6vw, 84px);
+  line-height: 1.04; letter-spacing: .01em;
+  margin: 22px 0 0;
+}
+.hero h1 .script {
+  font-style: italic; font-weight: 600;
+  background: linear-gradient(120deg, var(--madder), var(--orchid));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero h1 .outline {
+  color: transparent;
+  -webkit-text-stroke: 1.6px var(--ink);
+}
+.hero-sub { max-width: 470px; margin-top: 26px; font-size: 16.5px; color: var(--ink-70); line-height: 1.85 }
+.hero-meta {
+  display: flex; gap: 30px; margin-top: 30px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-45);
+}
+.hero-meta b { display: block; font-family: var(--serif); font-size: 26px; font-weight: 800; letter-spacing: .01em; color: var(--ink); margin-bottom: 3px }
+.hero-cta { display: flex; align-items: center; gap: 22px; margin-top: 40px }
+.btn-solid {
+  border: 0; cursor: pointer;
+  font-family: var(--sans); font-size: 14.5px; font-weight: 700; letter-spacing: .03em;
+  background: var(--ink); color: var(--paper);
+  padding: 17px 36px; border-radius: 99px;
+  transition: all .25s ease;
+}
+.btn-solid:hover { background: var(--madder); transform: translateY(-3px); box-shadow: 0 16px 40px rgba(196, 85, 59, .3) }
+/* Monet 式圆形描边按钮 */
+.btn-circle {
+  width: 88px; height: 88px; border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: transparent; cursor: pointer;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--ink);
+  display: grid; place-items: center;
+  transition: all .3s ease;
+  position: relative;
+}
+.btn-circle:hover { background: var(--ink); color: var(--paper); transform: rotate(8deg) scale(1.05) }
+
+/* 颜料色斑（painterly blobs） */
+.blob-field { position: relative; height: 480px }
+.blob {
+  position: absolute; border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+  filter: blur(1px);
+  transition: transform .5s ease;
+}
+.blob:hover { transform: scale(1.05) rotate(3deg) }
+.blob .lbl {
+  position: absolute; font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--paper);
+  background: rgba(28, 36, 64, .82); padding: 5px 11px; border-radius: 99px; white-space: nowrap;
+}
+.b1 { width: 300px; height: 320px; left: 6%; top: 4%;
+  background:
+    radial-gradient(circle at 32% 28%, #5B8CB0 0 22%, transparent 58%),
+    radial-gradient(circle at 70% 66%, var(--ultra) 0 42%, #2C4E68 74%),
+    linear-gradient(150deg, #4A7EA0, var(--ultra));
+  box-shadow: 0 34px 80px rgba(62, 110, 142, .38);
+}
+.b1 .lbl { right: -8px; top: 18px }
+.b2 { width: 240px; height: 250px; right: 4%; top: 12%;
+  background:
+    radial-gradient(circle at 60% 32%, #E17B52 0 24%, transparent 56%),
+    linear-gradient(160deg, var(--madder), #9E3F2C);
+  box-shadow: 0 34px 80px rgba(196, 85, 59, .35);
+  border-radius: 58% 42% 44% 56% / 46% 58% 42% 54%;
+}
+.b2 .lbl { left: -10px; bottom: 20px }
+.b3 { width: 190px; height: 200px; right: 18%; bottom: 4%;
+  background:
+    radial-gradient(circle at 36% 30%, #F3CE7C 0 26%, transparent 60%),
+    linear-gradient(150deg, var(--cadmium), #C98F2F);
+  box-shadow: 0 28px 64px rgba(232, 176, 75, .4);
+  border-radius: 42% 58% 52% 48% / 56% 42% 58% 44%;
+}
+.b3 .lbl { right: -14px; top: 14px }
+.b4 { width: 150px; height: 160px; left: 0; bottom: 10%;
+  background: linear-gradient(150deg, var(--moss), #4F5F44);
+  box-shadow: 0 24px 56px rgba(107, 127, 94, .38);
+  border-radius: 52% 48% 40% 60% / 48% 56% 44% 52%;
+}
+.b4 .lbl { left: 8px; bottom: -12px }
+.swatch-ring {
+  position: absolute; left: 30%; top: 42%;
+  width: 128px; height: 128px; border-radius: 50%;
+  border: 1.5px dashed rgba(28, 36, 64, .35);
+  display: grid; place-items: center;
+  font-family: var(--mono); font-size: 9px; letter-spacing: .26em; text-transform: uppercase;
+  color: var(--ink-45); background: rgba(251, 244, 230, .78);
+  backdrop-filter: blur(2px);
+  animation: spinSlow 26s linear infinite;
+}
+@keyframes spinSlow { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .swatch-ring { animation: none } }
+
+/* ════ 分类带 ════ */
+.cat-strip {
+  border-block: 1px solid var(--ink-15);
+  background: var(--paper-2);
+}
+.cat-strip .wrap { display: flex; align-items: center; gap: 12px; padding: 16px 0; flex-wrap: wrap }
+.cat-strip .lab {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .26em; text-transform: uppercase;
+  color: var(--ink-45); margin-right: 10px;
+}
+.pill {
+  border: 1.4px solid var(--ink-15); border-radius: 99px;
+  background: transparent; cursor: pointer;
+  font-family: var(--sans); font-size: 12.5px; font-weight: 600; letter-spacing: .03em;
+  color: var(--ink-70); padding: 9px 21px;
+  transition: all .22s ease;
+}
+.pill:hover { border-color: var(--ink); color: var(--ink) }
+.pill.on { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+
+/* ════ 本周主打 ════ */
+.feature { padding: 76px 0 20px }
+.sec-head { display: flex; align-items: flex-end; gap: 26px; margin-bottom: 42px }
+.sec-head .n {
+  font-family: var(--serif); font-style: italic; font-weight: 500;
+  font-size: 21px; color: var(--madder);
+}
+.sec-head h2 {
+  font-family: var(--serif); font-weight: 900;
+  font-size: clamp(30px, 3.2vw, 46px); line-height: 1.12; letter-spacing: .01em;
+}
+.sec-head .aside {
+  margin-left: auto; max-width: 330px;
+  font-family: var(--mono); font-size: 10.5px; line-height: 1.9; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-45);
+  border-left: 2px solid var(--madder); padding-left: 16px;
+}
+.feature-card {
+  display: grid; grid-template-columns: 1fr 1.15fr; gap: 0;
+  border: 1.5px solid var(--ink); border-radius: 26px; overflow: hidden;
+  background: var(--paper);
+}
+.feature-visual {
+  position: relative; min-height: 460px;
+  background:
+    radial-gradient(circle at 24% 26%, rgba(251, 244, 230, .32) 0 18%, transparent 46%),
+    linear-gradient(155deg, #35607F, var(--ultra) 52%, #24455E);
+  overflow: hidden;
+}
+.feature-visual .tube {
+  position: absolute; left: 50%; top: 50%; width: 220px; height: 320px;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  background: linear-gradient(160deg, #21344E, #16233A);
+  border-radius: 18px 18px 26px 26px;
+  box-shadow: 0 46px 90px rgba(0, 0, 0, .4);
+}
+.feature-visual .tube::before {
+  content: ''; position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+  width: 74px; height: 30px; background: linear-gradient(180deg, #E9D9B8, #C8B48C); border-radius: 8px 8px 3px 3px;
+}
+.feature-visual .tube::after {
+  content: 'PB29';
+  position: absolute; inset: 62px 22px auto;
+  font-family: var(--serif); font-size: 52px; font-weight: 900; letter-spacing: .06em;
+  color: #EFE3C6; text-align: center;
+}
+.feature-visual .vein {
+  position: absolute; bottom: -40px; left: -30px; right: -30px; height: 190px;
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(107, 158, 196, .85) 0 32%, transparent 62%),
+    radial-gradient(ellipse at 72% 10%, rgba(160, 204, 232, .55) 0 26%, transparent 58%),
+    linear-gradient(180deg, transparent, rgba(251, 244, 230, .16));
+  filter: blur(2px);
+}
+.feature-visual .stamp {
+  position: absolute; top: 26px; left: 26px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase;
+  color: rgba(251, 244, 230, .85); border: 1px solid rgba(251, 244, 230, .4);
+  border-radius: 99px; padding: 7px 14px;
+}
+.feature-info { padding: 52px 54px; display: flex; flex-direction: column }
+.feature-info .over {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-45);
+}
+.feature-info h3 {
+  font-family: var(--serif); font-weight: 900; font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.15; margin: 14px 0 6px;
+}
+.feature-info h3 em { font-style: italic; font-weight: 600; color: var(--ultra) }
+.feature-info .desc { color: var(--ink-70); font-size: 15px; line-height: 1.85; margin-top: 14px }
+.spec-table { margin-top: 26px; border-top: 1px solid var(--ink-15) }
+.spec-table .row {
+  display: grid; grid-template-columns: 128px 1fr; gap: 18px;
+  padding: 11px 0; border-bottom: 1px solid var(--ink-15);
+}
+.spec-table .k { font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-45) }
+.spec-table .v { font-size: 13.5px; font-weight: 600 }
+.spec-table .v small { font-family: var(--mono); font-weight: 400; color: var(--ink-45); letter-spacing: .08em; margin-left: 8px }
+.buy-row { display: flex; align-items: center; gap: 22px; margin-top: auto; padding-top: 34px }
+.price { font-family: var(--serif); font-size: 40px; font-weight: 800 }
+.price small { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; color: var(--ink-45); text-transform: uppercase; margin-left: 8px }
+.btn-add {
+  border: 0; cursor: pointer;
+  font-family: var(--sans); font-size: 14px; font-weight: 700; letter-spacing: .04em;
+  background: var(--madder); color: var(--paper);
+  padding: 16px 32px; border-radius: 99px;
+  transition: all .25s ease;
+}
+.btn-add:hover { background: var(--ink); transform: translateY(-3px); box-shadow: 0 16px 38px rgba(28, 36, 64, .28) }
+.stock {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--moss); display: flex; align-items: center; gap: 8px;
+}
+.stock i { width: 7px; height: 7px; border-radius: 50%; background: var(--moss) }
+
+/* ════ 产品网格 ════ */
+.shop { padding: 60px 0 30px }
+.prod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px }
+.prod {
+  border: 1px solid var(--ink-15); border-radius: 20px; overflow: hidden;
+  background: var(--paper);
+  transition: all .3s ease;
+  display: flex; flex-direction: column;
+}
+.prod:hover { transform: translateY(-7px); border-color: var(--ink); box-shadow: 0 28px 60px rgba(28, 36, 64, .14) }
+.prod .thumb {
+  height: 218px; position: relative; overflow: hidden;
+  display: grid; place-items: center;
+}
+.prod .thumb .swatch {
+  width: 118px; height: 118px; border-radius: 42% 58% 52% 48% / 54% 44% 56% 46%;
+  transition: transform .4s ease;
+}
+.prod:hover .thumb .swatch { transform: scale(1.12) rotate(-5deg) }
+.prod .thumb .idx {
+  position: absolute; top: 13px; left: 15px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--ink-45);
+}
+.prod .thumb .tag {
+  position: absolute; top: 12px; right: 12px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: .18em; text-transform: uppercase;
+  background: var(--ink); color: var(--paper); border-radius: 99px; padding: 5px 11px;
+}
+.prod .thumb .tag.hot { background: var(--madder) }
+.prod .body { padding: 20px 21px 22px; display: flex; flex-direction: column; flex: 1 }
+.prod .p-cat { font-family: var(--mono); font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-45) }
+.prod h4 { font-family: var(--serif); font-size: 18.5px; font-weight: 700; margin: 7px 0 4px; line-height: 1.3 }
+.prod .p-sub { font-size: 12.5px; color: var(--ink-70); line-height: 1.6 }
+.prod .p-foot { display: flex; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ink-08) }
+.prod .p-price { font-family: var(--serif); font-size: 21px; font-weight: 800 }
+.prod .p-price s { font-family: var(--mono); font-size: 11px; color: var(--ink-45); font-weight: 400; margin-left: 7px }
+.mini-add {
+  margin-left: auto;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1.3px solid var(--ink-15); background: transparent; cursor: pointer;
+  display: grid; place-items: center;
+  transition: all .22s ease;
+}
+.mini-add:hover { background: var(--ink); border-color: var(--ink) }
+.mini-add svg { width: 15px; height: 15px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; transition: stroke .22s ease }
+.mini-add:hover svg { stroke: var(--paper) }
+
+/* ════ 颜料的故事（时间线） ════ */
+.story { padding: 84px 0 40px }
+.story-list { display: flex; flex-direction: column }
+.story-item {
+  display: grid; grid-template-columns: 160px 1fr 300px; gap: 40px;
+  padding: 44px 0; border-top: 1.5px solid var(--ink);
+  align-items: start;
+  transition: background .3s ease;
+}
+.story-item:hover { background: var(--paper-2) }
+.story-item:last-child { border-bottom: 1.5px solid var(--ink) }
+.story-year {
+  font-family: var(--serif); font-weight: 900; font-size: clamp(38px, 3.6vw, 58px);
+  line-height: 1; letter-spacing: .01em;
+}
+.story-year small {
+  display: block; font-family: var(--mono); font-size: 10px; font-weight: 400;
+  letter-spacing: .24em; text-transform: uppercase; color: var(--ink-45); margin-top: 10px;
+}
+.story-item h3 { font-family: var(--serif); font-size: 27px; font-weight: 800; line-height: 1.25 }
+.story-item h3 em { font-style: italic; font-weight: 600; color: var(--madder) }
+.story-item p { margin-top: 14px; color: var(--ink-70); font-size: 14.5px; line-height: 1.9 }
+.story-side { display: flex; flex-direction: column; gap: 12px }
+.story-chip {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-45);
+}
+.story-chip .cs { width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto }
+
+/* ════ 工艺数字 ════ */
+.craft { padding: 56px 0 }
+.craft-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px }
+.craft-card {
+  border: 1.5px solid var(--ink); border-radius: 22px; padding: 38px 34px;
+  position: relative; overflow: hidden;
+  transition: all .3s ease;
+}
+.craft-card:hover { transform: translateY(-6px); box-shadow: 0 26px 56px rgba(28, 36, 64, .16) }
+.craft-card .num {
+  font-family: var(--serif); font-style: italic; font-weight: 500;
+  font-size: 58px; line-height: 1;
+}
+.craft-card h4 { font-family: var(--serif); font-size: 21px; font-weight: 800; margin: 16px 0 10px }
+.craft-card p { font-size: 13.5px; color: var(--ink-70); line-height: 1.8 }
+.craft-card .watermark {
+  position: absolute; right: -18px; bottom: -34px;
+  font-family: var(--serif); font-style: italic; font-size: 110px; font-weight: 900;
+  color: var(--ink-08); pointer-events: none; line-height: 1;
+}
+
+/* ════ 引言 ════ */
+.quote {
+  margin: 60px 0; padding: 74px 0;
+  background: var(--ink); color: var(--paper);
+  position: relative; overflow: hidden;
+}
+.quote::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(600px 320px at 12% 110%, rgba(196, 85, 59, .28), transparent 62%),
+    radial-gradient(560px 300px at 92% -10%, rgba(62, 110, 142, .3), transparent 60%);
+}
+.quote .wrap { position: relative; text-align: center }
+.quote .mark {
+  font-family: var(--serif); font-style: italic; font-size: 88px; line-height: .6;
+  color: var(--cadmium); display: block;
+}
+.quote blockquote {
+  font-family: var(--serif); font-style: italic; font-weight: 600;
+  font-size: clamp(26px, 3.2vw, 44px); line-height: 1.4;
+  max-width: 900px; margin: 26px auto 0;
+}
+.quote cite {
+  display: block; margin-top: 30px; font-style: normal;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .32em; text-transform: uppercase;
+  color: rgba(251, 244, 230, .62);
+}
+
+/* ════ 画室来信 ════ */
+.letter { padding: 30px 0 86px }
+.letter-card {
+  border: 1.5px solid var(--ink); border-radius: 26px;
+  padding: 56px 60px;
+  display: grid; grid-template-columns: 1.1fr .9fr; gap: 50px; align-items: center;
+  background:
+    radial-gradient(420px 240px at 88% 16%, rgba(232, 176, 75, .16), transparent 62%),
+    var(--paper-2);
+}
+.letter-card h2 { font-family: var(--serif); font-size: clamp(28px, 3vw, 42px); font-weight: 900; line-height: 1.18 }
+.letter-card h2 em { font-style: italic; font-weight: 600; color: var(--moss) }
+.letter-card p { margin-top: 16px; color: var(--ink-70); font-size: 15px; line-height: 1.85 }
+.letter-form { display: flex; gap: 12px; margin-top: 28px; max-width: 480px }
+.letter-form input {
+  flex: 1; border: 1.4px solid var(--ink-15); border-radius: 99px;
+  padding: 15px 22px; font-size: 14px; font-family: var(--sans);
+  background: var(--paper); color: var(--ink); outline: none;
+  transition: border-color .22s ease;
+}
+.letter-form input:focus { border-color: var(--ink) }
+.letter-note {
+  margin-top: 13px; font-family: var(--mono); font-size: 10px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-45);
+}
+.letter-note.ok { color: var(--moss) }
+.letter-visual { display: flex; justify-content: center; gap: 18px }
+.letter-visual .chip {
+  width: 84px; height: 132px; border-radius: 16px;
+  box-shadow: 0 22px 50px rgba(28, 36, 64, .22);
+  position: relative;
+}
+.letter-visual .chip::after {
+  content: attr(data-c);
+  position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%);
+  font-family: var(--mono); font-size: 9px; letter-spacing: .18em; color: var(--ink-45);
+}
+.letter-visual .chip:nth-child(2) { transform: translateY(-18px) }
+.letter-visual .chip:nth-child(3) { transform: translateY(12px) }
+
+/* ════ 页脚 ════ */
+footer { border-top: 2px solid var(--ink); padding: 58px 0 30px }
+.foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 44px }
+.foot-brand .b-main { font-family: var(--serif); font-size: 30px; font-weight: 900; letter-spacing: .04em }
+.foot-brand .b-script { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--madder) }
+.foot-brand p { margin-top: 16px; max-width: 300px; font-size: 13.5px; color: var(--ink-70); line-height: 1.8 }
+.foot-col h5 {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .26em; text-transform: uppercase;
+  color: var(--ink-45); margin-bottom: 18px;
+}
+.foot-col a {
+  display: block; color: var(--ink-70); text-decoration: none;
+  font-size: 13.5px; padding: 5px 0;
+  transition: all .2s ease;
+}
+.foot-col a:hover { color: var(--madder); transform: translateX(4px) }
+.foot-base {
+  margin-top: 46px; padding-top: 22px; border-top: 1px solid var(--ink-15);
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-45);
+}
+.foot-base .sep { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-15) }
+.foot-base .right { margin-left: auto; display: flex; gap: 24px }
+
+/* ════ 响应式 ════ */
+@media (max-width: 1080px) {
+  .hero-grid { grid-template-columns: 1fr }
+  .blob-field { height: 380px }
+  .feature-card { grid-template-columns: 1fr }
+  .prod-grid { grid-template-columns: repeat(2, 1fr) }
+  .story-item { grid-template-columns: 110px 1fr; }
+  .story-side { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap }
+  .letter-card { grid-template-columns: 1fr }
+  .craft-grid { grid-template-columns: 1fr }
+  .foot-grid { grid-template-columns: 1fr 1fr }
+}
+@media (max-width: 720px) {
+  .nav-links, .topbar .right, .hero-meta { display: none }
+  .prod-grid { grid-template-columns: 1fr }
+  .feature-info { padding: 34px 26px }
+  .letter-card { padding: 36px 26px }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ 顶部信息条 ══════ -->
+<div class="topbar">
+  <div class="wrap">
+    <span>EST. 1987 · 上海</span>
+    <span class="dotsep"></span>
+    <span>手工研磨 · 小批量装管</span>
+    <span class="dotsep"></span>
+    <span>满 ¥399 顺丰包邮</span>
+    <div class="right">
+      <span>画室来信 · 每月一封</span>
+      <b>400-870-1987</b>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ 导航 ══════ -->
+<header class="wrap">
+  <nav class="nav">
+    <a class="brand" href="#">
+      <span class="b-main">PIGMENT<sup>供应社</sup></span>
+      <span class="b-script">supply</span>
+    </a>
+    <div class="nav-links">
+      <a href="#shop">颜料</a>
+      <a href="#shop">画笔</a>
+      <a href="#shop">画布 & 纸本</a>
+      <a href="#story">颜料的故事</a>
+      <a href="#craft">关于我们</a>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" aria-label="搜索">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="收藏">
+        <svg viewBox="0 0 24 24"><path d="M12 21C7 16.5 3 13 3 8.8 3 6 5.2 4 7.8 4c1.7 0 3.2.9 4.2 2.3C13 4.9 14.5 4 16.2 4 18.8 4 21 6 21 8.8c0 4.2-4 7.7-9 12.2Z"/></svg>
+      </button>
+      <button class="cart-btn" id="cartBtn">
+        画袋
+        <span class="cart-count" id="cartCount">3</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- ══════ HERO ══════ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-kicker">Pigments · Oils · Linen · Since 1987</div>
+      <h1>
+        颜色，<br>
+        是<span class="script">光</span>的<span class="outline">重量</span>
+      </h1>
+      <p class="hero-sub">
+        我们为每一克颜色负责：来自法国的天然群青、日本的胡粉、
+        黑龙江的亚麻籽油——逐罐研磨、逐管标注耐光等级，
+        把 19 世纪画材铺的执拗，装进当代画家的工具箱。
+      </p>
+      <div class="hero-meta">
+        <div><b>216</b>种在售颜料</div>
+        <div><b>83</b>位驻店画家</div>
+        <div><b>+++</b>最高耐光等级</div>
+      </div>
+      <div class="hero-cta">
+        <button class="btn-solid" id="shopBtn">进入商店</button>
+        <button class="btn-circle" id="storyBtn">颜料<br>的故事</button>
+      </div>
+    </div>
+
+    <div class="blob-field" aria-hidden="true">
+      <div class="blob b1"><span class="lbl">PB29 · 群青</span></div>
+      <div class="blob b2"><span class="lbl">PR83 · 茜红</span></div>
+      <div class="blob b3"><span class="lbl">PY35 · 镉黄</span></div>
+      <div class="blob b4"><span class="lbl">PG7 · 苔绿</span></div>
+      <div class="swatch-ring">Hand<br>Ground</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 分类带 ══════ -->
+<div class="cat-strip" id="shop">
+  <div class="wrap">
+    <span class="lab">Shop · 分类</span>
+    <button class="pill on" data-cat="all">全部画材</button>
+    <button class="pill" data-cat="pigment">颜料</button>
+    <button class="pill" data-cat="brush">画笔</button>
+    <button class="pill" data-cat="canvas">画布</button>
+    <button class="pill" data-cat="paper">纸本</button>
+    <button class="pill" data-cat="tool">工具</button>
+  </div>
+</div>
+
+<!-- ══════ 本周主打 ══════ -->
+<section class="feature">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="n">01 —</div>
+      <h2>本周主打：<br>一管来自阿富汗的群青</h2>
+      <div class="aside">
+        Feature of the week ·<br>
+        巴达赫尚矿区 · 天然青金石<br>
+        40ml 铝管 · 手工研磨 · 限量 300 支
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-visual">
+        <div class="stamp">Limited · 300 Tubes</div>
+        <div class="tube"></div>
+        <div class="vein"></div>
+      </div>
+      <div class="feature-info">
+        <div class="over">Natural Ultramarine · PB29</div>
+        <h3>群青 <em>Ultramarine</em><br>天然青金石研磨</h3>
+        <p class="desc">
+          取自巴达赫尚的青金石原矿，经三轮水磨沉降，
+          色相深邃而透亮——在 15 世纪，它比黄金还贵，
+          画家只舍得把它留给圣母的袍子。今天，它属于你的调色板。
+        </p>
+        <div class="spec-table">
+          <div class="row"><div class="k">Pigment Index</div><div class="v">天然青金石 <small>PB29 · Lazurite</small></div></div>
+          <div class="row"><div class="k">Lightfast</div><div class="v">极耐光 <small>ASTM I · +++</small></div></div>
+          <div class="row"><div class="k">Opacity</div><div class="v">半透明 <small>Semi-transparent</small></div></div>
+          <div class="row"><div class="k">Series</div><div class="v">收藏级 5 <small>Hand-ground</small></div></div>
+        </div>
+        <div class="buy-row">
+          <div class="price">¥486<small>40ml</small></div>
+          <button class="btn-add" id="featureAdd">加入画袋</button>
+          <div class="stock"><i></i>库存 47 支</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 产品网格 ══════ -->
+<section class="shop">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="n">02 —</div>
+      <h2>画材清单</h2>
+      <div class="aside">
+        The catalogue ·<br>
+        按品类筛选 · 全部为画室实拍<br>
+        30 天无理由退换
+      </div>
+    </div>
+
+    <div class="prod-grid" id="prodGrid">
+      <div class="prod" data-cat="pigment">
+        <div class="thumb" style="background:linear-gradient(165deg,#F4EADA,#EADCC4)">
+          <span class="idx">No.012</span><span class="tag hot">热销</span>
+          <div class="swatch" style="background:radial-gradient(circle at 34% 28%, #5B8CB0 0 20%, transparent 56%), linear-gradient(150deg, #4A7EA0, #3E6E8E); box-shadow:0 20px 46px rgba(62,110,142,.4)"></div>
+        </div>
+        <div class="body">
+          <div class="p-cat">Oil Colour · 40ml</div>
+          <h4>群青蓝 油画颜料</h4>
+          <div class="p-sub">天然青金石研磨 · ASTM I 耐光 · 油画/坦培拉通用</div>
+          <div class="p-foot">
+            <div class="p-price">¥486<s>¥520</s></div>
+            <button class="mini-add" aria-label="加入画袋"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod" data-cat="pigment">
+        <div class="thumb" style="background:linear-gradient(165deg,#F6E7DC,#EFD4C2)">
+          <span class="idx">No.027</span>
+          <div class="swatch" style="background:radial-gradient(circle at 30% 26%, #E17B52 0 22%, transparent 56%), linear-gradient(150deg, #C4553B, #9E3F2C); box-shadow:0 20px 46px rgba(196,85,59,.38)"></div>
+        </div>
+        <div class="body">
+          <div class="p-cat">Watercolour · 15ml</div>
+          <h4>茜草红 透明水彩</h4>
+          <div class="p-sub">PR83 · 深沉偏暖 · 沉淀细腻，适合罩染</div>
+          <div class="p-foot">
+            <div class="p-price">¥168</div>
+            <button class="mini-add" aria-label="加入画袋"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod" data-cat="brush">
+        <div class="thumb" style="background:linear-gradient(165deg,#F1ECDD,#E4DABF)">
+          <span class="idx">No.044</span><span class="tag">新品</span>
+          <div class="swatch" style="background:linear-gradient(150deg, #3A3226, #6B5A3E); border-radius:14px 52px 14px 52px; box-shadow:0 20px 46px rgba(58,50,38,.35)"></div>
+        </div>
+        <div class="body">
+          <div class="p-cat">Brush · No.6</div>
+          <h4>红貂毛 圆头画笔</h4>
+          <div class="p-sub">科尔沁红貂 · 弹性聚锋 · 胡桃木笔杆</div>
+          <div class="p-foot">
+            <div class="p-price">¥238</div>
+            <button class="mini-add" aria-label="加入画袋"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod" data-cat="canvas">
+        <div class="thumb" style="background:linear-gradient(165deg,#F4EFE4,#E8DCC8)">
+          <span class="idx">No.058</span>
+          <div class="swatch" style="background:repeating-linear-gradient(45deg,#EFE4CC 0 6px,#E4D4B4 6px 12px); border-radius:10px; box-shadow:0 20px 46px rgba(120,100,70,.3)"></div>
+        </div>
+        <div class="body">
+          <div class="p-cat">Linen · 50×70</div>
+          <h4>比利时亚麻 油画布</h4>
+          <div class="p-sub">八综平纹 · 兔胶底料 · 手工绷框</div>
+          <div class="p-foot">
+            <div class="p-price">¥320</div>
+            <button class="mini-add" aria-label="加入画袋"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod" data-cat="paper">
+        <div class="thumb" style="background:linear-gradient(165deg,#F7F1E6,#EDE2D0)">
+          <span class="idx">No.063</span><span class="tag hot">补货</span>
+          <div class="swatch" style="background:linear-gradient(150deg, #FBF4E6, #E8DCC2); border:1px dashed rgba(28,36,64,.25); border-radius:12px; box-shadow:0 20px 46px rgba(120,100,70,.22)"></div>
+        </div>
+        <div class="body">
+          <div class="p-cat">Paper · 300g</div>
+          <h4>阿诗 全棉水彩本</h4>
+          <div class="p-sub">300g 粗纹 · 100% 棉浆 · 20 页装</div>
+          <div class="p-foot">
+            <div class="p-price">¥196</div>
+            <button class="mini-add" aria-label="加入画袋"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod" data-cat="pigment">
+        <div class="thumb" style="background:linear-gradient(165deg,#F5EDD8,#EBDDB6)">
+          <span class="idx">No.071</span>
+          <div class="swatch" style="background:radial-gradient(circle at 32% 26%, #F3CE7C 0 22%, transparent 56%), linear-gradient(150deg, #E8B04B, #C98F2F); box-shadow:0 20px 46px rgba(232,176,75,.42)"></div>
+        </div>
+        <div class="body">
+          <div class="p-cat">Oil Colour · 40ml</div>
+          <h4>镉黄 油画颜料</h4>
+          <div class="p-sub">PY35 · 遮盖力强 · 色相饱满的正午阳光</div>
+          <div class="p-foot">
+            <div class="p-price">¥228</div>
+            <button class="mini-add" aria-label="加入画袋"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod" data-cat="tool">
+        <div class="thumb" style="background:linear-gradient(165deg,#EFEADD,#E2D9C2)">
+          <span class="idx">No.088</span>
+          <div class="swatch" style="background:linear-gradient(150deg, #B8B2A4, #8A8272); border-radius:8px; width:150px; height:36px; transform:rotate(-24deg); box-shadow:0 20px 46px rgba(90,84,68,.32)"></div>
+        </div>
+        <div class="body">
+          <div class="p-cat">Tool · Palette Knife</div>
+          <h4>菱形 调色刀（三件组）</h4>
+          <div class="p-sub">弹性钢刃 · 梨木柄 · 调色 / 刮涂 / 厚涂</div>
+          <div class="p-foot">
+            <div class="p-price">¥156</div>
+            <button class="mini-add" aria-label="加入画袋"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod" data-cat="pigment">
+        <div class="thumb" style="background:linear-gradient(165deg,#EDEBDD,#DCD6BE)">
+          <span class="idx">No.092</span>
+          <div class="swatch" style="background:radial-gradient(circle at 36% 30%, #8FA67E 0 22%, transparent 56%), linear-gradient(150deg, #6B7F5E, #4F5F44); box-shadow:0 20px 46px rgba(107,127,94,.4)"></div>
+        </div>
+        <div class="body">
+          <div class="p-cat">Gouache · 25ml</div>
+          <h4>苔绿 不透明水粉</h4>
+          <div class="p-sub">PG7 + PY42 复配 · 哑光质地 · 覆盖均匀</div>
+          <div class="p-foot">
+            <div class="p-price">¥98</div>
+            <button class="mini-add" aria-label="加入画袋"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 颜料的故事 ══════ -->
+<section class="story" id="story">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="n">03 —</div>
+      <h2>颜料的故事</h2>
+      <div class="aside">
+        A short history of colour ·<br>
+        每一种颜色都有出处<br>
+        档案编号 C-01 / C-02 / C-03
+      </div>
+    </div>
+
+    <div class="story-list">
+      <div class="story-item">
+        <div class="story-year">13<small>C-01 · Lazurite</small></div>
+        <div>
+          <h3>群青：<em>比黄金更贵的蓝</em></h3>
+          <p>
+            天然青金石只产于阿富汗巴达赫尚的山谷里。中世纪的商人把它辗转运到威尼斯，
+            一盎司蓝粉等价于一盎司黄金。画家与赞助人的合同里会单独写明：
+            圣母的袍子用多少群青，谁来付这笔钱。直到 1826 年合成方法出现，
+            这抹蓝才从祭坛走进了普通画家的调色板。
+          </p>
+        </div>
+        <div class="story-side">
+          <div class="story-chip"><span class="cs" style="background:linear-gradient(140deg,#4A7EA0,#3E6E8E)"></span>PB29 · 天然青金石</div>
+          <div class="story-chip"><span class="cs" style="background:linear-gradient(140deg,#7FA8C4,#5B8CB0)"></span>色相 · 深邃透亮</div>
+          <div class="story-chip"><span class="cs" style="background:linear-gradient(140deg,#B9D2E2,#8FB6CE)"></span>罩染 · 通透如玻璃</div>
+        </div>
+      </div>
+
+      <div class="story-item">
+        <div class="story-year">18<small>C-02 · Madder</small></div>
+        <div>
+          <h3>茜红：<em>从草根到画布的暖</em></h3>
+          <p>
+            茜草的根在东方被用来染布，在西方被画家慢慢研磨成深沉的红。
+            它透明、偏暖，罩染时像一层将熄的炭火。19 世纪的画家用它画晚霞的底层，
+            也画肖像脸颊下那一层不会说谎的血色。我们保留了传统水沉法制备，
+            让色粉细到可以透出画布的纹理。
+          </p>
+        </div>
+        <div class="story-side">
+          <div class="story-chip"><span class="cs" style="background:linear-gradient(140deg,#D2705A,#C4553B)"></span>PR83 · 茜草色淀</div>
+          <div class="story-chip"><span class="cs" style="background:linear-gradient(140deg,#E39A82,#D2705A)"></span>透明 · 罩染佳</div>
+          <div class="story-chip"><span class="cs" style="background:linear-gradient(140deg,#EFC0AE,#E39A82)"></span>耐光 · ASTM II</div>
+        </div>
+      </div>
+
+      <div class="story-item">
+        <div class="story-year">19<small>C-03 · Cadmium</small></div>
+        <div>
+          <h3>镉黄：<em>工业时代的第一缕正午</em></h3>
+          <p>
+            1817 年，镉被从锌矿的副产品中分离出来，随之而来的黄是前所未见的：
+            浓烈、结实、敢于直接覆盖。印象派画家需要它——
+            阳光本来就是固体的。镉黄几乎不透明，一笔下去就是一笔，
+            它让"画光"这件事第一次有了可靠的材料。
+          </p>
+        </div>
+        <div class="story-side">
+          <div class="story-chip"><span class="cs" style="background:linear-gradient(140deg,#F0C368,#E8B04B)"></span>PY35 · 硫化镉</div>
+          <div class="story-chip"><span class="cs" style="background:linear-gradient(140deg,#F6D98F,#F0C368)"></span>遮盖 · 强</div>
+          <div class="story-chip"><span class="cs" style="background:linear-gradient(140deg,#FAE9BD,#F6D98F)"></span>干燥 · 中速</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 工艺 ══════ -->
+<section class="craft" id="craft">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="n">04 —</div>
+      <h2>三道工序，<br>只做一管好颜料</h2>
+      <div class="aside">
+        How it's made ·<br>
+        苏州工坊 · 每周三装管<br>
+        批次可追溯
+      </div>
+    </div>
+    <div class="craft-grid">
+      <div class="craft-card">
+        <div class="num">I.</div>
+        <h4>研磨 · 三轮水磨</h4>
+        <p>色粉与调和油在花岗岩磨盘上往复研磨三轮，细度控制在 12 微米以下——足够细，才能让光穿过色层再反射回来。</p>
+        <div class="watermark">μ</div>
+      </div>
+      <div class="craft-card">
+        <div class="num">II.</div>
+        <h4>测试 · 氙灯老化</h4>
+        <p>每一批颜料抽样做 200 小时氙灯耐候测试，对照蓝羊毛标准分级。达不到 ASTM I 的颜色，我们宁可不上架。</p>
+        <div class="watermark">☀</div>
+      </div>
+      <div class="craft-card">
+        <div class="num">III.</div>
+        <h4>装管 · 逐支标注</h4>
+        <p>铝管手工灌装、封尾，逐支标注色相指数、研磨日期与批次号。你在管尾看到的编号，可以查到它被研磨的那个星期三。</p>
+        <div class="watermark">#</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 引言 ══════ -->
+<div class="quote">
+  <div class="wrap">
+    <span class="mark">“</span>
+    <blockquote>
+      Colour is my day-long obsession, joy and torment.
+    </blockquote>
+    <cite>Claude Monet · 1840 – 1926</cite>
+  </div>
+</div>
+
+<!-- ══════ 画室来信 ══════ -->
+<section class="letter">
+  <div class="wrap">
+    <div class="letter-card">
+      <div>
+        <h2>画室来信，<em>每月一封</em></h2>
+        <p>
+          新到颜料的试色卡、工坊的研磨记录、驻店画家的一封短信。
+          不推销，只谈颜色。随信附赠本月色卡（可撕下贴在调色板边）。
+        </p>
+        <form class="letter-form" id="letterForm" novalidate>
+          <input type="email" placeholder="你的邮箱地址" aria-label="邮箱地址" required>
+          <button class="btn-solid" type="submit">订阅</button>
+        </form>
+        <div class="letter-note" id="letterNote">已有 8,214 位画家订阅 · 随时可退订</div>
+      </div>
+      <div class="letter-visual" aria-hidden="true">
+        <div class="chip" data-c="PB29" style="background:linear-gradient(150deg,#4A7EA0,#3E6E8E)"></div>
+        <div class="chip" data-c="PR83" style="background:linear-gradient(150deg,#D2705A,#C4553B)"></div>
+        <div class="chip" data-c="PY35" style="background:linear-gradient(150deg,#F0C368,#E8B04B)"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 页脚 ══════ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div><span class="b-main">PIGMENT</span> <span class="b-script">supply</span></div>
+        <p>为每一克颜色负责。1987 年始于一间十二平米的画材铺，如今仍坚持手工研磨、小批量装管。</p>
+      </div>
+      <div class="foot-col">
+        <h5>商店</h5>
+        <a href="#shop">油画颜料</a>
+        <a href="#shop">水彩 & 水粉</a>
+        <a href="#shop">画笔 & 工具</a>
+        <a href="#shop">画布 & 纸本</a>
+        <a href="#shop">套装礼盒</a>
+      </div>
+      <div class="foot-col">
+        <h5>服务</h5>
+        <a href="#">配送与运费</a>
+        <a href="#">30 天退换</a>
+        <a href="#">批量采购</a>
+        <a href="#">颜料定制研磨</a>
+        <a href="#">常见问题</a>
+      </div>
+      <div class="foot-col">
+        <h5>关于</h5>
+        <a href="#story">颜料的故事</a>
+        <a href="#craft">工坊与工艺</a>
+        <a href="#">驻店画家计划</a>
+        <a href="#">画室来信</a>
+        <a href="#">联系我们</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 PIGMENT SUPPLY CO.</span>
+      <span class="sep"></span>
+      <span>沪 ICP 备 1987-0021 号</span>
+      <span class="sep"></span>
+      <span>苏 · 手工艺备案 3205</span>
+      <div class="right">
+        <span>微博</span>
+        <span>小红书</span>
+        <span>Instagram</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // 画袋数量
+  var count = 3;
+  var cartCount = document.getElementById('cartCount');
+  function bump() {
+    count += 1;
+    cartCount.textContent = count;
+    cartCount.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }],
+      { duration: 320, easing: 'cubic-bezier(.22,.8,.28,1)' }
+    );
+  }
+  document.querySelectorAll('.mini-add').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.stopPropagation(); bump(); });
+  });
+  document.getElementById('featureAdd').addEventListener('click', bump);
+
+  // 分类筛选
+  var grid = document.getElementById('prodGrid');
+  document.querySelector('.cat-strip .wrap').addEventListener('click', function (e) {
+    var btn = e.target.closest('.pill');
+    if (!btn) return;
+    document.querySelectorAll('.cat-strip .pill').forEach(function (p) { p.classList.remove('on'); });
+    btn.classList.add('on');
+    var cat = btn.dataset.cat;
+    grid.querySelectorAll('.prod').forEach(function (card) {
+      var show = cat === 'all' || card.dataset.cat === cat;
+      card.style.display = show ? '' : 'none';
+    });
+  });
+
+  // 锚点滚动
+  document.getElementById('shopBtn').addEventListener('click', function () {
+    document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('storyBtn').addEventListener('click', function () {
+    document.getElementById('story').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // 订阅表单
+  var form = document.getElementById('letterForm');
+  var note = document.getElementById('letterNote');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = form.querySelector('input');
+    if (!input.value || input.value.indexOf('@') < 0) {
+      note.textContent = '请填写有效的邮箱地址';
+      note.classList.remove('ok');
+      input.focus();
+      return;
+    }
+    note.textContent = '订阅成功 · 本月色卡将随信寄出';
+    note.classList.add('ok');
+    input.value = '';
+  });
+
+  // 颜料色斑视差（轻微）
+  var blobs = document.querySelectorAll('.blob');
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    blobs.forEach(function (b, i) {
+      b.style.transform = 'translateY(' + (y * (0.03 + i * 0.012) * -1) + 'px)';
+    });
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

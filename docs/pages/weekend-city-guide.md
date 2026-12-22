@@ -34,6 +34,9 @@ pageDetail:
   prev:
     text: YUZHEN 余真 时装设计师作品集
     link: /pages/yuzhen-atelier.html
+  next:
+    text: LULL 睡眠追踪应用
+    link: /pages/lull-sleep.html
 ---
 
 <PageDetail />

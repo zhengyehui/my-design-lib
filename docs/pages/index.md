@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 页面灵感画廊
-description: 253 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
+description: 255 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
 sidebar: false
 ---
 
@@ -2322,6 +2322,24 @@ const pages = [
     colors: ['#F4F1E8', '#1B2430', '#F2C53D'],
     rating: 9.4,
     description: '城市周末活动指南——新闻纸周报版式：双语巨型报头 Hero（SVG 票根/唱片/咖啡杯拼贴散布）+ 三日 Tab 切换日程（12 张票根卡：radial-gradient 打孔 + 虚线撕边 + 旋转印章 + hover 上浮微旋）+ 编辑精选大卡（荧光黄高亮句 + 现场手记引言）+ count-up 数据带（横条图 + 环形图）+ CSS Grid 抽象街区地图（hover 显示推荐）+ 吃喝三卡 + 编辑部私藏编号行 + 深色订阅带 + 期号徽章页脚，新闻纸米白 × 墨蓝黑 × 荧光黄周报美学',
+  },
+  {
+    id: 'lull-sleep',
+    title: 'LULL 睡眠追踪应用',
+    category: 'app',
+    tags: ['睡眠追踪', '暗色仪表盘', '星野微光', '声景助眠'],
+    colors: ['#0B0E20', '#8B93F7', '#7FD4C1'],
+    rating: 9.4,
+    description: '夜间睡眠追踪应用——夜航仪表盘：双层星野纹理 + 夜色渐晕 + 月相 chip + 发光 CTA，SVG 评分圆环（stroke-dashoffset 动画 + count-up）+ 四统计卡 + 睡眠阶段条 + hypnogram 阶梯图谱（渐变面积 + 四阶段色带）+ 周趋势条形图（目标虚线）+ 洞察列表 + 声景助眠卡片多选（发光选中态 + 波形条）+ 音量滑杆 + 睡前仪式清单 + 智能唤醒卡 + 设备状态栏，深空夜色 × 月光薰衣草 × 阶段语义色夜航美学',
+  },
+  {
+    id: 'pigment-supply',
+    title: 'PIGMENT SUPPLY 艺术家颜料与画材商店',
+    category: 'ecommerce',
+    tags: ['画材电商', '美术馆编辑风', '颜料色斑', 'Didone 衬线', '时间线'],
+    colors: ['#FBF4E6', '#1C2440', '#C4553B'],
+    rating: 9.5,
+    description: '美术画材电商——美术馆编辑风：mono 顶部信息条 + Didone 巨字 Hero（手写斜体 + 描边字 + 多层 radial-gradient 颜料色斑场 + 滚动视差）+ 分类 pill 筛选带 + 本周主打大卡（颜料管视觉 + PB29/ASTM 规格表 + 加购行）+ 8 款产品网格（色斑缩略图 + 颜料指数 + 画袋计数动画）+ 颜料的故事年份时间线（13/18/19 世纪 + 色卡 chips）+ 三道工序 Didone 数字卡 + 深藏青 Monet 引言带 + 画室来信订阅卡（即时校验）+ 四栏页脚，奶油纸底 × 深藏青 × 颜料五色美术馆美学',
   },
 ]
 
