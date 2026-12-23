@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 页面灵感画廊
-description: 255 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
+description: 256 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
 sidebar: false
 ---
 
@@ -2341,6 +2341,15 @@ const pages = [
     rating: 9.5,
     description: '美术画材电商——美术馆编辑风：mono 顶部信息条 + Didone 巨字 Hero（手写斜体 + 描边字 + 多层 radial-gradient 颜料色斑场 + 滚动视差）+ 分类 pill 筛选带 + 本周主打大卡（颜料管视觉 + PB29/ASTM 规格表 + 加购行）+ 8 款产品网格（色斑缩略图 + 颜料指数 + 画袋计数动画）+ 颜料的故事年份时间线（13/18/19 世纪 + 色卡 chips）+ 三道工序 Didone 数字卡 + 深藏青 Monet 引言带 + 画室来信订阅卡（即时校验）+ 四栏页脚，奶油纸底 × 深藏青 × 颜料五色美术馆美学',
   },
+  {
+    id: 'greenbar-budget',
+    title: 'GREENBAR 记账与预算应用',
+    category: 'app',
+    tags: ['记账预算', '信封预算法', '账本纸', '数据可视化', '等宽数字'],
+    colors: ['#E7EEDD', '#22271F', '#2F6B3E'],
+    rating: 9.4,
+    description: '个人记账与预算应用——会计绿格账本纸美学：mono 顶部流水条 + 绿格纸 Hero（Fraunces 900 巨字 + CSS 应用卡片 + count-up 统计条）+ 信封预算系统 5 卡（clip-path 信封盖 + 进度条 + 撕齿边）+ 账本视图交易表（装订打孔 + 红页边线 + 绿格斑马行 + 等宽金额 + 双线合计 + 签名行）+ 01-04 发丝分割功能特性 + 数据洞察（12 柱状图 + 双环形图 + 大数字 count-up）+ 三步收据卡时间线 + 深色引言带 + 票券式定价 3 档（撕票边 + 旋转印章）+ 收据式页脚（虚线 TOTAL + CSS 条形码），绿格纸 × 墨绿黑 × 账房绿账本美学',
+  },
 ]
 
 const categories = [
@@ -2398,12 +2407,12 @@ function getScoreColor(score) {
 
 <div class="gallery-page">
   <!-- SEO Meta -->
-content=\"My Design Lib 页面灵感画廊 — 255 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
+content=\"My Design Lib 页面灵感画廊 — 256 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
   <meta name="keywords" content="页面模板, 前端设计, SaaS模板, 作品集模板, 仪表盘模板, 电商模板, 404页面, 设计灵感">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="🎨 页面灵感画廊 — My Design Lib">
-    <meta property="og:description" content="255 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
+    <meta property="og:description" content="256 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
   <meta property="og:url" content="http://101.37.166.208:11930/pages/">
   <link rel="canonical" href="http://101.37.166.208:11930/pages/">
 
@@ -2412,7 +2421,7 @@ content=\"My Design Lib 页面灵感画廊 — 255 个完整页面设计展示�
     <h1>🎨 页面灵感画廊</h1>
     <p>完整的页面设计展示，点击即可预览实时效果，查看源码</p>
     <div class="hero-stats">
-      <span>📦 255 个完整页面</span>
+      <span>📦 256 个完整页面</span>
       <span>🏷️ 7 个分类</span>
       <span>🔄 每日自动更新</span>
     </div>

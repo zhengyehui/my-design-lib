@@ -34,6 +34,9 @@ pageDetail:
   prev:
     text: LULL 睡眠追踪应用
     link: /pages/lull-sleep.html
+  next:
+    text: GREENBAR 记账与预算应用
+    link: /pages/greenbar-budget.html
 ---
 
 <PageDetail />
