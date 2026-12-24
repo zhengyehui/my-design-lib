@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 页面灵感画廊
-description: 256 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
+description: 258 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
 sidebar: false
 ---
 
@@ -2350,6 +2350,24 @@ const pages = [
     rating: 9.4,
     description: '个人记账与预算应用——会计绿格账本纸美学：mono 顶部流水条 + 绿格纸 Hero（Fraunces 900 巨字 + CSS 应用卡片 + count-up 统计条）+ 信封预算系统 5 卡（clip-path 信封盖 + 进度条 + 撕齿边）+ 账本视图交易表（装订打孔 + 红页边线 + 绿格斑马行 + 等宽金额 + 双线合计 + 签名行）+ 01-04 发丝分割功能特性 + 数据洞察（12 柱状图 + 双环形图 + 大数字 count-up）+ 三步收据卡时间线 + 深色引言带 + 票券式定价 3 档（撕票边 + 旋转印章）+ 收据式页脚（虚线 TOTAL + CSS 条形码），绿格纸 × 墨绿黑 × 账房绿账本美学',
   },
+  {
+    id: 'renest-renovation',
+    title: 'RENEST 焕新家 旧房改造服务平台',
+    category: 'landing',
+    tags: ['家装服务', '暖色编辑风', '交互计算器', '对比表'],
+    colors: ['#F6F0E4', '#22382B', '#C4593A'],
+    rating: 9.3,
+    description: '旧房改造一站式服务平台——暖色编辑风（灵感来自 Dwell · Awwwards SOTD）：mono 流水条 + 毛玻璃导航 + 奶油纸 Hero（Fraunces 巨字 + 纯 CSS 房屋剖面插画（三角屋顶/烟囱冒烟/树木）+ 双浮动信息卡）+ 服务矩阵四卡 + Before/After 拖动滑块（clip-path 拖拽对比）+ 深松绿四步流程时间线（虚线连接 + 赭黄编号圆）+ 实时报价计算器（面积/房龄滑块 + chips 实时估价 + 分项拆解）+ 三方对比表（高亮列 + 悬浮徽章）+ 工长团队四卡（渐变色块 + 首字）+ 陶土红 count-up 数据带 + 案例画廊三卡 + 深色业主评价 + FAQ 手风琴 + 预约登记表单 + 巨型渐变字标页脚，奶油纸底 × 深松绿 × 陶土红家居温度美学',
+  },
+  {
+    id: 'city-ears-map',
+    title: 'CITY EARS 城市声音地图',
+    category: 'creative',
+    tags: ['声音地图', '互动体验', '变色Hero', '数据艺术'],
+    colors: ['#0D0F0C', '#EDFF4F', '#00C98D'],
+    rating: 9.4,
+    description: '城市声音田野录音档案——数据艺术体验（灵感来自 Fine Acts · Awwwards SOTD）：ON AIR 状态栏（REC 计时）+ 滚动变色巨型 Hero（描边/实心混排 + 均衡器动画 + SVG 旋转文字徽章）+ 四格数据条 + 交互式声音地图（网格底图 + 河流/道路 + 5 个脉冲热点点击切换详情面板 + CSS 频谱图重排）+ 分类筛选声音档案 9 卡（波形条 + popIn 交错动画）+ 酸黄声音漫步路线（5 停靠点虚线时间线）+ 三章滚动叙事（84 格热力网格 / 声波环脉冲 / SVG 描边曲线绘制）+ 手风琴 FAQ + 录音师卡 + 薄荷绿 Newsletter CTA（同心圆脉冲）+ 描边字标跑马灯页脚，近黑底 × 酸性黄 × 薄荷绿深夜数据天文台美学',
+  },
 ]
 
 const categories = [
@@ -2407,12 +2425,12 @@ function getScoreColor(score) {
 
 <div class="gallery-page">
   <!-- SEO Meta -->
-content=\"My Design Lib 页面灵感画廊 — 256 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
+content=\"My Design Lib 页面灵感画廊 — 258 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
   <meta name="keywords" content="页面模板, 前端设计, SaaS模板, 作品集模板, 仪表盘模板, 电商模板, 404页面, 设计灵感">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="🎨 页面灵感画廊 — My Design Lib">
-    <meta property="og:description" content="256 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
+    <meta property="og:description" content="258 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
   <meta property="og:url" content="http://101.37.166.208:11930/pages/">
   <link rel="canonical" href="http://101.37.166.208:11930/pages/">
 
@@ -2421,7 +2439,7 @@ content=\"My Design Lib 页面灵感画廊 — 256 个完整页面设计展示�
     <h1>🎨 页面灵感画廊</h1>
     <p>完整的页面设计展示，点击即可预览实时效果，查看源码</p>
     <div class="hero-stats">
-      <span>📦 256 个完整页面</span>
+      <span>📦 258 个完整页面</span>
       <span>🏷️ 7 个分类</span>
       <span>🔄 每日自动更新</span>
     </div>

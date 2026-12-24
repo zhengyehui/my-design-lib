@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITY EARS 城市声音地图 — 一座城市的 1,240 个声音切片</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/tokens/tokens.css">
+    <script>document.documentElement.classList.add('js')</script>
+    <style>
+        /* ============================================================
+           CITY EARS 城市声音地图
+           灵感来源：Fine Acts (fineacts.co, Awwwards SOTD) —
+           变色 Hero · 分类组合轮盘 · 筛选系统 · 滚动叙事 · 手风琴 · Newsletter
+           ============================================================ */
+        :root {
+            --night:      #0D0F0C;
+            --night-2:    #141712;
+            --night-3:    #1C2018;
+            --acid:       #EDFF4F;
+            --mint:       #00C98D;
+            --mint-deep:  #00A373;
+            --paper:      #F4F5EE;
+            --line:       rgba(244,245,238,0.14);
+            --line-strong:rgba(244,245,238,0.28);
+            --dim:        rgba(244,245,238,0.62);
+
+            --font-display: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+            --font-sans:    'Noto Sans SC', 'Space Grotesk', -apple-system, sans-serif;
+            --font-mono:    'JetBrains Mono', 'SF Mono', monospace;
+
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-sans);
+            background: var(--night);
+            color: var(--paper);
+            line-height: 1.75;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        ::selection { background: var(--acid); color: var(--night); }
+        .wrap { max-width: 1180px; margin: 0 auto; padding: 0 2rem; }
+
+        /* ── 顶栏 ON AIR ─────────────────────────────── */
+        .status-bar {
+            position: sticky; top: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.7rem 2rem;
+            background: rgba(13,15,12,0.88); backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.16em;
+        }
+        .onair { display: flex; align-items: center; gap: 0.6rem; color: var(--acid); }
+        .onair .rec {
+            width: 9px; height: 9px; border-radius: 50%; background: var(--acid);
+            animation: blink 1.4s ease-in-out infinite;
+        }
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.15; } }
+        .status-nav { display: flex; gap: 1.9rem; }
+        .status-nav a {
+            color: var(--dim); text-decoration: none;
+            transition: color 0.25s ease;
+        }
+        .status-nav a:hover { color: var(--acid); }
+        .status-clock { color: var(--dim); }
+
+        /* ── Hero（变色） ────────────────────────────── */
+        .hero {
+            position: relative;
+            min-height: 92vh;
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 6rem 0 4rem;
+            background: var(--night);
+            transition: background 0.25s linear;
+            overflow: hidden;
+        }
+        .hero-grain {
+            position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+            background-image: repeating-radial-gradient(circle at 17% 32%,
+                rgba(244,245,238,0.022) 0 1px, transparent 1px 3px);
+        }
+        .hero-kicker {
+            font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.32em;
+            color: var(--mint); text-transform: uppercase; margin-bottom: 1.8rem;
+            display: flex; align-items: center; gap: 1rem;
+        }
+        .hero-kicker::before { content: '['; color: var(--acid); }
+        .hero-kicker::after  { content: ']'; color: var(--acid); }
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(3.4rem, 11vw, 9.2rem);
+            line-height: 0.94; font-weight: 700; letter-spacing: -0.02em;
+            text-transform: uppercase;
+        }
+        .hero h1 .line2 {
+            display: block;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--acid);
+        }
+        .hero h1 .zh {
+            display: block; font-family: var(--font-sans); font-weight: 900;
+            font-size: clamp(1.6rem, 4.4vw, 3.4rem); letter-spacing: 0.22em;
+            color: var(--paper); margin-top: 1.2rem;
+        }
+        .hero-lower {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            gap: 3rem; margin-top: 3.2rem; flex-wrap: wrap;
+        }
+        .hero-desc { max-width: 30rem; color: var(--dim); font-size: 1.08rem; }
+        .hero-desc b { color: var(--acid); font-weight: 500; }
+        .hero-cta {
+            display: inline-flex; align-items: center; gap: 0.85rem;
+            background: var(--acid); color: var(--night);
+            padding: 1.15rem 2.35rem; border-radius: 999px;
+            font-family: var(--font-display); font-weight: 700; font-size: 1.02rem;
+            text-decoration: none; border: none; cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 12px 40px rgba(237,255,79,0.25);
+        }
+        .hero-cta:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 20px 56px rgba(237,255,79,0.4); }
+
+        /* 均衡器 */
+        .equalizer {
+            display: flex; align-items: flex-end; gap: 5px; height: 56px;
+            margin-top: 2.6rem;
+        }
+        .equalizer i {
+            width: 7px; border-radius: 3px; background: var(--mint);
+            animation: eq 1.15s ease-in-out infinite;
+        }
+        .equalizer i:nth-child(3n)  { background: var(--acid); }
+        .equalizer i:nth-child(4n)  { background: rgba(244,245,238,0.5); }
+        @keyframes eq {
+            0%, 100% { height: 12px; } 25% { height: 46px; }
+            50% { height: 22px; } 75% { height: 56px; }
+        }
+        .hero-badge {
+            position: absolute; top: 16%; right: 6%;
+            width: 148px; height: 148px;
+        }
+        .hero-badge svg { width: 100%; height: 100%; animation: spin 18s linear infinite; }
+        .hero-badge .center-dot {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            width: 52px; height: 52px; border-radius: 50%;
+            background: var(--mint); display: grid; place-items: center;
+            font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700;
+            color: var(--night); text-align: center; line-height: 1.25;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── 数据条 ───────────────────────────────────── */
+        .stat-strip {
+            border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+            background: var(--night-2);
+        }
+        .stat-strip .wrap {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            padding-top: 2.6rem; padding-bottom: 2.6rem;
+        }
+        .stat-cell {
+            padding: 0 1.6rem;
+            border-left: 1px solid var(--line);
+        }
+        .stat-cell:first-child { border-left: none; padding-left: 0; }
+        .stat-cell .v {
+            font-family: var(--font-display); font-size: 2.75rem; font-weight: 700;
+            line-height: 1; color: var(--acid);
+        }
+        .stat-cell .v small { font-size: 1.35rem; color: var(--mint); }
+        .stat-cell .k {
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.2em;
+            text-transform: uppercase; color: var(--dim); margin-top: 0.75rem;
+        }
+
+        /* ── 通用 section ─────────────────────────────── */
+        section { padding: 6rem 0; }
+        .sec-kicker {
+            font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.3em;
+            text-transform: uppercase; color: var(--mint); margin-bottom: 1.15rem;
+        }
+        h2.sec-title {
+            font-family: var(--font-display); font-weight: 700;
+            font-size: clamp(2.1rem, 5vw, 3.6rem); line-height: 1.12;
+            letter-spacing: -0.015em; text-transform: uppercase;
+        }
+        h2.sec-title .zh-sub {
+            display: block; font-family: var(--font-sans); font-weight: 900;
+            font-size: clamp(1.15rem, 2.4vw, 1.75rem); letter-spacing: 0.12em;
+            color: var(--mint); margin-top: 0.75rem; text-transform: none;
+        }
+        .sec-desc { max-width: 40rem; margin-top: 1.35rem; color: var(--dim); font-size: 1.03rem; }
+        .sec-head-row {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            gap: 2.5rem; margin-bottom: 3.2rem; flex-wrap: wrap;
+        }
+
+        /* ── 声音地图 ─────────────────────────────────── */
+        .map-section { background: var(--night-2); }
+        .map-layout {
+            display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 2.2rem;
+            align-items: stretch;
+        }
+        .map-board {
+            position: relative; border: 1px solid var(--line-strong);
+            border-radius: var(--radius-lg); overflow: hidden;
+            background:
+                linear-gradient(rgba(244,245,238,0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(244,245,238,0.035) 1px, transparent 1px),
+                var(--night-3);
+            background-size: 44px 44px, 44px 44px, auto;
+            min-height: 520px;
+        }
+        /* 河流 */
+        .map-river {
+            position: absolute; left: -4%; right: -4%; top: 46%;
+            height: 58px;
+            background: rgba(0,201,141,0.16);
+            transform: rotate(-7deg);
+            border-top: 1.5px solid rgba(0,201,141,0.4);
+            border-bottom: 1.5px solid rgba(0,201,141,0.4);
+        }
+        /* 主干道 */
+        .map-road {
+            position: absolute; background: rgba(244,245,238,0.1);
+        }
+        .map-road.r1 { left: 18%; top: 0; bottom: 0; width: 10px; transform: rotate(6deg); }
+        .map-road.r2 { left: 0; right: 0; top: 30%; height: 10px; transform: rotate(-3deg); }
+        .map-road.r3 { left: 62%; top: 0; bottom: 0; width: 8px; transform: rotate(-9deg); }
+        .map-road.r4 { left: 0; right: 0; top: 72%; height: 8px; transform: rotate(2deg); }
+        /* 街区块 */
+        .map-block {
+            position: absolute; border: 1px solid rgba(244,245,238,0.09);
+            border-radius: 4px; background: rgba(244,245,238,0.03);
+        }
+        .hotspot {
+            position: absolute; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+            background: none; border: none; color: var(--paper);
+            z-index: 3;
+        }
+        .hotspot .ring {
+            width: 44px; height: 44px; border-radius: 50%;
+            display: grid; place-items: center; position: relative;
+            background: rgba(13,15,12,0.85); border: 2px solid var(--mint);
+            transition: all 0.3s ease;
+        }
+        .hotspot .ring::after {
+            content: ''; position: absolute; inset: -8px; border-radius: 50%;
+            border: 1.5px solid var(--mint); opacity: 0;
+            animation: ping 2.6s ease-out infinite;
+        }
+        @keyframes ping {
+            0%   { transform: scale(0.7); opacity: 0.7; }
+            100% { transform: scale(1.7); opacity: 0; }
+        }
+        .hotspot .bars { display: flex; gap: 2.5px; align-items: flex-end; height: 16px; }
+        .hotspot .bars i {
+            width: 3px; background: var(--mint); border-radius: 2px;
+            animation: eq 1s ease-in-out infinite;
+        }
+        .hotspot .bars i:nth-child(2) { animation-delay: 0.18s; }
+        .hotspot .bars i:nth-child(3) { animation-delay: 0.36s; }
+        .hotspot .bars i:nth-child(4) { animation-delay: 0.54s; }
+        .hotspot .label {
+            font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.14em;
+            background: rgba(13,15,12,0.88); border: 1px solid var(--line);
+            padding: 0.22rem 0.62rem; border-radius: 999px; white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        .hotspot:hover .ring, .hotspot.active .ring {
+            border-color: var(--acid); background: var(--acid); transform: scale(1.12);
+        }
+        .hotspot:hover .bars i, .hotspot.active .bars i { background: var(--night); }
+        .hotspot:hover .label, .hotspot.active .label {
+            border-color: var(--acid); color: var(--acid);
+        }
+        .map-legend {
+            position: absolute; left: 1.35rem; bottom: 1.35rem;
+            font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em;
+            color: var(--dim); background: rgba(13,15,12,0.82);
+            border: 1px solid var(--line); border-radius: var(--radius-sm);
+            padding: 0.75rem 1.05rem; line-height: 2.1;
+        }
+        .map-legend .k { display: inline-block; width: 22px; color: var(--mint); }
+
+        /* 右侧声音详情 */
+        .sound-panel {
+            background: var(--night-3); border: 1px solid var(--line-strong);
+            border-radius: var(--radius-lg); padding: 2.1rem;
+            display: flex; flex-direction: column;
+        }
+        .sp-tag {
+            align-self: flex-start;
+            font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.22em;
+            text-transform: uppercase; padding: 0.35rem 0.95rem; border-radius: 999px;
+            background: rgba(0,201,141,0.14); color: var(--mint);
+            border: 1px solid rgba(0,201,141,0.35);
+        }
+        .sound-panel h3 {
+            font-family: var(--font-display); font-size: 1.72rem; font-weight: 700;
+            margin: 1.15rem 0 0.35rem;
+        }
+        .sp-loc {
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.18em;
+            color: var(--dim); text-transform: uppercase;
+        }
+        /* 频谱图 */
+        .spectrogram {
+            margin: 1.65rem 0; height: 108px; border-radius: var(--radius-md);
+            background: var(--night); border: 1px solid var(--line);
+            display: flex; align-items: flex-end; gap: 3px; padding: 0.85rem;
+            overflow: hidden;
+        }
+        .spectrogram i {
+            flex: 1; border-radius: 2px 2px 0 0;
+            background: linear-gradient(180deg, var(--acid), var(--mint-deep));
+            opacity: 0.9;
+        }
+        .sp-desc { color: var(--dim); font-size: 0.95rem; line-height: 1.85; }
+        .sp-meta {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;
+            margin: 1.65rem 0;
+        }
+        .sp-meta .cell {
+            border: 1px solid var(--line); border-radius: var(--radius-sm);
+            padding: 0.75rem 0.95rem;
+        }
+        .sp-meta .cell .kk {
+            font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.18em;
+            color: var(--dim); text-transform: uppercase;
+        }
+        .sp-meta .cell .vv {
+            font-family: var(--font-display); font-size: 1.12rem; font-weight: 600;
+            color: var(--acid); margin-top: 0.25rem;
+        }
+        .sp-play {
+            margin-top: auto;
+            display: flex; align-items: center; justify-content: center; gap: 0.85rem;
+            background: var(--acid); color: var(--night);
+            border: none; border-radius: 999px; padding: 1.05rem;
+            font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+            cursor: pointer; transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .sp-play:hover { transform: translateY(-3px); }
+        .sp-play .tri {
+            width: 0; height: 0;
+            border-left: 13px solid var(--night);
+            border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+        }
+
+        /* ── 分类筛选 + 声音档案 ───────────────────────── */
+        .filter-bar {
+            display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 2.8rem;
+        }
+        .f-chip {
+            font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 0.72rem 1.45rem; border-radius: 999px; cursor: pointer;
+            border: 1.5px solid var(--line-strong); background: transparent;
+            color: var(--dim); transition: all 0.25s ease;
+        }
+        .f-chip:hover { border-color: var(--acid); color: var(--acid); }
+        .f-chip.active {
+            background: var(--acid); border-color: var(--acid); color: var(--night);
+            font-weight: 700;
+        }
+        .f-chip .cnt { opacity: 0.55; margin-left: 0.45rem; font-size: 0.68rem; }
+
+        .archive-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.45rem;
+        }
+        .sound-card {
+            background: var(--night-2); border: 1px solid var(--line);
+            border-radius: var(--radius-md); overflow: hidden;
+            transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+            display: flex; flex-direction: column;
+        }
+        .sound-card:hover {
+            transform: translateY(-8px); border-color: var(--acid);
+            box-shadow: 0 24px 56px rgba(237,255,79,0.12);
+        }
+        .sound-card.hide { display: none; }
+        .sc-top {
+            position: relative; height: 148px; padding: 1.15rem;
+            display: flex; align-items: flex-end; gap: 2.5px;
+        }
+        .sc-top i {
+            flex: 1; border-radius: 2px 2px 0 0;
+            opacity: 0.85;
+            transition: height 0.4s ease;
+        }
+        .sound-card:hover .sc-top i { animation: eq 1.1s ease-in-out infinite; }
+        .sound-card:hover .sc-top i:nth-child(2n) { animation-delay: 0.2s; }
+        .sound-card:hover .sc-top i:nth-child(3n) { animation-delay: 0.45s; }
+        .sc-play {
+            position: absolute; top: 1rem; right: 1rem;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(13,15,12,0.85); border: 1.5px solid var(--line-strong);
+            display: grid; place-items: center;
+        }
+        .sc-play .tri {
+            width: 0; height: 0; margin-left: 3px;
+            border-left: 10px solid var(--paper);
+            border-top: 6px solid transparent; border-bottom: 6px solid transparent;
+        }
+        .sound-card:hover .sc-play { background: var(--acid); border-color: var(--acid); }
+        .sound-card:hover .sc-play .tri { border-left-color: var(--night); }
+        .sc-body { padding: 1.35rem 1.45rem 1.55rem; flex: 1; display: flex; flex-direction: column; }
+        .sc-tags { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+        .sc-tags span {
+            font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 0.22rem 0.68rem; border-radius: 999px;
+            border: 1px solid var(--line); color: var(--dim);
+        }
+        .sc-body h3 { font-family: var(--font-display); font-size: 1.18rem; font-weight: 600; }
+        .sc-body p { font-size: 0.875rem; color: var(--dim); margin-top: 0.55rem; line-height: 1.8; }
+        .sc-foot {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 1.25rem; padding-top: 1.05rem; border-top: 1px solid var(--line);
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em;
+            color: var(--dim);
+        }
+        .sc-foot .dur { color: var(--acid); }
+
+        /* ── 声音漫步路线 ─────────────────────────────── */
+        .walk-section {
+            background: var(--acid); color: var(--night);
+        }
+        .walk-section .sec-kicker { color: rgba(13,15,12,0.65); }
+        .walk-section .sec-title { color: var(--night); }
+        .walk-section .sec-title .zh-sub { color: rgba(13,15,12,0.72); }
+        .walk-section .sec-desc { color: rgba(13,15,12,0.72); }
+        .walk-route {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.15rem;
+            margin-top: 3.2rem; position: relative;
+        }
+        .walk-route::before {
+            content: ''; position: absolute; top: 27px; left: 8%; right: 8%;
+            height: 3px;
+            background: repeating-linear-gradient(90deg,
+                var(--night) 0 12px, transparent 12px 24px);
+            opacity: 0.35;
+        }
+        .stop { position: relative; z-index: 1; }
+        .stop .num {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: var(--night); color: var(--acid);
+            display: grid; place-items: center;
+            font-family: var(--font-display); font-weight: 700; font-size: 1.25rem;
+            margin-bottom: 1.25rem;
+            border: 4px solid var(--acid);
+        }
+        .stop h3 { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; }
+        .stop .sub {
+            font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.16em;
+            text-transform: uppercase; color: rgba(13,15,12,0.6); margin: 0.35rem 0 0.65rem;
+        }
+        .stop p { font-size: 0.86rem; color: rgba(13,15,12,0.75); line-height: 1.75; }
+        .walk-note {
+            margin-top: 3.2rem; display: flex; align-items: center; gap: 1.6rem;
+            background: var(--night); color: var(--paper);
+            border-radius: var(--radius-lg); padding: 1.65rem 2.15rem; flex-wrap: wrap;
+        }
+        .walk-note .big {
+            font-family: var(--font-display); font-size: 2.35rem; font-weight: 700;
+            color: var(--acid); line-height: 1;
+        }
+        .walk-note p { font-size: 0.95rem; color: var(--dim); flex: 1; min-width: 240px; }
+
+        /* ── 滚动叙事（三章） ─────────────────────────── */
+        .chapters { background: var(--night); }
+        .chapter {
+            display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 3.5rem;
+            align-items: center;
+            padding: 4.2rem 0; border-bottom: 1px solid var(--line);
+        }
+        .chapter:last-child { border-bottom: none; }
+        .chapter.flip .ch-visual { order: -1; }
+        .ch-no {
+            font-family: var(--font-display); font-size: 5.2rem; font-weight: 700;
+            line-height: 1; color: transparent;
+            -webkit-text-stroke: 2px var(--mint);
+        }
+        .chapter h3 {
+            font-family: var(--font-display); font-size: 2.05rem; font-weight: 700;
+            line-height: 1.25; margin: 1.05rem 0 1.15rem;
+        }
+        .chapter h3 .hl { color: var(--acid); }
+        .chapter p { color: var(--dim); font-size: 1.02rem; }
+        .ch-visual {
+            border-radius: var(--radius-lg); border: 1px solid var(--line-strong);
+            min-height: 320px; position: relative; overflow: hidden;
+            background: var(--night-2);
+        }
+        /* 可视化 A：时间热力 */
+        .heat-grid {
+            position: absolute; inset: 24px;
+            display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px;
+        }
+        .heat-grid i { border-radius: 3px; }
+        /* 可视化 B：声波环 */
+        .wave-rings {
+            position: absolute; inset: 0; display: grid; place-items: center;
+        }
+        .wave-rings .r {
+            position: absolute; border-radius: 50%;
+            border: 1.5px solid rgba(0,201,141,0.5);
+            animation: ringPulse 3.2s ease-out infinite;
+        }
+        @keyframes ringPulse {
+            0%   { transform: scale(0.35); opacity: 0.9; }
+            100% { transform: scale(1.25); opacity: 0; }
+        }
+        /* 可视化 C：分贝曲线 */
+        .db-curve { position: absolute; inset: 0; padding: 30px; }
+        .db-curve svg { width: 100%; height: 100%; overflow: visible; }
+        .db-curve .dash {
+            stroke-dasharray: 1400; stroke-dashoffset: 1400;
+            animation: draw 2.6s ease forwards;
+        }
+        @keyframes draw { to { stroke-dashoffset: 0; } }
+
+        /* ── 手风琴（关于田野录音） ───────────────────── */
+        .qa-section { background: var(--night-2); }
+        .qa-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 3.5rem; align-items: start; }
+        .acc-item {
+            border-top: 1px solid var(--line-strong);
+        }
+        .acc-item:last-child { border-bottom: 1px solid var(--line-strong); }
+        .acc-head {
+            width: 100%; background: none; border: none; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; gap: 1.5rem;
+            padding: 1.55rem 0.25rem;
+            color: var(--paper); text-align: left;
+            font-family: var(--font-sans); font-size: 1.12rem; font-weight: 700;
+            transition: color 0.25s ease;
+        }
+        .acc-head:hover { color: var(--acid); }
+        .acc-head .plus {
+            width: 30px; height: 30px; border: 1.5px solid var(--line-strong);
+            border-radius: 50%; position: relative; flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .acc-head .plus::before, .acc-head .plus::after {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 11px; height: 2px; background: currentColor;
+            transform: translate(-50%,-50%);
+        }
+        .acc-head .plus::after { transform: translate(-50%,-50%) rotate(90deg); transition: transform 0.3s ease; }
+        .acc-item.open .acc-head { color: var(--acid); }
+        .acc-item.open .plus { border-color: var(--acid); background: var(--acid); color: var(--night); }
+        .acc-item.open .plus::after { transform: translate(-50%,-50%) rotate(0deg); }
+        .acc-body {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.45s ease, padding 0.45s ease;
+        }
+        .acc-body p {
+            padding: 0 0.25rem 1.75rem; color: var(--dim); font-size: 0.98rem; line-height: 1.95;
+        }
+
+        /* ── 录音师 ───────────────────────────────────── */
+        .recorder-row {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem;
+            margin-top: 3.4rem;
+        }
+        .recorder {
+            border: 1px solid var(--line); border-radius: var(--radius-md);
+            padding: 1.65rem; transition: all 0.3s ease;
+        }
+        .recorder:hover { border-color: var(--mint); transform: translateY(-6px); }
+        .recorder .glyph {
+            width: 46px; height: 46px; border-radius: 12px;
+            display: grid; place-items: center;
+            font-family: var(--font-display); font-weight: 700; font-size: 1.15rem;
+            background: rgba(0,201,141,0.12); color: var(--mint);
+            margin-bottom: 1.05rem;
+        }
+        .recorder h4 { font-family: var(--font-display); font-size: 1.08rem; }
+        .recorder .role {
+            font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.18em;
+            text-transform: uppercase; color: var(--dim); margin: 0.35rem 0 0.75rem;
+        }
+        .recorder p { font-size: 0.855rem; color: var(--dim); line-height: 1.8; }
+
+        /* ── Newsletter CTA ───────────────────────────── */
+        .news {
+            background: var(--mint); color: var(--night);
+            padding: 5.6rem 0;
+        }
+        .news-inner {
+            display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3.2rem; align-items: center;
+        }
+        .news .sec-kicker { color: rgba(13,15,12,0.62); }
+        .news h2 {
+            font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.9rem);
+            font-weight: 700; line-height: 1.08; text-transform: uppercase;
+        }
+        .news p { margin-top: 1.15rem; color: rgba(13,15,12,0.72); font-size: 1.05rem; max-width: 32rem; }
+        .news-form {
+            display: flex; gap: 0.75rem; flex-wrap: wrap;
+        }
+        .news-form input {
+            flex: 1; min-width: 220px;
+            padding: 1.15rem 1.45rem; border-radius: 999px;
+            border: 2px solid rgba(13,15,12,0.35); background: rgba(244,245,238,0.65);
+            font-family: var(--font-sans); font-size: 1rem; color: var(--night);
+            outline: none;
+        }
+        .news-form input:focus { border-color: var(--night); background: var(--paper); }
+        .news-form button {
+            padding: 1.15rem 2.35rem; border-radius: 999px;
+            background: var(--night); color: var(--acid);
+            border: none; cursor: pointer;
+            font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+            transition: transform 0.25s ease;
+        }
+        .news-form button:hover { transform: translateY(-3px); }
+        .news-fine {
+            margin-top: 1.15rem; font-family: var(--font-mono);
+            font-size: 0.72rem; letter-spacing: 0.12em; color: rgba(13,15,12,0.55);
+        }
+        .news-visual {
+            position: relative; height: 320px;
+        }
+        .news-visual .disc {
+            position: absolute; border-radius: 50%; border: 2px solid rgba(13,15,12,0.3);
+        }
+        .news-visual .disc.d1 { inset: 0; animation: ringPulse 4s ease-out infinite; }
+        .news-visual .disc.d2 { inset: 44px;  animation: ringPulse 4s ease-out infinite 1.2s; }
+        .news-visual .disc.d3 { inset: 88px;  animation: ringPulse 4s ease-out infinite 2.4s; }
+        .news-visual .core {
+            position: absolute; inset: 118px; border-radius: 50%;
+            background: var(--night); display: grid; place-items: center;
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.22em;
+            color: var(--acid);
+        }
+
+        /* ── 页脚 ─────────────────────────────────────── */
+        footer { background: var(--night); border-top: 1px solid var(--line); overflow: hidden; }
+        .foot-marquee {
+            padding: 2.2rem 0 1.6rem; white-space: nowrap; overflow: hidden;
+        }
+        .fm-track { display: inline-block; animation: tick 26s linear infinite; }
+        .fm-track span {
+            font-family: var(--font-display); font-weight: 700;
+            font-size: clamp(2.2rem, 6vw, 4.6rem); text-transform: uppercase;
+            color: transparent; -webkit-text-stroke: 1.5px rgba(244,245,238,0.28);
+            margin-right: 3.2rem;
+        }
+        .fm-track span.solid { color: var(--acid); -webkit-text-stroke: 0; }
+        @keyframes tick { to { transform: translateX(-50%); } }
+        .foot-grid {
+            display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2.4rem;
+            padding: 2.6rem 0 3rem; border-top: 1px solid var(--line);
+        }
+        .foot-brand .b-mark {
+            font-family: var(--font-display); font-size: 1.45rem; font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .foot-brand .b-mark span { color: var(--acid); }
+        .foot-brand p { margin-top: 1.05rem; color: var(--dim); font-size: 0.92rem; max-width: 21rem; line-height: 1.9; }
+        .foot-col h5 {
+            font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.24em;
+            text-transform: uppercase; color: var(--mint); margin-bottom: 1.15rem;
+        }
+        .foot-col a {
+            display: block; color: var(--dim); text-decoration: none;
+            font-size: 0.92rem; margin-bottom: 0.7rem; transition: color 0.25s ease;
+        }
+        .foot-col a:hover { color: var(--acid); }
+        .foot-legal {
+            display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+            padding: 1.55rem 0 2.2rem;
+            font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.14em;
+            color: rgba(244,245,238,0.4);
+        }
+
+        /* ── 滚动渐入（html.js 守卫，默认可见） ──────── */
+        .reveal { transition: opacity 0.85s ease, transform 0.85s ease; }
+        html.js .reveal:not(.in) { opacity: 0; transform: translateY(36px); }
+        .reveal.in { opacity: 1; transform: none; }
+
+        /* ── 响应式 ───────────────────────────────────── */
+        @media (max-width: 1020px) {
+            .map-layout, .qa-grid, .news-inner { grid-template-columns: 1fr; }
+            .archive-grid { grid-template-columns: repeat(2, 1fr); }
+            .walk-route { grid-template-columns: repeat(2, 1fr); }
+            .walk-route::before { display: none; }
+            .chapter { grid-template-columns: 1fr; }
+            .chapter.flip .ch-visual { order: 0; }
+            .recorder-row { grid-template-columns: repeat(2, 1fr); }
+            .stat-strip .wrap { grid-template-columns: repeat(2, 1fr); gap: 1.6rem 0; }
+            .foot-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 640px) {
+            .status-nav { display: none; }
+            .archive-grid, .recorder-row, .walk-route { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 3.1rem; }
+            .hero-badge { display: none; }
+            .map-board { min-height: 420px; }
+            .stat-strip .wrap { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 状态栏 -->
+    <div class="status-bar">
+        <div class="onair"><span class="rec"></span> ON AIR · 城市声景采录中</div>
+        <nav class="status-nav">
+            <a href="#map">声音地图</a>
+            <a href="#archive">声音档案</a>
+            <a href="#walk">声音漫步</a>
+            <a href="#story">采录手记</a>
+            <a href="#subscribe">订阅</a>
+        </nav>
+        <div class="status-clock" id="clock">REC · 00:00:00</div>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero" id="hero">
+        <div class="hero-grain"></div>
+        <div class="wrap">
+            <div class="hero-kicker">FIELD RECORDING PROJECT · SINCE 2019</div>
+            <h1>
+                CITY
+                <span class="line2">EARS</span>
+                <span class="zh">城市声音地图</span>
+            </h1>
+
+            <div class="hero-lower">
+                <div>
+                    <p class="hero-desc">
+                        7 年，42 位录音师，走遍 11 个城区的街巷与河岸，
+                        采录下这座城市的 <b>1,240 个声音切片</b>——
+                        早市的叫卖、末班地铁的风、雨落在不同屋顶上的 27 种差别。
+                        这是一份送给城市的<b>听觉档案</b>。
+                    </p>
+                    <div class="equalizer" aria-hidden="true">
+                        <i style="height:18px"></i><i style="height:42px"></i><i style="height:26px"></i>
+                        <i style="height:52px"></i><i style="height:16px"></i><i style="height:38px"></i>
+                        <i style="height:56px"></i><i style="height:22px"></i><i style="height:44px"></i>
+                        <i style="height:30px"></i><i style="height:50px"></i><i style="height:14px"></i>
+                        <i style="height:36px"></i><i style="height:24px"></i><i style="height:48px"></i>
+                        <i style="height:20px"></i><i style="height:40px"></i><i style="height:28px"></i>
+                    </div>
+                    <a class="hero-cta" href="#map">进入声音地图 <span style="font-family:var(--font-mono)">↓</span></a>
+                </div>
+                <div class="hero-badge">
+                    <svg viewBox="0 0 100 100">
+                        <defs>
+                            <path id="circlePath" d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"/>
+                        </defs>
+                        <text fill="#EDFF4F" font-size="8.4" font-family="JetBrains Mono, monospace" letter-spacing="2.4">
+                            <textPath href="#circlePath">LISTEN SLOWLY · 慢慢听 · LISTEN SLOWLY · 慢慢听 ·</textPath>
+                        </text>
+                    </svg>
+                    <div class="center-dot">1,240<br>SOUNDS</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 数据条 -->
+    <div class="stat-strip">
+        <div class="wrap">
+            <div class="stat-cell">
+                <div class="v" data-count="1240">0</div>
+                <div class="k">声音切片 / Sound Clips</div>
+            </div>
+            <div class="stat-cell">
+                <div class="v" data-count="42">0<small> 位</small></div>
+                <div class="k">志愿录音师 / Recorders</div>
+            </div>
+            <div class="stat-cell">
+                <div class="v" data-count="11">0<small> 区</small></div>
+                <div class="k">覆盖城区 / Districts</div>
+            </div>
+            <div class="stat-cell">
+                <div class="v" data-count="876">0<small> h</small></div>
+                <div class="k">原始素材时长 / Raw Audio</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 声音地图 -->
+    <section class="map-section" id="map">
+        <div class="wrap">
+            <div class="sec-head-row">
+                <div>
+                    <div class="sec-kicker">01 / INTERACTIVE MAP</div>
+                    <h2 class="sec-title">SOUND MAP<span class="zh-sub">点击地图上的声源，听见那个角落</span></h2>
+                </div>
+                <p class="sec-desc" style="margin-bottom:0.5rem;">
+                    每个发光的声源都是一个真实采录点。数据每周更新，
+                    所有录音以 48kHz / 24bit 无损归档。
+                </p>
+            </div>
+
+            <div class="map-layout">
+                <!-- 地图 -->
+                <div class="map-board" id="mapBoard">
+                    <div class="map-river"></div>
+                    <div class="map-road r1"></div>
+                    <div class="map-road r2"></div>
+                    <div class="map-road r3"></div>
+                    <div class="map-road r4"></div>
+                    <div class="map-block" style="left:24%; top:12%; width:22%; height:14%;"></div>
+                    <div class="map-block" style="left:40%; top:36%; width:16%; height:12%;"></div>
+                    <div class="map-block" style="left:8%;  top:58%; width:20%; height:16%;"></div>
+                    <div class="map-block" style="left:70%; top:18%; width:18%; height:18%;"></div>
+                    <div class="map-block" style="left:66%; top:64%; width:22%; height:12%;"></div>
+
+                    <!-- 热点 -->
+                    <button class="hotspot active" data-sound="market" style="left:20%; top:38%;">
+                        <span class="ring"><span class="bars"><i></i><i></i><i></i><i></i></span></span>
+                        <span class="label">早市 · 05:40</span>
+                    </button>
+                    <button class="hotspot" data-sound="metro" style="left:56%; top:22%;">
+                        <span class="ring"><span class="bars"><i></i><i></i><i></i><i></i></span></span>
+                        <span class="label">末班地铁 · 23:48</span>
+                    </button>
+                    <button class="hotspot" data-sound="river" style="left:44%; top:62%;">
+                        <span class="ring"><span class="bars"><i></i><i></i><i></i><i></i></span></span>
+                        <span class="label">河岸 · 19:05</span>
+                    </button>
+                    <button class="hotspot" data-sound="school" style="left:76%; top:46%;">
+                        <span class="ring"><span class="bars"><i></i><i></i><i></i><i></i></span></span>
+                        <span class="label">放学 · 16:20</span>
+                    </button>
+                    <button class="hotspot" data-sound="night" style="left:14%; top:72%;">
+                        <span class="ring"><span class="bars"><i></i><i></i><i></i><i></i></span></span>
+                        <span class="label">深夜修理铺 · 01:30</span>
+                    </button>
+
+                    <div class="map-legend">
+                        <div><span class="k">●</span> 采录点（点击试听）</div>
+                        <div><span class="k">≈</span> 城市河道</div>
+                        <div><span class="k">▬</span> 主干道声影区</div>
+                    </div>
+                </div>
+
+                <!-- 详情面板 -->
+                <aside class="sound-panel">
+                    <div class="sp-tag" id="spTag">MARKET · 市井</div>
+                    <h3 id="spTitle">清晨五点四十的早市</h3>
+                    <div class="sp-loc" id="spLoc">虹口区 · 提篮桥 · 2026-11-08</div>
+
+                    <div class="spectrogram" id="spSpec">
+                        <i style="height:22%"></i><i style="height:58%"></i><i style="height:84%"></i>
+                        <i style="height:46%"></i><i style="height:92%"></i><i style="height:64%"></i>
+                        <i style="height:38%"></i><i style="height:76%"></i><i style="height:52%"></i>
+                        <i style="height:88%"></i><i style="height:34%"></i><i style="height:70%"></i>
+                        <i style="height:46%"></i><i style="height:94%"></i><i style="height:56%"></i>
+                        <i style="height:30%"></i><i style="height:66%"></i><i style="height:44%"></i>
+                        <i style="height:80%"></i><i style="height:26%"></i>
+                    </div>
+
+                    <p class="sp-desc" id="spDesc">
+                        塑料布掀开的哗啦声是第一声。接着是刀落在案板上、
+                        十六种方言的讨价还价、活鱼打挺的水花——
+                        这是一个城市在醒来之前，先清了清嗓子。
+                    </p>
+
+                    <div class="sp-meta">
+                        <div class="cell"><div class="kk">时长</div><div class="vv" id="spDur">04:12</div></div>
+                        <div class="cell"><div class="kk">峰值</div><div class="vv" id="spDb">72 dB</div></div>
+                        <div class="cell"><div class="kk">天气</div><div class="vv" id="spWeather">晴 · 9℃</div></div>
+                        <div class="cell"><div class="kk">设备</div><div class="vv" id="spGear">DPA 4060</div></div>
+                    </div>
+
+                    <button class="sp-play" id="spPlayBtn"><span class="tri"></span> 播放这段声音（模拟）</button>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- 声音档案 -->
+    <section id="archive">
+        <div class="wrap">
+            <div class="sec-head-row">
+                <div>
+                    <div class="sec-kicker">02 / THE ARCHIVE</div>
+                    <h2 class="sec-title">SOUND ARCHIVE<span class="zh-sub">按声源类型，筛选 1,240 个切片中的一部分</span></h2>
+                </div>
+            </div>
+
+            <!-- 分类筛选 -->
+            <div class="filter-bar" id="filterBar">
+                <button class="f-chip active" data-filter="all">全部 <span class="cnt">09</span></button>
+                <button class="f-chip" data-filter="market">市井 <span class="cnt">02</span></button>
+                <button class="f-chip" data-filter="transit">交通 <span class="cnt">02</span></button>
+                <button class="f-chip" data-filter="nature">自然 <span class="cnt">02</span></button>
+                <button class="f-chip" data-filter="human">人声 <span class="cnt">02</span></button>
+                <button class="f-chip" data-filter="night">夜间 <span class="cnt">01</span></button>
+            </div>
+
+            <div class="archive-grid" id="archiveGrid">
+                <!-- 卡片 1 -->
+                <article class="sound-card" data-cat="market">
+                    <div class="sc-top" style="background:linear-gradient(160deg,#1E2A18,#0D0F0C);">
+                        <i style="height:34%"></i><i style="height:72%"></i><i style="height:48%"></i>
+                        <i style="height:88%"></i><i style="height:56%"></i><i style="height:92%"></i>
+                        <i style="height:40%"></i><i style="height:78%"></i><i style="height:62%"></i>
+                        <i style="height:30%"></i><i style="height:84%"></i><i style="height:52%"></i>
+                        <div class="sc-play"><span class="tri"></span></div>
+                    </div>
+                    <div class="sc-body">
+                        <div class="sc-tags"><span>市井</span><span>清晨</span><span>虹口</span></div>
+                        <h3>早市开市的第一分钟</h3>
+                        <p>塑料布、刀案、十六种方言的还价，城市的清晨清嗓子。</p>
+                        <div class="sc-foot"><span>2026-11-08</span><span class="dur">04:12</span></div>
+                    </div>
+                </article>
+
+                <!-- 卡片 2 -->
+                <article class="sound-card" data-cat="transit">
+                    <div class="sc-top" style="background:linear-gradient(160deg,#101F26,#0D0F0C);">
+                        <i style="height:64%"></i><i style="height:42%"></i><i style="height:90%"></i>
+                        <i style="height:54%"></i><i style="height:36%"></i><i style="height:82%"></i>
+                        <i style="height:60%"></i><i style="height:94%"></i><i style="height:44%"></i>
+                        <i style="height:70%"></i><i style="height:28%"></i><i style="height:76%"></i>
+                        <div class="sc-play"><span class="tri"></span></div>
+                    </div>
+                    <div class="sc-body">
+                        <div class="sc-tags"><span>交通</span><span>深夜</span><span>徐汇</span></div>
+                        <h3>末班地铁的穿堂风</h3>
+                        <p>23:48，隧道里空气被挤压的低频震动，混着一句报站广播。</p>
+                        <div class="sc-foot"><span>2026-10-30</span><span class="dur">02:47</span></div>
+                    </div>
+                </article>
+
+                <!-- 卡片 3 -->
+                <article class="sound-card" data-cat="nature">
+                    <div class="sc-top" style="background:linear-gradient(160deg,#152A1E,#0D0F0C);">
+                        <i style="height:26%"></i><i style="height:68%"></i><i style="height:44%"></i>
+                        <i style="height:86%"></i><i style="height:32%"></i><i style="height:74%"></i>
+                        <i style="height:50%"></i><i style="height:92%"></i><i style="height:38%"></i>
+                        <i style="height:64%"></i><i style="height:56%"></i><i style="height:22%"></i>
+                        <div class="sc-play"><span class="tri"></span></div>
+                    </div>
+                    <div class="sc-body">
+                        <div class="sc-tags"><span>自然</span><span>雨天</span><span>长宁</span></div>
+                        <h3>雨落在 27 种屋顶上</h3>
+                        <p>铁皮雨棚、瓦片、香樟叶、空调外机——同一场雨的 27 个声部。</p>
+                        <div class="sc-foot"><span>2026-09-14</span><span class="dur">06:33</span></div>
+                    </div>
+                </article>
+
+                <!-- 卡片 4 -->
+                <article class="sound-card" data-cat="human">
+                    <div class="sc-top" style="background:linear-gradient(160deg,#2A2113,#0D0F0C);">
+                        <i style="height:48%"></i><i style="height:86%"></i><i style="height:34%"></i>
+                        <i style="height:72%"></i><i style="height:56%"></i><i style="height:94%"></i>
+                        <i style="height:28%"></i><i style="height:66%"></i><i style="height:80%"></i>
+                        <i style="height:42%"></i><i style="height:58%"></i><i style="height:36%"></i>
+                        <div class="sc-play"><span class="tri"></span></div>
+                    </div>
+                    <div class="sc-body">
+                        <div class="sc-tags"><span>人声</span><span>午后</span><span>黄浦</span></div>
+                        <h3>理发店里的三场对话</h3>
+                        <p>剪刀的节奏打底，三位顾客把这一周的事，慢慢讲完。</p>
+                        <div class="sc-foot"><span>2026-08-22</span><span class="dur">05:08</span></div>
+                    </div>
+                </article>
+
+                <!-- 卡片 5 -->
+                <article class="sound-card" data-cat="night">
+                    <div class="sc-top" style="background:linear-gradient(160deg,#1B1428,#0D0F0C);">
+                        <i style="height:22%"></i><i style="height:44%"></i><i style="height:30%"></i>
+                        <i style="height:62%"></i><i style="height:48%"></i><i style="height:34%"></i>
+                        <i style="height:58%"></i><i style="height:26%"></i><i style="height:70%"></i>
+                        <i style="height:40%"></i><i style="height:52%"></i><i style="height:18%"></i>
+                        <div class="sc-play"><span class="tri"></span></div>
+                    </div>
+                    <div class="sc-body">
+                        <div class="sc-tags"><span>夜间</span><span>凌晨</span><span>普陀</span></div>
+                        <h3>深夜修理铺的螺丝刀</h3>
+                        <p>凌晨一点半，整条街都睡了，只有这间铺子还亮着灯。</p>
+                        <div class="sc-foot"><span>2026-11-19</span><span class="dur">03:41</span></div>
+                    </div>
+                </article>
+
+                <!-- 卡片 6 -->
+                <article class="sound-card" data-cat="transit">
+                    <div class="sc-top" style="background:linear-gradient(160deg,#132222,#0D0F0C);">
+                        <i style="height:56%"></i><i style="height:38%"></i><i style="height:80%"></i>
+                        <i style="height:64%"></i><i style="height:46%"></i><i style="height:88%"></i>
+                        <i style="height:30%"></i><i style="height:72%"></i><i style="height:54%"></i>
+                        <i style="height:96%"></i><i style="height:42%"></i><i style="height:60%"></i>
+                        <div class="sc-play"><span class="tri"></span></div>
+                    </div>
+                    <div class="sc-body">
+                        <div class="sc-tags"><span>交通</span><span>黄昏</span><span>杨浦</span></div>
+                        <h3>轮渡汽笛与自行车铃</h3>
+                        <p>渡口的三层声音：江水打船、汽笛、下船的人流与车铃。</p>
+                        <div class="sc-foot"><span>2026-10-05</span><span class="dur">04:56</span></div>
+                    </div>
+                </article>
+
+                <!-- 卡片 7 -->
+                <article class="sound-card" data-cat="nature">
+                    <div class="sc-top" style="background:linear-gradient(160deg,#18261A,#0D0F0C);">
+                        <i style="height:30%"></i><i style="height:60%"></i><i style="height:42%"></i>
+                        <i style="height:84%"></i><i style="height:26%"></i><i style="height:68%"></i>
+                        <i style="height:50%"></i><i style="height:76%"></i><i style="height:34%"></i>
+                        <i style="height:58%"></i><i style="height:46%"></i><i style="height:20%"></i>
+                        <div class="sc-play"><span class="tri"></span></div>
+                    </div>
+                    <div class="sc-body">
+                        <div class="sc-tags"><span>自然</span><span>清晨</span><span>闵行</span></div>
+                        <h3>公园里的六种鸟鸣</h3>
+                        <p>白头鹎领唱，麻雀合唱，远处晨练的收音机做背景音。</p>
+                        <div class="sc-foot"><span>2026-04-12</span><span class="dur">07:15</span></div>
+                    </div>
+                </article>
+
+                <!-- 卡片 8 -->
+                <article class="sound-card" data-cat="market">
+                    <div class="sc-top" style="background:linear-gradient(160deg,#2A1E15,#0D0F0C);">
+                        <i style="height:70%"></i><i style="height:52%"></i><i style="height:92%"></i>
+                        <i style="height:36%"></i><i style="height:80%"></i><i style="height:58%"></i>
+                        <i style="height:24%"></i><i style="height:66%"></i><i style="height:88%"></i>
+                        <i style="height:44%"></i><i style="height:74%"></i><i style="height:32%"></i>
+                        <div class="sc-play"><span class="tri"></span></div>
+                    </div>
+                    <div class="sc-body">
+                        <div class="sc-tags"><span>市井</span><span>正午</span><span>静安</span></div>
+                        <h3>写字楼下的午市排档</h3>
+                        <p>炒锅颠勺、扫码提示音、"打包还是堂食"——十二点的合奏。</p>
+                        <div class="sc-foot"><span>2026-11-02</span><span class="dur">03:20</span></div>
+                    </div>
+                </article>
+
+                <!-- 卡片 9 -->
+                <article class="sound-card" data-cat="human">
+                    <div class="sc-top" style="background:linear-gradient(160deg,#22182A,#0D0F0C);">
+                        <i style="height:40%"></i><i style="height:78%"></i><i style="height:28%"></i>
+                        <i style="height:64%"></i><i style="height:90%"></i><i style="height:48%"></i>
+                        <i style="height:34%"></i><i style="height:72%"></i><i style="height:56%"></i>
+                        <i style="height:82%"></i><i style="height:38%"></i><i style="height:62%"></i>
+                        <div class="sc-play"><span class="tri"></span></div>
+                    </div>
+                    <div class="sc-body">
+                        <div class="sc-tags"><span>人声</span><span>傍晚</span><span>浦东</span></div>
+                        <h3>弄堂口的麻将与收音机</h3>
+                        <p>牌声是打击乐，评弹是弦乐，邻居的问候是人声独唱。</p>
+                        <div class="sc-foot"><span>2026-07-28</span><span class="dur">05:44</span></div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 声音漫步路线 -->
+    <section class="walk-section" id="walk">
+        <div class="wrap">
+            <div class="sec-kicker">03 / AUDIO WALK</div>
+            <h2 class="sec-title">SOUND WALK NO.7<span class="zh-sub">一条 90 分钟的城市声音漫步路线</span></h2>
+            <p class="sec-desc">戴上耳机，从提篮桥出发。五个停靠点，把城市的清晨走到深夜。</p>
+
+            <div class="walk-route">
+                <div class="stop">
+                    <div class="num">1</div>
+                    <h3>提篮桥早市</h3>
+                    <div class="sub">05:40 · 起点</div>
+                    <p>在开市的第一声吆喝里出发，跟着买菜的人流穿过铁皮雨棚。</p>
+                </div>
+                <div class="stop">
+                    <div class="num">2</div>
+                    <h3>苏州河步道</h3>
+                    <div class="sub">07:15 · 步行 18 分钟</div>
+                    <p>货船鸣笛从水面传来，桥洞把声音折成两个方向。</p>
+                </div>
+                <div class="stop">
+                    <div class="num">3</div>
+                    <h3>弄堂理发店</h3>
+                    <div class="sub">10:30 · 步行 22 分钟</div>
+                    <p>坐下听完一场完整的剪发，剪刀声像细小的雨。</p>
+                </div>
+                <div class="stop">
+                    <div class="num">4</div>
+                    <h3>轮渡码头</h3>
+                    <div class="sub">17:40 · 步行 25 分钟</div>
+                    <p>汽笛、江风、自行车铃，黄昏的渡口有三层声浪。</p>
+                </div>
+                <div class="stop">
+                    <div class="num">5</div>
+                    <h3>深夜修理铺</h3>
+                    <div class="sub">01:30 · 终点</div>
+                    <p>整条街都睡了。螺丝刀碰到铁皮，一下，又一下。</p>
+                </div>
+            </div>
+
+            <div class="walk-note">
+                <div class="big">90<span style="font-size:1.15rem;"> min</span></div>
+                <p>路线全长 6.4 公里，含 5 个声景停靠点。步行导航与音频随位置自动播放，
+                    也可在本页离线缓存全部片段，边走边听。</p>
+                <a class="hero-cta" href="#subscribe" style="box-shadow:none;">下载路线音频包 ↓</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 滚动叙事三章 -->
+    <section class="chapters" id="story">
+        <div class="wrap">
+            <div class="sec-head-row">
+                <div>
+                    <div class="sec-kicker">04 / FIELD NOTES</div>
+                    <h2 class="sec-title">WHY WE RECORD<span class="zh-sub">采录手记 · 为什么替城市录音</span></h2>
+                </div>
+            </div>
+
+            <!-- 章 1 -->
+            <div class="chapter reveal">
+                <div>
+                    <div class="ch-no">01</div>
+                    <h3>声音是城市<span class="hl">消失得最快</span>的部分</h3>
+                    <p>改造公告贴出的第二天，弄堂口的叫卖声就永远停在了 2019 年。
+                        照片会留下墙，声音不会自己留下。所以我们背着录音机，
+                        抢在推土机之前，把这些声部一个个存下来。</p>
+                </div>
+                <div class="ch-visual">
+                    <div class="heat-grid" id="heatGrid"></div>
+                </div>
+            </div>
+
+            <!-- 章 2 -->
+            <div class="chapter flip reveal">
+                <div>
+                    <div class="ch-no">02</div>
+                    <h3>同一场雨，落在<span class="hl">27 种屋顶</span>上</h3>
+                    <p>铁皮、瓦片、玻璃顶、空调外机、香樟叶、遮阳伞——
+                        2026 年 9 月 14 日，我们在 27 个位置同时录制了同一场雨。
+                        耳朵分辨得出它们，就像舌头分辨得出水的味道。</p>
+                </div>
+                <div class="ch-visual">
+                    <div class="wave-rings">
+                        <div class="r" style="width:180px; height:180px;"></div>
+                        <div class="r" style="width:180px; height:180px; animation-delay:1.1s;"></div>
+                        <div class="r" style="width:180px; height:180px; animation-delay:2.2s;"></div>
+                        <div class="r" style="width:180px; height:180px; animation-delay:3.3s;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 章 3 -->
+            <div class="chapter reveal">
+                <div>
+                    <div class="ch-no">03</div>
+                    <h3>一个城市的安静，<br><span class="hl">也在被记录</span></h3>
+                    <p>我们录下 30 分钟无人说话的凌晨街道，也录下暴雨前整条街突然的沉默。
+                        安静不是空白，它是城市换气的瞬间——这份档案里，
+                        12% 的素材是「安静」本身。</p>
+                </div>
+                <div class="ch-visual">
+                    <div class="db-curve">
+                        <svg viewBox="0 0 400 200" preserveAspectRatio="none">
+                            <polyline class="dash" fill="none" stroke="#00C98D" stroke-width="2.5"
+                                points="0,160 30,120 60,140 90,60 120,90 150,30 180,70 210,20 240,80 270,50 300,110 330,90 360,150 400,130"/>
+                            <polyline class="dash" fill="none" stroke="#EDFF4F" stroke-width="1.6" stroke-dasharray="6 6"
+                                points="0,180 40,175 80,178 120,170 160,176 200,168 240,174 280,166 320,172 360,164 400,170"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 手风琴 + 录音师 -->
+    <section class="qa-section">
+        <div class="wrap">
+            <div class="qa-grid">
+                <div>
+                    <div class="sec-kicker">05 / FAQ</div>
+                    <h2 class="sec-title">ABOUT<br>FIELD<br>RECORDING<span class="zh-sub">关于田野录音的一切</span></h2>
+
+                    <div class="recorder-row" style="grid-template-columns:1fr 1fr; margin-top:2.6rem;">
+                        <div class="recorder">
+                            <div class="glyph">M</div>
+                            <h4>麦田</h4>
+                            <div class="role">发起人 / 采录 214 段</div>
+                            <p>「先听十分钟再按下录音键。」</p>
+                        </div>
+                        <div class="recorder">
+                            <div class="glyph">R</div>
+                            <h4>任小舟</h4>
+                            <div class="role">后期 / 频谱整理</div>
+                            <p>「每段声音都有一个地址。」</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="acc-item open">
+                        <button class="acc-head">你们用什么设备采录？<span class="plus"></span></button>
+                        <div class="acc-body">
+                            <p>主力是 DPA 4060 全向麦 + Sound Devices MixPre-6，
+                                城市噪音复杂场景改用 Sennheiser MKH 8040 心形指向。
+                                所有素材 48kHz / 24bit 采集，原始文件永久归档不压缩。</p>
+                        </div>
+                    </div>
+                    <div class="acc-item">
+                        <button class="acc-head">可以投稿我录的声音吗？<span class="plus"></span></button>
+                        <div class="acc-body">
+                            <p>非常欢迎。任何 60 秒以上的城市环境声都可以投递，
+                                我们会补录环境信息（时间 / 天气 / 地点 / 设备），
+                                编入公开档案并署你的名字。</p>
+                        </div>
+                    </div>
+                    <div class="acc-item">
+                        <button class="acc-head">这些声音可以商用吗？<span class="plus"></span></button>
+                        <div class="acc-body">
+                            <p>全部素材以 CC BY-NC 4.0 开放——学习、创作、非商业项目自由使用，
+                                署名即可。商业授权（影视 / 游戏 / 装置）请联系我们，
+                                收入 70% 回馈给投稿录音师。</p>
+                        </div>
+                    </div>
+                    <div class="acc-item">
+                        <button class="acc-head">为什么有些声音听起来「很安静」？<span class="plus"></span></button>
+                        <div class="acc-body">
+                            <p>安静是我们特意保留的类别。城市的低频底噪、
+                                一间空屋的回声、凌晨街道的空气感——
+                                这些「没有事发生」的片段，往往是一座城市最真实的心率。</p>
+                        </div>
+                    </div>
+                    <div class="acc-item">
+                        <button class="acc-head">项目靠什么维持？<span class="plus"></span></button>
+                        <div class="acc-body">
+                            <p>文化基金资助 + 声音漫步线下场次 + 年度声音年鉴义卖。
+                                账目每季度在通讯里公开。我们不接广告，
+                                也不为任何品牌「定制城市声音」。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <div class="news" id="subscribe">
+        <div class="wrap news-inner">
+            <div>
+                <div class="sec-kicker">06 / NEWSLETTER · 每月一封</div>
+                <h2>把城市的<br>声音，寄到<br>你的邮箱</h2>
+                <p>《城市耳朵月报》：3 个新采录点 + 1 篇采录手记 + 1 段 60 秒独家环境声。
+                    无广告，随时退订。</p>
+                <form class="news-form" onsubmit="return false;">
+                    <input type="email" placeholder="your@email.com" aria-label="邮箱地址">
+                    <button type="submit" id="subBtn">订阅月报</button>
+                </form>
+                <div class="news-fine">已有 12,806 位城市聆听者订阅 · 每月 1 封，从不刷屏</div>
+            </div>
+            <div class="news-visual">
+                <div class="disc d1"></div>
+                <div class="disc d2"></div>
+                <div class="disc d3"></div>
+                <div class="core">LISTEN</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="foot-marquee">
+            <div class="fm-track">
+                <span class="solid">CITY EARS</span><span>听见城市</span>
+                <span class="solid">1,240 SOUNDS</span><span>城市声音地图</span>
+                <span class="solid">CITY EARS</span><span>听见城市</span>
+                <span class="solid">1,240 SOUNDS</span><span>城市声音地图</span>
+            </div>
+        </div>
+        <div class="wrap">
+            <div class="foot-grid">
+                <div class="foot-brand">
+                    <div class="b-mark">CITY<span>EARS</span> · 城市耳朵</div>
+                    <p>一个由 42 位志愿录音师共同维护的城市声景档案。
+                        所有素材 CC BY-NC 开放共享，欢迎投稿。</p>
+                </div>
+                <div class="foot-col">
+                    <h5>档案</h5>
+                    <a href="#map">声音地图</a>
+                    <a href="#archive">声音档案</a>
+                    <a href="#walk">声音漫步路线</a>
+                </div>
+                <div class="foot-col">
+                    <h5>参与</h5>
+                    <a href="#subscribe">订阅月报</a>
+                    <a href="#">投稿声音</a>
+                    <a href="#">成为志愿录音师</a>
+                </div>
+                <div class="foot-col">
+                    <h5>关于</h5>
+                    <a href="#story">采录手记</a>
+                    <a href="#">授权说明</a>
+                    <a href="#">年度账目公开</a>
+                </div>
+            </div>
+            <div class="foot-legal">
+                <span>© 2026 CITY EARS PROJECT · FIELD RECORDING ARCHIVE</span>
+                <span>CC BY-NC 4.0 · MADE WITH EARS IN THE CITY</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* ── 滚动渐入（html.js 守卫配套，无 IO 兜底） ── */
+        const revealAll = () => document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+        const counterFinals = () => document.querySelectorAll('[data-count]').forEach(el => {
+            const s = el.querySelector('small');
+            el.innerHTML = parseInt(el.dataset.count, 10).toLocaleString() + (s ? s.outerHTML : '');
+        });
+        const runCountups = () => {
+            document.querySelectorAll('[data-count]').forEach(el => {
+                if (el.dataset.done) return;
+                el.dataset.done = '1';
+                const target = parseInt(el.dataset.count, 10);
+                const small = el.querySelector('small');
+                const suffixHtml = small ? small.outerHTML : '';
+                const start = performance.now();
+                const tick = (now) => {
+                    const p = Math.min((now - start) / 1500, 1);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    el.innerHTML = Math.round(target * eased).toLocaleString() + suffixHtml;
+                    if (p < 1) requestAnimationFrame(tick);
+                };
+                requestAnimationFrame(tick);
+            });
+        };
+        if (!('IntersectionObserver' in window)) {
+            revealAll(); counterFinals();
+        } else {
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+                });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+            const cio = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) { runCountups(); cio.disconnect(); }
+                });
+            }, { threshold: 0.4 });
+            document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
+            /* 兜底：6 秒后强制显示 + count-up 落终值，防止截图/无滚动环境空白 */
+            setTimeout(() => { revealAll(); counterFinals(); }, 6000);
+        }
+
+        /* ── Hero 变色（Fine Acts: color-changing hero） ── */
+        const hero = document.getElementById('hero');
+        window.addEventListener('scroll', () => {
+            const p = Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
+            // 从深黑渐变到墨绿再到深蓝黑
+            const mix = (a, b, t) => Math.round(a + (b - a) * t);
+            const r = mix(13, 8, p), g = mix(15, 26, p), b = mix(12, 18, p);
+            hero.style.background = 'rgb(' + r + ',' + g + ',' + b + ')';
+        }, { passive: true });
+
+        /* ── 录音计时器 ── */
+        (function () {
+            const clock = document.getElementById('clock');
+            let t = 3 * 3600 + 27 * 60 + 14;
+            setInterval(() => {
+                t++;
+                const h = String(Math.floor(t / 3600) % 24).padStart(2, '0');
+                const m = String(Math.floor(t / 60) % 60).padStart(2, '0');
+                const s = String(t % 60).padStart(2, '0');
+                clock.textContent = 'REC · ' + h + ':' + m + ':' + s;
+            }, 1000);
+        })();
+
+        /* ── 声音地图热点切换 ── */
+        const soundData = {
+            market: {
+                tag: 'MARKET · 市井', title: '清晨五点四十的早市',
+                loc: '虹口区 · 提篮桥 · 2026-11-08',
+                desc: '塑料布掀开的哗啦声是第一声。接着是刀落在案板上、十六种方言的讨价还价、活鱼打挺的水花——这是一个城市在醒来之前，先清了清嗓子。',
+                dur: '04:12', db: '72 dB', weather: '晴 · 9℃', gear: 'DPA 4060'
+            },
+            metro: {
+                tag: 'TRANSIT · 交通', title: '末班地铁的穿堂风',
+                loc: '徐汇区 · 漕宝路站 · 2026-10-30',
+                desc: '23:48，隧道里的空气被整列车挤压成低频的浪。车门开合之间，混进一句报站广播和一句轻轻的「今天辛苦了」。',
+                dur: '02:47', db: '81 dB', weather: '阴 · 14℃', gear: 'MKH 8040'
+            },
+            river: {
+                tag: 'NATURE · 自然', title: '河岸黄昏的三层声浪',
+                loc: '杨浦区 · 苏州河步道 · 2026-09-28',
+                desc: '最下面是水拍岸，中间是货船鸣笛，最上面是自行车铃。太阳落下去的十分钟里，三层声浪一层层安静下来。',
+                dur: '05:23', db: '64 dB', weather: '多云 · 19℃', gear: 'DPA 4060'
+            },
+            school: {
+                tag: 'HUMAN · 人声', title: '校门口的放学时刻',
+                loc: '浦东新区 · 潍坊路 · 2026-11-12',
+                desc: '铃声之后是洪水一样的童声。孩子们把一天里最满的能量，全兑换成笑声倒在校门口。',
+                dur: '03:58', db: '78 dB', weather: '晴 · 16℃', gear: 'MixPre-6'
+            },
+            night: {
+                tag: 'NIGHT · 夜间', title: '深夜修理铺的螺丝刀',
+                loc: '普陀区 · 曹杨路 · 2026-11-19',
+                desc: '凌晨一点半，整条街都睡了，只有这间铺子还亮着灯。螺丝刀碰到铁皮，一下，又一下——像给城市值夜的心跳。',
+                dur: '03:41', db: '52 dB', weather: '小雨 · 7℃', gear: 'DPA 4060'
+            }
+        };
+        const specPattern = [
+            [22,58,84,46,92,64,38,76,52,88,34,70,46,94,56,30,66,44,80,26],
+            [64,42,90,54,36,82,60,94,44,70,28,76,50,86,34,62,48,92,40,68],
+            [26,68,44,86,32,74,50,92,38,64,56,22,80,46,70,36,88,52,40,26],
+            [48,86,34,72,56,94,28,66,80,42,58,36,84,50,62,44,78,30,68,54],
+            [22,44,30,62,48,34,58,26,70,40,52,18,64,32,46,22,56,36,42,16]
+        ];
+        const specEls = () => document.querySelectorAll('#spSpec i');
+
+        document.querySelectorAll('.hotspot').forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+                btn.classList.add('active');
+                const d = soundData[btn.dataset.sound];
+                if (!d) return;
+                document.getElementById('spTag').textContent = d.tag;
+                document.getElementById('spTitle').textContent = d.title;
+                document.getElementById('spLoc').textContent = d.loc;
+                document.getElementById('spDesc').textContent = d.desc;
+                document.getElementById('spDur').textContent = d.dur;
+                document.getElementById('spDb').textContent = d.db;
+                document.getElementById('spWeather').textContent = d.weather;
+                document.getElementById('spGear').textContent = d.gear;
+                const pat = specPattern[idx % specPattern.length];
+                specEls().forEach((bar, i) => {
+                    bar.style.height = (pat[i % pat.length] || 40) + '%';
+                });
+            });
+        });
+
+        /* ── 档案筛选（Fine Acts: filter system） ── */
+        const bar = document.getElementById('filterBar');
+        bar.addEventListener('click', (e) => {
+            const chip = e.target.closest('.f-chip');
+            if (!chip) return;
+            bar.querySelectorAll('.f-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            const f = chip.dataset.filter;
+            document.querySelectorAll('.sound-card').forEach((card, i) => {
+                const show = (f === 'all' || card.dataset.cat === f);
+                card.classList.toggle('hide', !show);
+                if (show) {
+                    card.style.animation = 'none';
+                    void card.offsetWidth;
+                    card.style.animation = 'popIn .5s ease ' + (i * 0.05) + 's both';
+                }
+            });
+        });
+        // popIn keyframes 动态注入
+        const style = document.createElement('style');
+        style.textContent = '@keyframes popIn { from { opacity:0; transform: translateY(18px) scale(.97);} to { opacity:1; transform:none; } }';
+        document.head.appendChild(style);
+
+        /* ── 手风琴 ── */
+        document.querySelectorAll('.acc-head').forEach((head) => {
+            head.addEventListener('click', () => {
+                const item = head.parentElement;
+                const body = item.querySelector('.acc-body');
+                const isOpen = item.classList.contains('open');
+                document.querySelectorAll('.acc-item').forEach(it => {
+                    it.classList.remove('open');
+                    it.querySelector('.acc-body').style.maxHeight = '0';
+                });
+                if (!isOpen) {
+                    item.classList.add('open');
+                    body.style.maxHeight = body.scrollHeight + 'px';
+                }
+            });
+        });
+        // 默认展开项
+        const firstOpen = document.querySelector('.acc-item.open .acc-body');
+        if (firstOpen) firstOpen.style.maxHeight = firstOpen.scrollHeight + 'px';
+
+        /* ── 热力网格生成（章 1 可视化） ── */
+        (function () {
+            const grid = document.getElementById('heatGrid');
+            if (!grid) return;
+            for (let i = 0; i < 84; i++) {
+                const cell = document.createElement('i');
+                const v = Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6));
+                const alpha = 0.12 + v * 0.85;
+                cell.style.background = v > 0.72
+                    ? 'rgba(237,255,79,' + alpha + ')'
+                    : 'rgba(0,201,141,' + alpha + ')';
+                cell.style.height = (18 + v * 22) + 'px';
+                cell.style.alignSelf = 'flex-end';
+                grid.appendChild(cell);
+            }
+        })();
+
+        /* ── 播放按钮（模拟） ── */
+        const playBtn = document.getElementById('spPlayBtn');
+        if (playBtn) {
+            let playing = false;
+            playBtn.addEventListener('click', () => {
+                playing = !playing;
+                playBtn.innerHTML = playing
+                    ? '<span style="font-family:var(--font-mono)">▮▮</span> 正在播放（模拟）…'
+                    : '<span class="tri"></span> 播放这段声音（模拟）';
+                document.querySelectorAll('#spSpec i').forEach((bar, i) => {
+                    bar.style.transition = 'height .25s ease';
+                    if (playing) {
+                        setInterval0(bar, i);
+                    }
+                });
+            });
+            const timers = [];
+            function setInterval0(bar, i) {
+                const t = setInterval(() => {
+                    bar.style.height = (18 + Math.random() * 78) + '%';
+                }, 280 + (i % 5) * 90);
+                timers.push(t);
+                setTimeout(() => { timers.forEach(clearInterval); }, 8000);
+            }
+        }
+
+        /* ── 订阅按钮占位 ── */
+        const subBtn = document.getElementById('subBtn');
+        if (subBtn) {
+            subBtn.addEventListener('click', () => {
+                subBtn.textContent = '✓ 已订阅，下个月见';
+            });
+        }
+    </script>
+</body>
+</html>

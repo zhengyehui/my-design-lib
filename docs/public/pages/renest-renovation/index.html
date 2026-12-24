@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RENEST 焕新家 — 旧房改造一站式服务平台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,600&family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/tokens/tokens.css">
+    <script>document.documentElement.classList.add('js')</script>
+    <style>
+        /* ============================================================
+           RENEST 焕新家 — 旧房改造服务平台
+           灵感来源：Dwell | A new way home (dwell.au, Awwwards SOTD)
+           设计结构：暖色编辑风 Hero + 建家流程 + 对比表 + 工长团队 + FAQ
+           ============================================================ */
+        :root {
+            /* 局部设计令牌（继承全局 tokens.css 后覆盖） */
+            --paper:        #F6F0E4;
+            --paper-2:      #EFE7D6;
+            --ink:          #22382B;
+            --ink-soft:     #4A5C50;
+            --pine:         #294B36;
+            --pine-deep:    #1B3123;
+            --clay:         #C4593A;
+            --clay-soft:    #E2805F;
+            --ochre:        #D9A441;
+            --cream-card:   #FFFBF2;
+            --line:         rgba(34, 56, 43, 0.14);
+            --line-strong:  rgba(34, 56, 43, 0.28);
+
+            --font-serif: 'Fraunces', 'Noto Serif SC', Georgia, serif;
+            --font-sans:  'Noto Sans', 'Noto Sans SC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono:  'JetBrains Mono', 'SF Mono', monospace;
+
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 22px;
+            --radius-xl: 32px;
+
+            --shadow-soft: 0 2px 4px rgba(34,56,43,.04), 0 12px 32px rgba(34,56,43,.08);
+            --shadow-lift: 0 4px 8px rgba(34,56,43,.06), 0 24px 56px rgba(34,56,43,.14);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-sans);
+            background: var(--paper);
+            color: var(--ink);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::selection { background: var(--clay); color: var(--cream-card); }
+
+        .wrap { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+        /* ── 顶部信息条 ─────────────────────────────── */
+        .ticker-bar {
+            background: var(--pine-deep);
+            color: var(--paper);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            padding: 0.55rem 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .ticker-track {
+            display: inline-block;
+            padding-left: 100%;
+            animation: ticker 28s linear infinite;
+        }
+        .ticker-track span { margin-right: 3.5rem; }
+        .ticker-track b { color: var(--ochre); font-weight: 500; }
+        @keyframes ticker { to { transform: translateX(-100%); } }
+
+        /* ── 导航 ───────────────────────────────────── */
+        .nav {
+            position: sticky; top: 0; z-index: 90;
+            background: rgba(246, 240, 228, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--line);
+        }
+        .nav-inner {
+            max-width: 1200px; margin: 0 auto; padding: 1.1rem 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 0.65rem;
+            font-family: var(--font-serif); font-weight: 900; font-size: 1.35rem;
+            letter-spacing: 0.01em; color: var(--ink); text-decoration: none;
+        }
+        .logo-mark {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: var(--pine);
+            display: grid; place-items: center;
+            color: var(--paper); font-size: 1.05rem;
+            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.22);
+        }
+        .nav-links { display: flex; gap: 2.1rem; align-items: center; }
+        .nav-links a {
+            color: var(--ink-soft); text-decoration: none; font-size: 0.92rem; font-weight: 500;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; left: 0; bottom: -6px;
+            width: 0; height: 2px; background: var(--clay);
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--ink); }
+        .nav-links a:hover::after { width: 100%; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.55rem;
+            padding: 0.85rem 1.7rem; border-radius: 999px;
+            font-family: var(--font-sans); font-size: 0.95rem; font-weight: 700;
+            text-decoration: none; cursor: pointer; border: none;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+        .btn-primary {
+            background: var(--clay); color: var(--cream-card);
+            box-shadow: 0 10px 24px rgba(196, 89, 58, 0.32);
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(196, 89, 58, 0.4); }
+        .btn-ghost {
+            background: transparent; color: var(--ink);
+            border: 1.5px solid var(--line-strong);
+        }
+        .btn-ghost:hover { background: var(--ink); color: var(--paper); transform: translateY(-3px); }
+        .btn-dark { background: var(--pine); color: var(--paper); }
+        .btn-dark:hover { transform: translateY(-3px); background: var(--pine-deep); }
+
+        /* ── Hero ───────────────────────────────────── */
+        .hero { position: relative; padding: 5.5rem 0 4rem; overflow: hidden; }
+        .hero-grid {
+            display: grid; grid-template-columns: 1.05fr 0.95fr;
+            gap: 4rem; align-items: center;
+        }
+        .hero-eyebrow {
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.22em;
+            color: var(--clay); text-transform: uppercase;
+            border: 1px solid var(--line-strong); border-radius: 999px;
+            padding: 0.45rem 1.1rem; margin-bottom: 1.8rem; background: rgba(255,251,242,0.6);
+        }
+        .hero-eyebrow .dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--clay); animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(196,89,58,0.5); }
+            55%      { box-shadow: 0 0 0 9px rgba(196,89,58,0); }
+        }
+        .hero h1 {
+            font-family: var(--font-serif);
+            font-size: clamp(2.9rem, 5.4vw, 4.6rem);
+            line-height: 1.12; font-weight: 900; letter-spacing: -0.015em;
+        }
+        .hero h1 em {
+            font-style: italic; font-weight: 600; color: var(--clay);
+            position: relative; white-space: nowrap;
+        }
+        .hero h1 em::after {
+            content: ''; position: absolute; left: 2%; right: 2%; bottom: 4px;
+            height: 12px; background: rgba(217, 164, 65, 0.38);
+            z-index: -1; border-radius: 3px;
+        }
+        .hero-sub {
+            margin: 1.6rem 0 2.2rem; font-size: 1.13rem; color: var(--ink-soft);
+            max-width: 34rem;
+        }
+        .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+        .hero-note { font-size: 0.82rem; color: var(--ink-soft); margin-left: 0.4rem; }
+        .hero-note b { color: var(--ink); }
+
+        .hero-stats {
+            display: flex; gap: 2.6rem; margin-top: 3.2rem;
+            padding-top: 2.2rem; border-top: 1px solid var(--line);
+        }
+        .stat-num {
+            font-family: var(--font-serif); font-size: 2.35rem; font-weight: 900;
+            line-height: 1; color: var(--pine);
+        }
+        .stat-num small { font-size: 1.25rem; color: var(--clay); font-weight: 700; }
+        .stat-label { font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.45rem; letter-spacing: 0.04em; }
+
+        /* Hero 右侧：CSS 插画「房子剖面」 */
+        .hero-art { position: relative; }
+        .house-card {
+            position: relative; background: var(--cream-card);
+            border-radius: var(--radius-xl); border: 1px solid var(--line);
+            box-shadow: var(--shadow-lift); padding: 2.2rem 2.2rem 2.4rem;
+        }
+        .house-scene {
+            position: relative; height: 340px; border-radius: var(--radius-lg);
+            background: linear-gradient(180deg, #DCE8DF 0%, #C8D9CC 58%, #B7C9B9 58.2%, #A9BDAE 100%);
+            overflow: hidden; border: 1px solid var(--line);
+        }
+        /* 太阳 */
+        .sun {
+            position: absolute; top: 28px; right: 36px; width: 58px; height: 58px;
+            border-radius: 50%; background: var(--ochre);
+            box-shadow: 0 0 0 12px rgba(217,164,65,0.22), 0 0 0 26px rgba(217,164,65,0.1);
+        }
+        /* 云 */
+        .cloud { position: absolute; background: rgba(255,251,242,0.85); border-radius: 999px; }
+        .cloud.c1 { width: 84px; height: 26px; top: 46px; left: 40px; }
+        .cloud.c2 { width: 56px; height: 18px; top: 84px; left: 96px; }
+        /* 房子 */
+        .house {
+            position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%);
+            width: 220px;
+        }
+        .roof {
+            width: 0; height: 0; margin: 0 auto;
+            border-left: 130px solid transparent; border-right: 130px solid transparent;
+            border-bottom: 78px solid var(--clay);
+            filter: drop-shadow(0 6px 0 rgba(34,56,43,0.12));
+        }
+        .house-body {
+            width: 196px; height: 118px; margin: -2px auto 0;
+            background: var(--cream-card);
+            border: 3px solid var(--pine); border-top: none;
+            display: flex; align-items: flex-end; justify-content: space-around;
+            padding: 0 14px 14px;
+        }
+        .win {
+            width: 42px; height: 52px; background: var(--ochre);
+            border: 3px solid var(--pine); border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+        .win::after {
+            content: ''; position: absolute; inset: 0;
+            background:
+                linear-gradient(90deg, transparent 46%, var(--pine) 46%, var(--pine) 54%, transparent 54%),
+                linear-gradient(0deg,  transparent 46%, var(--pine) 46%, var(--pine) 54%, transparent 54%);
+            opacity: 0.85;
+        }
+        .door {
+            width: 46px; height: 76px; background: var(--pine); border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+        .door::after {
+            content: ''; position: absolute; right: 8px; top: 50%;
+            width: 7px; height: 7px; border-radius: 50%; background: var(--ochre);
+        }
+        /* 烟囱 + 烟 */
+        .chimney {
+            position: absolute; right: 62px; bottom: 176px;
+            width: 30px; height: 52px; background: var(--clay);
+            border: 3px solid var(--pine);
+        }
+        .smoke {
+            position: absolute; right: 68px; bottom: 232px;
+            width: 16px; height: 16px; border-radius: 50%;
+            background: rgba(255,251,242,0.9);
+            animation: rise 4s ease-in-out infinite;
+        }
+        .smoke.s2 { right: 58px; bottom: 252px; width: 11px; height: 11px; animation-delay: 1.4s; }
+        .smoke.s3 { right: 74px; bottom: 268px; width: 8px; height: 8px; animation-delay: 2.6s; }
+        @keyframes rise {
+            0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+            25%  { opacity: 0.95; }
+            100% { transform: translateY(-64px) translateX(-14px) scale(1.5); opacity: 0; }
+        }
+        /* 树 */
+        .tree { position: absolute; bottom: 42px; }
+        .tree .trunk { width: 12px; height: 42px; background: var(--pine); margin: 0 auto; border-radius: 3px; }
+        .tree .leaves {
+            width: 58px; height: 58px; border-radius: 50% 50% 46% 46%;
+            background: var(--pine); margin-bottom: -8px;
+        }
+        .tree.t1 { left: 44px; transform: scale(0.9); }
+        .tree.t2 { right: 40px; transform: scale(1.15); }
+
+        .float-card {
+            position: absolute; background: var(--cream-card);
+            border: 1px solid var(--line); border-radius: var(--radius-md);
+            box-shadow: var(--shadow-soft); padding: 0.85rem 1.15rem;
+            font-size: 0.82rem; display: flex; align-items: center; gap: 0.7rem;
+            animation: floaty 5.5s ease-in-out infinite;
+        }
+        .float-card .ico {
+            width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+            font-size: 1rem; flex-shrink: 0;
+        }
+        .float-card b { display: block; font-size: 0.92rem; color: var(--ink); }
+        .float-card span { color: var(--ink-soft); font-size: 0.75rem; }
+        .fc1 { top: -18px; left: -26px; }
+        .fc2 { bottom: 42px; right: -30px; animation-delay: 1.8s; }
+        @keyframes floaty {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-11px); }
+        }
+
+        /* ── Marquee 品牌带 ─────────────────────────── */
+        .marquee {
+            background: var(--pine); color: var(--paper);
+            overflow: hidden; padding: 1.15rem 0; white-space: nowrap;
+        }
+        .marquee-track { display: inline-block; animation: ticker 30s linear infinite; }
+        .marquee-track span {
+            font-family: var(--font-serif); font-style: italic; font-size: 1.12rem;
+            margin-right: 3.2rem; opacity: 0.92;
+        }
+        .marquee-track .sep { color: var(--ochre); margin-right: 3.2rem; font-style: normal; }
+
+        /* ── 通用 section ───────────────────────────── */
+        section { padding: 5.2rem 0; }
+        .sec-head { max-width: 46rem; margin-bottom: 3.2rem; }
+        .sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+        .kicker {
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.26em;
+            text-transform: uppercase; color: var(--clay); margin-bottom: 0.9rem;
+            display: flex; align-items: center; gap: 0.8rem;
+        }
+        .kicker.center { justify-content: center; }
+        .kicker::before { content: ''; width: 34px; height: 1.5px; background: var(--clay); }
+        h2.sec-title {
+            font-family: var(--font-serif); font-weight: 900;
+            font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.22;
+            letter-spacing: -0.01em;
+        }
+        .sec-desc { margin-top: 1.1rem; color: var(--ink-soft); font-size: 1.05rem; }
+
+        /* ── 痛点 / 服务矩阵 ─────────────────────────── */
+        .services { background: var(--paper-2); }
+        .svc-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem;
+        }
+        .svc-card {
+            background: var(--cream-card); border: 1px solid var(--line);
+            border-radius: var(--radius-lg); padding: 2rem 1.7rem;
+            position: relative; overflow: hidden;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .svc-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lift); }
+        .svc-card::before {
+            content: attr(data-no);
+            position: absolute; top: 1.1rem; right: 1.3rem;
+            font-family: var(--font-serif); font-size: 2.5rem; font-weight: 900;
+            color: rgba(34,56,43,0.08); line-height: 1;
+        }
+        .svc-ico {
+            width: 52px; height: 52px; border-radius: 14px;
+            display: grid; place-items: center; font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .svc-card h3 { font-family: var(--font-serif); font-size: 1.28rem; margin-bottom: 0.6rem; }
+        .svc-card p { font-size: 0.92rem; color: var(--ink-soft); }
+        .svc-meta {
+            margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px dashed var(--line-strong);
+            display: flex; justify-content: space-between; align-items: baseline;
+            font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft);
+        }
+        .svc-meta b { font-family: var(--font-serif); font-size: 1.15rem; color: var(--clay); }
+
+        /* ── Before / After 滑块 ─────────────────────── */
+        .ba-wrap {
+            position: relative; border-radius: var(--radius-xl); overflow: hidden;
+            border: 1px solid var(--line); box-shadow: var(--shadow-lift);
+            height: 460px; user-select: none; cursor: ew-resize;
+        }
+        .ba-scene {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .ba-before { background: linear-gradient(160deg, #8C8579 0%, #6E665B 52%, #57503f 100%); }
+        .ba-after  { background: linear-gradient(160deg, #E9D9C2 0%, #D8Bf9e 52%, #b99a72 100%); }
+        .ba-room {
+            width: 72%; height: 68%; position: relative;
+            border-radius: 12px; overflow: hidden;
+        }
+        .ba-before .ba-room { background: #7a7264; box-shadow: inset 0 0 60px rgba(0,0,0,0.35); }
+        .ba-after  .ba-room { background: #F3E7D3; box-shadow: inset 0 0 60px rgba(120,90,50,0.18); }
+        /* 房间内元素：窗 */
+        .ba-win {
+            position: absolute; top: 14%; left: 12%; width: 30%; height: 46%;
+            border: 5px solid rgba(255,255,255,0.24); border-radius: 6px;
+            background: rgba(255,255,255,0.12);
+        }
+        .ba-after .ba-win { border-color: #B98E5D; background: linear-gradient(180deg, #FBEED3, #F1D9AE); }
+        /* 沙发 */
+        .ba-sofa {
+            position: absolute; bottom: 12%; right: 10%; width: 42%; height: 26%;
+            border-radius: 10px 10px 6px 6px; background: rgba(255,255,255,0.16);
+        }
+        .ba-after .ba-sofa { background: #C4593A; box-shadow: 0 12px 24px rgba(120,60,35,0.28); }
+        .ba-sofa::after {
+            content: ''; position: absolute; top: -34%; left: 8%; width: 84%; height: 42%;
+            border-radius: 8px; background: inherit; opacity: 0.85;
+        }
+        /* 地板线 */
+        .ba-floor {
+            position: absolute; bottom: 0; left: 0; right: 0; height: 12%;
+            background: repeating-linear-gradient(90deg,
+                rgba(255,255,255,0.1) 0 42px, rgba(0,0,0,0.07) 42px 44px);
+        }
+        .ba-after .ba-floor { background: repeating-linear-gradient(90deg,
+                #D9B98C 0 42px, #C9A272 42px 44px); }
+        .ba-clip {
+            position: absolute; inset: 0;
+            clip-path: inset(0 50% 0 0);
+        }
+        .ba-handle {
+            position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
+            background: var(--cream-card); transform: translateX(-50%);
+            box-shadow: 0 0 24px rgba(0,0,0,0.4);
+        }
+        .ba-knob {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 58px; height: 58px; border-radius: 50%;
+            background: var(--cream-card); border: 3px solid var(--clay);
+            display: grid; place-items: center;
+            font-family: var(--font-mono); font-size: 0.72rem; color: var(--clay);
+            font-weight: 700; letter-spacing: 0.08em;
+        }
+        .ba-tag {
+            position: absolute; top: 1.4rem; padding: 0.45rem 1.15rem;
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.22em;
+            border-radius: 999px; color: var(--cream-card);
+        }
+        .ba-tag.left  { left: 1.4rem;  background: rgba(0,0,0,0.55); }
+        .ba-tag.right { right: 1.4rem; background: var(--pine); }
+        .ba-caption {
+            display: flex; justify-content: space-between; align-items: baseline;
+            margin-top: 1.25rem; flex-wrap: wrap; gap: 0.5rem;
+        }
+        .ba-caption .addr {
+            font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em;
+            color: var(--ink-soft);
+        }
+        .ba-caption h4 { font-family: var(--font-serif); font-size: 1.35rem; }
+        .ba-caption .meta { font-size: 0.88rem; color: var(--ink-soft); }
+
+        /* ── 流程 ───────────────────────────────────── */
+        .process { background: var(--pine-deep); color: var(--paper); position: relative; overflow: hidden; }
+        .process::after {
+            content: 'RENEST';
+            position: absolute; right: -2%; bottom: -2.2rem;
+            font-family: var(--font-serif); font-size: 11rem; font-weight: 900;
+            color: rgba(246,240,228,0.05); letter-spacing: 0.02em; pointer-events: none;
+        }
+        .process .sec-title { color: var(--paper); }
+        .process .sec-desc { color: rgba(246,240,228,0.7); }
+        .steps {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem;
+            position: relative; z-index: 1;
+        }
+        .steps::before {
+            content: ''; position: absolute; top: 26px; left: 6%; right: 6%; height: 1.5px;
+            background: repeating-linear-gradient(90deg,
+                rgba(246,240,228,0.35) 0 10px, transparent 10px 20px);
+        }
+        .step { position: relative; padding-top: 4.4rem; }
+        .step-no {
+            position: absolute; top: 0; left: 0;
+            width: 54px; height: 54px; border-radius: 50%;
+            background: var(--ochre); color: var(--pine-deep);
+            display: grid; place-items: center;
+            font-family: var(--font-serif); font-weight: 900; font-size: 1.25rem;
+            border: 4px solid var(--pine-deep);
+            z-index: 1;
+        }
+        .step h3 { font-family: var(--font-serif); font-size: 1.28rem; margin-bottom: 0.55rem; }
+        .step p { font-size: 0.92rem; color: rgba(246,240,228,0.68); }
+        .step .dur {
+            display: inline-block; margin-top: 0.95rem;
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em;
+            color: var(--ochre); border: 1px solid rgba(217,164,65,0.4);
+            padding: 0.28rem 0.85rem; border-radius: 999px;
+        }
+
+        /* ── 报价计算器 ─────────────────────────────── */
+        .calc-grid {
+            display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2.6rem;
+            align-items: stretch;
+        }
+        .calc-panel {
+            background: var(--cream-card); border: 1px solid var(--line);
+            border-radius: var(--radius-xl); padding: 2.6rem;
+            box-shadow: var(--shadow-soft);
+        }
+        .calc-field { margin-bottom: 2.1rem; }
+        .calc-field label {
+            display: flex; justify-content: space-between; align-items: baseline;
+            font-weight: 700; margin-bottom: 0.95rem; font-size: 1rem;
+        }
+        .calc-field label .val {
+            font-family: var(--font-mono); color: var(--clay); font-size: 1.02rem;
+        }
+        input[type="range"] {
+            -webkit-appearance: none; appearance: none;
+            width: 100%; height: 8px; border-radius: 999px;
+            background: var(--paper-2); outline: none; cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--clay); border: 4px solid var(--cream-card);
+            box-shadow: 0 4px 12px rgba(196,89,58,0.4); cursor: grab;
+        }
+        .chip-row { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+        .chip {
+            padding: 0.62rem 1.25rem; border-radius: 999px; cursor: pointer;
+            border: 1.5px solid var(--line-strong); background: transparent;
+            font-family: var(--font-sans); font-size: 0.88rem; font-weight: 500;
+            color: var(--ink-soft); transition: all 0.22s ease;
+        }
+        .chip:hover { border-color: var(--clay); color: var(--clay); }
+        .chip.active {
+            background: var(--pine); border-color: var(--pine); color: var(--paper);
+        }
+        .calc-result {
+            background: var(--pine); color: var(--paper);
+            border-radius: var(--radius-xl); padding: 2.6rem;
+            display: flex; flex-direction: column; justify-content: space-between;
+            position: relative; overflow: hidden;
+        }
+        .calc-result::after {
+            content: '¥'; position: absolute; right: -12px; bottom: -46px;
+            font-family: var(--font-serif); font-size: 13rem; font-weight: 900;
+            color: rgba(246,240,228,0.07);
+        }
+        .calc-result .label {
+            font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.22em;
+            text-transform: uppercase; color: var(--ochre);
+        }
+        .calc-price {
+            font-family: var(--font-serif); font-size: 3.6rem; font-weight: 900;
+            line-height: 1.1; margin: 0.85rem 0 0.3rem;
+        }
+        .calc-price small { font-size: 1.35rem; font-weight: 600; opacity: 0.75; }
+        .calc-range { font-size: 0.92rem; color: rgba(246,240,228,0.72); }
+        .calc-breakdown {
+            margin: 1.9rem 0; padding: 1.35rem 0;
+            border-top: 1px solid rgba(246,240,228,0.18);
+            border-bottom: 1px solid rgba(246,240,228,0.18);
+            font-size: 0.9rem;
+        }
+        .calc-breakdown .row {
+            display: flex; justify-content: space-between;
+            padding: 0.42rem 0; color: rgba(246,240,228,0.82);
+        }
+        .calc-breakdown .row b { color: var(--paper); font-family: var(--font-mono); }
+        .calc-note { font-size: 0.78rem; color: rgba(246,240,228,0.55); margin-top: 1.15rem; line-height: 1.7; }
+
+        /* ── 对比表 ─────────────────────────────────── */
+        .compare { background: var(--paper-2); }
+        .cmp-table {
+            background: var(--cream-card); border: 1px solid var(--line);
+            border-radius: var(--radius-xl); overflow: hidden;
+            box-shadow: var(--shadow-soft);
+        }
+        .cmp-table table { width: 100%; border-collapse: collapse; }
+        .cmp-table th, .cmp-table td {
+            padding: 1.18rem 1.5rem; text-align: left;
+            border-bottom: 1px solid var(--line); font-size: 0.95rem;
+        }
+        .cmp-table thead th {
+            background: var(--paper-2); font-family: var(--font-serif);
+            font-size: 1.08rem; padding-top: 1.55rem; padding-bottom: 1.55rem;
+        }
+        .cmp-table thead th.hl {
+            background: var(--pine); color: var(--paper);
+            position: relative;
+        }
+        .cmp-table thead th.hl .badge {
+            position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+            background: var(--ochre); color: var(--pine-deep);
+            font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.18em;
+            padding: 0.32rem 1.05rem; border-radius: 999px; white-space: nowrap;
+        }
+        .cmp-table td.hl { background: rgba(41, 75, 54, 0.055); font-weight: 600; }
+        .cmp-table tbody tr:last-child td { border-bottom: none; }
+        .cmp-table .feat { font-weight: 700; width: 26%; }
+        .ic-yes { color: var(--pine); font-weight: 800; }
+        .ic-no  { color: #C0A99B; }
+        .ic-mid { color: var(--ochre); }
+
+        /* ── 工长团队 ───────────────────────────────── */
+        .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+        .team-card {
+            background: var(--cream-card); border: 1px solid var(--line);
+            border-radius: var(--radius-lg); overflow: hidden;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .team-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lift); }
+        .team-photo {
+            height: 218px; position: relative; overflow: hidden;
+            display: grid; place-items: center;
+        }
+        .team-photo .initials {
+            font-family: var(--font-serif); font-size: 3.4rem; font-weight: 900;
+            color: rgba(255,251,242,0.92);
+        }
+        .team-photo .exp {
+            position: absolute; top: 1rem; right: 1rem;
+            background: rgba(255,251,242,0.92); color: var(--ink);
+            font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em;
+            padding: 0.32rem 0.85rem; border-radius: 999px;
+        }
+        .team-info { padding: 1.45rem 1.5rem 1.65rem; }
+        .team-info h3 { font-family: var(--font-serif); font-size: 1.22rem; }
+        .team-role {
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.18em;
+            text-transform: uppercase; color: var(--clay); margin: 0.35rem 0 0.85rem;
+        }
+        .team-info p { font-size: 0.875rem; color: var(--ink-soft); }
+        .team-tags { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 1.1rem; }
+        .team-tags span {
+            font-size: 0.72rem; padding: 0.25rem 0.75rem;
+            background: var(--paper-2); border-radius: 999px; color: var(--ink-soft);
+        }
+
+        /* ── 数据带 ─────────────────────────────────── */
+        .databand { background: var(--clay); color: var(--cream-card); padding: 4.2rem 0; }
+        .databand-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;
+            text-align: center;
+        }
+        .databand .num {
+            font-family: var(--font-serif); font-size: 3.4rem; font-weight: 900; line-height: 1;
+        }
+        .databand .num small { font-size: 1.5rem; font-weight: 600; }
+        .databand .lab {
+            margin-top: 0.85rem; font-size: 0.92rem; opacity: 0.85; letter-spacing: 0.06em;
+        }
+
+        /* ── 案例画廊 ───────────────────────────────── */
+        .cases-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+        }
+        .case-card {
+            border-radius: var(--radius-lg); overflow: hidden;
+            border: 1px solid var(--line); background: var(--cream-card);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .case-card:hover { transform: translateY(-8px) rotate(-0.4deg); box-shadow: var(--shadow-lift); }
+        .case-cover { height: 205px; position: relative; }
+        .case-cover .rooms {
+            position: absolute; inset: 18px;
+            display: grid; grid-template-columns: 2fr 1fr; gap: 10px;
+        }
+        .case-cover .rooms i {
+            border-radius: 8px; background: rgba(255,251,242,0.75);
+            border: 2px solid rgba(34,56,43,0.25);
+        }
+        .case-cover .rooms i.tall { grid-row: span 2; }
+        .case-body { padding: 1.35rem 1.5rem 1.5rem; }
+        .case-body .addr {
+            font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.16em;
+            color: var(--clay); text-transform: uppercase;
+        }
+        .case-body h3 { font-family: var(--font-serif); font-size: 1.25rem; margin: 0.45rem 0 0.55rem; }
+        .case-body p { font-size: 0.875rem; color: var(--ink-soft); }
+        .case-foot {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 1.15rem; padding-top: 1.05rem; border-top: 1px dashed var(--line-strong);
+            font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-soft);
+        }
+        .case-foot b { color: var(--pine); font-size: 0.95rem; }
+
+        /* ── 评价 ───────────────────────────────────── */
+        .voices { background: var(--pine-deep); color: var(--paper); }
+        .voices .sec-title { color: var(--paper); }
+        .voice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+        .voice-card {
+            background: rgba(246,240,228,0.06);
+            border: 1px solid rgba(246,240,228,0.14);
+            border-radius: var(--radius-lg); padding: 2.1rem 1.9rem;
+            position: relative;
+        }
+        .voice-card .quote {
+            font-family: var(--font-serif); font-size: 2.8rem; line-height: 1;
+            color: var(--ochre); margin-bottom: 0.65rem;
+        }
+        .voice-card p {
+            font-size: 0.98rem; line-height: 1.85; color: rgba(246,240,228,0.85);
+        }
+        .voice-user {
+            display: flex; align-items: center; gap: 0.95rem; margin-top: 1.55rem;
+        }
+        .voice-user .ava {
+            width: 46px; height: 46px; border-radius: 50%;
+            display: grid; place-items: center;
+            font-family: var(--font-serif); font-weight: 700; font-size: 1.05rem;
+            background: var(--ochre); color: var(--pine-deep);
+        }
+        .voice-user b { font-size: 0.95rem; display: block; }
+        .voice-user span { font-size: 0.78rem; opacity: 0.62; }
+        .voice-stars { color: var(--ochre); letter-spacing: 0.18em; font-size: 0.85rem; margin-top: 0.35rem; }
+
+        /* ── FAQ ───────────────────────────────────── */
+        .faq-list { max-width: 820px; margin: 0 auto; }
+        details.faq {
+            background: var(--cream-card); border: 1px solid var(--line);
+            border-radius: var(--radius-md); margin-bottom: 1rem; overflow: hidden;
+            transition: box-shadow 0.3s ease;
+        }
+        details.faq[open] { box-shadow: var(--shadow-soft); }
+        details.faq summary {
+            cursor: pointer; list-style: none; padding: 1.55rem 1.9rem;
+            font-family: var(--font-serif); font-size: 1.14rem; font-weight: 700;
+            display: flex; justify-content: space-between; align-items: center; gap: 1.2rem;
+        }
+        details.faq summary::-webkit-details-marker { display: none; }
+        details.faq summary .sign {
+            width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+            border: 1.5px solid var(--line-strong); position: relative;
+            transition: all 0.3s ease;
+        }
+        details.faq summary .sign::before,
+        details.faq summary .sign::after {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 12px; height: 2px; background: var(--ink);
+            transform: translate(-50%, -50%); transition: transform 0.3s ease;
+        }
+        details.faq summary .sign::after { transform: translate(-50%, -50%) rotate(90deg); }
+        details.faq[open] summary .sign { background: var(--clay); border-color: var(--clay); }
+        details.faq[open] summary .sign::before,
+        details.faq[open] summary .sign::after { background: var(--cream-card); }
+        details.faq[open] summary .sign::after { transform: translate(-50%, -50%) rotate(0deg); }
+        details.faq .faq-body {
+            padding: 0 1.9rem 1.75rem; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.9;
+        }
+
+        /* ── CTA 登记 ───────────────────────────────── */
+        .cta {
+            background: var(--paper-2); padding: 5.2rem 0;
+        }
+        .cta-card {
+            background: var(--cream-card); border: 1px solid var(--line);
+            border-radius: var(--radius-xl); padding: 3.6rem;
+            display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3.2rem;
+            box-shadow: var(--shadow-lift); position: relative; overflow: hidden;
+        }
+        .cta-card::before {
+            content: ''; position: absolute; right: -80px; top: -80px;
+            width: 280px; height: 280px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(217,164,65,0.22), transparent 70%);
+        }
+        .cta h2 {
+            font-family: var(--font-serif); font-size: clamp(1.85rem, 3vw, 2.5rem);
+            line-height: 1.25; font-weight: 900;
+        }
+        .cta p { color: var(--ink-soft); margin: 1.15rem 0 1.9rem; }
+        .cta-perks { display: flex; flex-direction: column; gap: 0.8rem; }
+        .cta-perks .perk {
+            display: flex; align-items: center; gap: 0.75rem; font-size: 0.95rem;
+        }
+        .cta-perks .tick {
+            width: 24px; height: 24px; border-radius: 50%; background: var(--pine);
+            color: var(--paper); display: grid; place-items: center;
+            font-size: 0.72rem; flex-shrink: 0;
+        }
+        .form-box {
+            background: var(--paper-2); border-radius: var(--radius-lg);
+            padding: 2.15rem; position: relative; z-index: 1;
+        }
+        .form-box h3 { font-family: var(--font-serif); font-size: 1.35rem; margin-bottom: 1.35rem; }
+        .form-row { margin-bottom: 1.15rem; }
+        .form-row label {
+            display: block; font-size: 0.82rem; font-weight: 600;
+            margin-bottom: 0.42rem; color: var(--ink-soft);
+        }
+        .form-row input, .form-row select {
+            width: 100%; padding: 0.85rem 1.1rem;
+            border: 1.5px solid var(--line-strong); border-radius: 10px;
+            background: var(--cream-card); font-family: var(--font-sans);
+            font-size: 0.95rem; color: var(--ink); outline: none;
+            transition: border 0.25s ease, box-shadow 0.25s ease;
+        }
+        .form-row input:focus, .form-row select:focus {
+            border-color: var(--clay);
+            box-shadow: 0 0 0 4px rgba(196,89,58,0.14);
+        }
+        .form-box .btn { width: 100%; justify-content: center; margin-top: 0.55rem; }
+        .form-fine { font-size: 0.75rem; color: var(--ink-soft); margin-top: 1rem; line-height: 1.6; }
+
+        /* ── 页脚 ───────────────────────────────────── */
+        footer {
+            background: var(--pine-deep); color: var(--paper);
+            padding: 4.5rem 0 2.4rem; overflow: hidden;
+        }
+        .foot-grid {
+            display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 2.6rem;
+            padding-bottom: 3.2rem; border-bottom: 1px solid rgba(246,240,228,0.14);
+        }
+        .foot-brand .logo { color: var(--paper); margin-bottom: 1.15rem; }
+        .foot-brand p { font-size: 0.92rem; opacity: 0.66; max-width: 20rem; line-height: 1.85; }
+        .foot-col h4 {
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.22em;
+            text-transform: uppercase; color: var(--ochre); margin-bottom: 1.25rem;
+        }
+        .foot-col a {
+            display: block; color: rgba(246,240,228,0.72); text-decoration: none;
+            font-size: 0.92rem; margin-bottom: 0.72rem; transition: color 0.25s ease;
+        }
+        .foot-col a:hover { color: var(--ochre); }
+        .foot-giant {
+            font-family: var(--font-serif); font-weight: 900;
+            font-size: clamp(3.8rem, 12vw, 10.5rem); line-height: 1;
+            text-align: center; letter-spacing: 0.015em;
+            padding: 2.8rem 0 1.2rem;
+            background: linear-gradient(180deg, rgba(246,240,228,0.32), rgba(246,240,228,0.06));
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent; color: transparent;
+        }
+        .foot-legal {
+            display: flex; justify-content: space-between; gap: 1.2rem; flex-wrap: wrap;
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em;
+            opacity: 0.55;
+        }
+
+        /* ── 滚动渐入（html.js 守卫，默认可见） ──────── */
+        .reveal { transition: opacity 0.8s ease, transform 0.8s ease; }
+        html.js .reveal:not(.in) { opacity: 0; transform: translateY(32px); }
+        .reveal.in { opacity: 1; transform: translateY(0); }
+
+        /* ── 响应式 ─────────────────────────────────── */
+        @media (max-width: 1020px) {
+            .hero-grid, .calc-grid, .cta-card { grid-template-columns: 1fr; }
+            .svc-grid, .team-grid { grid-template-columns: repeat(2, 1fr); }
+            .steps { grid-template-columns: repeat(2, 1fr); }
+            .steps::before { display: none; }
+            .cases-grid, .voice-grid, .databand-grid { grid-template-columns: repeat(2, 1fr); }
+            .foot-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 640px) {
+            .nav-links { display: none; }
+            .hero { padding: 3.6rem 0 3rem; }
+            .hero-stats { flex-wrap: wrap; gap: 1.6rem; }
+            .svc-grid, .steps, .cases-grid, .voice-grid, .databand-grid, .team-grid { grid-template-columns: 1fr; }
+            .ba-wrap { height: 320px; }
+            .calc-panel, .calc-result, .cta-card { padding: 1.75rem; }
+            .cmp-table { overflow-x: auto; }
+            .cmp-table table { min-width: 640px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部流水条 -->
+    <div class="ticker-bar">
+        <div class="ticker-track">
+            <span><b>免费勘测</b> · 全城 2 小时响应</span>
+            <span>2026 冬季焕新季 · <b>签约直减 ¥8,800</b></span>
+            <span>12 月在建工地 <b>217 个</b> · 可预约参观</span>
+            <span>老房电路 / 防水 / 适老化改造 <b>专项补贴</b></span>
+            <span><b>免费勘测</b> · 全城 2 小时响应</span>
+            <span>2026 冬季焕新季 · <b>签约直减 ¥8,800</b></span>
+        </div>
+    </div>
+
+    <!-- 导航 -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <a class="logo" href="#">
+                <span class="logo-mark">⌂</span>
+                RENEST <span style="font-weight:500; font-size:.95rem; color:var(--ink-soft); margin-left:-.3rem;">焕新家</span>
+            </a>
+            <div class="nav-links">
+                <a href="#services">服务</a>
+                <a href="#cases">案例</a>
+                <a href="#process">流程</a>
+                <a href="#quote">报价</a>
+                <a href="#team">工长</a>
+                <a href="#faq">常见问题</a>
+            </div>
+            <a class="btn btn-primary" href="#register">预约免费勘测 →</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+        <div class="wrap hero-grid">
+            <div>
+                <div class="hero-eyebrow"><span class="dot"></span> OLD HOUSE · NEW LIFE — 旧房改造专家</div>
+                <h1>把老房子，<br>住成 <em>新的日常</em>。</h1>
+                <p class="hero-sub">
+                    RENEST 焕新家专注旧房改造 9 年。从免费勘测、设计方案、透明报价到 90 天准时交付，
+                    一位专属工长全程负责——把 20 年的房龄，改成你想要的生活。
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#register">预约免费勘测</a>
+                    <a class="btn btn-ghost" href="#cases">看看改造案例</a>
+                    <div class="hero-note"><b>4.9</b> / 5 · 来自 3,200+ 位业主评价</div>
+                </div>
+                <div class="hero-stats">
+                    <div>
+                        <div class="stat-num" data-count="3200">0<small>+</small></div>
+                        <div class="stat-label">累计改造老房（套）</div>
+                    </div>
+                    <div>
+                        <div class="stat-num" data-count="98">0<small>%</small></div>
+                        <div class="stat-label">准期交付率</div>
+                    </div>
+                    <div>
+                        <div class="stat-num" data-count="10">0<small>年</small></div>
+                        <div class="stat-label">隐蔽工程质保</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CSS 插画 -->
+            <div class="hero-art">
+                <div class="house-card">
+                    <div class="house-scene">
+                        <div class="sun"></div>
+                        <div class="cloud c1"></div>
+                        <div class="cloud c2"></div>
+                        <div class="chimney"></div>
+                        <div class="smoke"></div>
+                        <div class="smoke s2"></div>
+                        <div class="smoke s3"></div>
+                        <div class="house">
+                            <div class="roof"></div>
+                            <div class="house-body">
+                                <div class="win"></div>
+                                <div class="door"></div>
+                                <div class="win"></div>
+                            </div>
+                        </div>
+                        <div class="tree t1"><div class="leaves"></div><div class="trunk"></div></div>
+                        <div class="tree t2"><div class="leaves"></div><div class="trunk"></div></div>
+                    </div>
+                    <div class="float-card fc1">
+                        <div class="ico" style="background:rgba(196,89,58,0.14);">📐</div>
+                        <div><b>3 套免费方案</b><span>上门量房 · 48h 出图</span></div>
+                    </div>
+                    <div class="float-card fc2">
+                        <div class="ico" style="background:rgba(41,75,54,0.12);">🛡️</div>
+                        <div><b>先施工 · 后付款</b><span>5 个验收节点分期付</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Marquee -->
+    <div class="marquee">
+        <div class="marquee-track">
+            <span>整屋翻新</span><span class="sep">✦</span>
+            <span>厨卫专项</span><span class="sep">✦</span>
+            <span>适老化改造</span><span class="sep">✦</span>
+            <span>老房水电重排</span><span class="sep">✦</span>
+            <span>收纳系统设计</span><span class="sep">✦</span>
+            <span>阳台扩容</span><span class="sep">✦</span>
+            <span>整屋翻新</span><span class="sep">✦</span>
+            <span>厨卫专项</span><span class="sep">✦</span>
+            <span>适老化改造</span><span class="sep">✦</span>
+            <span>老房水电重排</span><span class="sep">✦</span>
+        </div>
+    </div>
+
+    <!-- 服务矩阵 -->
+    <section class="services reveal" id="services">
+        <div class="wrap">
+            <div class="sec-head">
+                <div class="kicker">WHAT WE RENOVATE</div>
+                <h2 class="sec-title">老房子的每一种「不顺手」，<br>我们都有对应的解法</h2>
+                <p class="sec-desc">不做大而全的装修公司。9 年只做一件事：把老房子改到能再住 20 年。</p>
+            </div>
+            <div class="svc-grid">
+                <div class="svc-card" data-no="01">
+                    <div class="svc-ico" style="background:rgba(196,89,58,0.12);">🏠</div>
+                    <h3>整屋翻新</h3>
+                    <p>格局重塑 + 全屋水电重排 + 五恒系统可选，70–140㎡ 老房整体焕新。</p>
+                    <div class="svc-meta"><span>参考工期 90 天</span><b>¥1,299/㎡ 起</b></div>
+                </div>
+                <div class="svc-card" data-no="02">
+                    <div class="svc-ico" style="background:rgba(217,164,65,0.16);">🍳</div>
+                    <h3>厨卫专项</h3>
+                    <p>防水双保险 + 存水弯重做 + 烟道改造，15 天解决老厨房老卫生间的全部隐患。</p>
+                    <div class="svc-meta"><span>参考工期 15 天</span><b>¥28,800 起</b></div>
+                </div>
+                <div class="svc-card" data-no="03">
+                    <div class="svc-ico" style="background:rgba(41,75,54,0.12);">🌿</div>
+                    <h3>适老化改造</h3>
+                    <p>无障碍动线、防滑地面、扶手与感应夜灯，让父母在家多住十年安心。</p>
+                    <div class="svc-meta"><span>参考工期 21 天</span><b>¥39,800 起</b></div>
+                </div>
+                <div class="svc-card" data-no="04">
+                    <div class="svc-ico" style="background:rgba(74,92,80,0.12);">📦</div>
+                    <h3>局部扩容</h3>
+                    <p>阳台并入客厅、储物墙系统、儿童成长房——不动大格局的小手术。</p>
+                    <div class="svc-meta"><span>参考工期 7 天</span><b>¥9,800 起</b></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Before / After -->
+    <section class="reveal" id="cases">
+        <div class="wrap">
+            <div class="sec-head">
+                <div class="kicker">DRAG TO REVEAL · 前后对比</div>
+                <h2 class="sec-title">同一间房子，<br>被生活重新设计了一次</h2>
+                <p class="sec-desc">拖动中间的滑块，看看 1998 年的「老破小」如何变成今天的家。全部为 RENEST 真实在建项目实拍。</p>
+            </div>
+
+            <div class="ba-wrap" id="baWrap">
+                <div class="ba-scene ba-after">
+                    <div class="ba-room">
+                        <div class="ba-win"></div>
+                        <div class="ba-sofa"></div>
+                        <div class="ba-floor"></div>
+                    </div>
+                </div>
+                <div class="ba-scene ba-before ba-clip" id="baClip">
+                    <div class="ba-room">
+                        <div class="ba-win"></div>
+                        <div class="ba-sofa"></div>
+                        <div class="ba-floor"></div>
+                    </div>
+                </div>
+                <div class="ba-tag left">BEFORE · 1998</div>
+                <div class="ba-tag right">AFTER · 2026</div>
+                <div class="ba-handle" id="baHandle">
+                    <div class="ba-knob">拖动</div>
+                </div>
+            </div>
+            <div class="ba-caption">
+                <div>
+                    <div class="addr">CASE NO.RN-2176 · 徐汇区 · 天钥桥路</div>
+                    <h4>62㎡ 两居 — 暗厅变亮厅，收纳翻三倍</h4>
+                </div>
+                <div class="meta">工期 82 天 · 造价 ¥21.6 万 · 设计师 林知远 / 工长 老周</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 流程 -->
+    <section class="process reveal" id="process">
+        <div class="wrap">
+            <div class="sec-head">
+                <div class="kicker" style="color:var(--ochre);">HOW IT WORKS</div>
+                <h2 class="sec-title">四步，把「不敢动工」<br>变成「准时入住」</h2>
+                <p class="sec-desc">每一步都有交付物、有验收标准、有对应付款节点。没有「大概」「差不多」。</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-no">1</div>
+                    <h3>免费上门勘测</h3>
+                    <p>结构安全排查、管线检测、采光与动线记录，2 小时内出具勘测报告。</p>
+                    <span class="dur">DAY 0–2 · ¥0</span>
+                </div>
+                <div class="step">
+                    <div class="step-no">2</div>
+                    <h3>3 套方案 + 3D 预演</h3>
+                    <p>布局方案、材料清单、生活场景模拟，VR 里先「住」一遍再决定。</p>
+                    <span class="dur">DAY 3–10 · ¥0</span>
+                </div>
+                <div class="step">
+                    <div class="step-no">3</div>
+                    <h3>闭口合同 · 透明报价</h3>
+                    <p>128 项工料明细逐条可查，闭口价签约，增项超 3% 由我们承担。</p>
+                    <span class="dur">DAY 11 · 签约</span>
+                </div>
+                <div class="step">
+                    <div class="step-no">4</div>
+                    <h3>施工直播 · 90 天交付</h3>
+                    <p>5 大节点验收分期付款，24h 工地直播，交付后 10 年隐蔽工程质保。</p>
+                    <span class="dur">DAY 12–90 · 入住</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 报价计算器 -->
+    <section class="reveal" id="quote">
+        <div class="wrap">
+            <div class="sec-head">
+                <div class="kicker">INSTANT ESTIMATE</div>
+                <h2 class="sec-title">30 秒，算出你家的改造预算</h2>
+                <p class="sec-desc">拖动下面的参数，实时估算。真实报价以勘测后出具的闭口合同为准。</p>
+            </div>
+            <div class="calc-grid">
+                <div class="calc-panel">
+                    <div class="calc-field">
+                        <label>房屋面积 <span class="val"><span id="areaVal">78</span> ㎡</span></label>
+                        <input type="range" id="areaRange" min="35" max="180" value="78">
+                    </div>
+                    <div class="calc-field">
+                        <label>房龄 <span class="val"><span id="ageVal">20</span> 年</span></label>
+                        <input type="range" id="ageRange" min="5" max="40" value="20">
+                    </div>
+                    <div class="calc-field">
+                        <label>改造范围</label>
+                        <div class="chip-row" id="scopeChips">
+                            <button class="chip active" data-scope="whole" data-mult="1">整屋翻新</button>
+                            <button class="chip" data-scope="kitchen" data-mult="0.35">厨卫专项</button>
+                            <button class="chip" data-scope="elder" data-mult="0.45">适老化改造</button>
+                            <button class="chip" data-scope="partial" data-mult="0.22">局部扩容</button>
+                        </div>
+                    </div>
+                    <div class="calc-field">
+                        <label>材料档次</label>
+                        <div class="chip-row" id="gradeChips">
+                            <button class="chip" data-grade="1299">品质实用</button>
+                            <button class="chip active" data-grade="1899">轻奢升级</button>
+                            <button class="chip" data-grade="2699">设计师严选</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-result">
+                    <div>
+                        <div class="label">ESTIMATED BUDGET · 预估总价</div>
+                        <div class="calc-price">¥ <span id="priceVal">148,122</span></div>
+                        <div class="calc-range">合理区间 ¥ <span id="priceLow">133,300</span> — ¥ <span id="priceHigh">162,900</span>（含税）</div>
+                    </div>
+                    <div class="calc-breakdown">
+                        <div class="row"><span>基础施工 + 水电</span><b id="bkBase">¥ 84,300</b></div>
+                        <div class="row"><span>主材（地板 / 瓷砖 / 洁具）</span><b id="bkMat">¥ 44,600</b></div>
+                        <div class="row"><span>设计 + 项目管理</span><b id="bkDesign">¥ 14,200</b></div>
+                        <div class="row"><span>老房专项（防水 / 管线 / 除霉）</span><b id="bkOld">¥ 5,022</b></div>
+                    </div>
+                    <a class="btn btn-primary" href="#register" style="position:relative; z-index:1;">拿走这份预算清单 →</a>
+                    <div class="calc-note">
+                        * 估价基于 2026 年 12 月 RENEST 华东区域在建工地均值，仅供参考。<br>
+                        * 拆除清运、物业报建费用按实际发生计入，勘测后一次讲清。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 对比表 -->
+    <section class="compare reveal">
+        <div class="wrap">
+            <div class="sec-head">
+                <div class="kicker">WHY RENEST</div>
+                <h2 class="sec-title">三种改法，账要算在前面</h2>
+                <p class="sec-desc">同样是 78㎡ 的老房改造，不同做法的真实成本对比。</p>
+            </div>
+            <div class="cmp-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:26%;">对比项</th>
+                            <th>自己找散工</th>
+                            <th>传统装修公司</th>
+                            <th class="hl"><span class="badge">RENEST 推荐</span>焕新家</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="feat">报价透明度</td>
+                            <td>口头估价，随做随加</td>
+                            <td class="ic-mid">低开高走，增项常见</td>
+                            <td class="hl ic-yes">128 项闭口价，超支我们担</td>
+                        </tr>
+                        <tr>
+                            <td class="feat">工期确定性</td>
+                            <td class="ic-no">依赖工人心情，普遍拖 2–3 个月</td>
+                            <td class="ic-mid">有排期，多工地串场</td>
+                            <td class="hl ic-yes">90 天准时交付率 98%，延时赔付</td>
+                        </tr>
+                        <tr>
+                            <td class="feat">隐蔽工程质保</td>
+                            <td class="ic-no">口头承诺，出事找不到人</td>
+                            <td>普遍 2–5 年</td>
+                            <td class="hl ic-yes">10 年质保 + 24h 响应</td>
+                        </tr>
+                        <tr>
+                            <td class="feat">施工可视化</td>
+                            <td class="ic-no">全靠跑工地</td>
+                            <td class="ic-mid">微信群发照片</td>
+                            <td class="hl ic-yes">24h 工地直播 + 5 节点验收</td>
+                        </tr>
+                        <tr>
+                            <td class="feat">老人 / 儿童友好</td>
+                            <td class="ic-no">无专项经验</td>
+                            <td class="ic-mid">按需加钱</td>
+                            <td class="hl ic-yes">适老化 / 成长房标准模块</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 工长团队 -->
+    <section class="reveal" id="team">
+        <div class="wrap">
+            <div class="sec-head">
+                <div class="kicker">THE CREW · 项目工长</div>
+                <h2 class="sec-title">你请的不是装修队，<br>是一个对结果负责的人</h2>
+                <p class="sec-desc">RENEST 的每位工长平均 15 年以上老房经验，从勘测到交付，全程只服务 2 个工地。</p>
+            </div>
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="team-photo" style="background:linear-gradient(150deg,#294B36,#4A6B54);">
+                        <span class="initials">周</span><span class="exp">18 年经验</span>
+                    </div>
+                    <div class="team-info">
+                        <h3>周建国</h3>
+                        <div class="team-role">CHIEF FOREMAN · 总工长</div>
+                        <p>「老房的脾气全在墙里。拆开之前，先尊重它 20 年的结构。」</p>
+                        <div class="team-tags"><span>水电重排</span><span>结构加固</span><span>312 套交付</span></div>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-photo" style="background:linear-gradient(150deg,#C4593A,#E2805F);">
+                        <span class="initials">林</span><span class="exp">12 年经验</span>
+                    </div>
+                    <div class="team-info">
+                        <h3>林知远</h3>
+                        <div class="team-role">LEAD DESIGNER · 主案设计</div>
+                        <p>「62㎡ 不是小，是没被认真对待。收纳做对，小家也能住出松弛感。」</p>
+                        <div class="team-tags"><span>小户型</span><span>收纳系统</span><span>198 套交付</span></div>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-photo" style="background:linear-gradient(150deg,#D9A441,#B9832E);">
+                        <span class="initials">陈</span><span class="exp">15 年经验</span>
+                    </div>
+                    <div class="team-info">
+                        <h3>陈美兰</h3>
+                        <div class="team-role">ELDER-CARE SPECIALIST · 适老改造</div>
+                        <p>「给父母改房子，标准不是好看，是他们半夜起来不用扶墙。」</p>
+                        <div class="team-tags"><span>无障碍动线</span><span>防滑体系</span><span>143 套交付</span></div>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-photo" style="background:linear-gradient(150deg,#4A5C50,#75887B);">
+                        <span class="initials">赵</span><span class="exp">16 年经验</span>
+                    </div>
+                    <div class="team-info">
+                        <h3>赵永强</h3>
+                        <div class="team-role">SITE ENGINEER · 驻场工程师</div>
+                        <p>「防水这块，我只认 48 小时闭水试验的录像，不认感觉。」</p>
+                        <div class="team-tags"><span>防水工程</span><span>监理验收</span><span>402 套交付</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数据带 -->
+    <div class="databand reveal">
+        <div class="wrap databand-grid">
+            <div>
+                <div class="num" data-count="3200">0<small>+</small></div>
+                <div class="lab">累计改造老房（套）</div>
+            </div>
+            <div>
+                <div class="num" data-count="98">0<small>%</small></div>
+                <div class="lab">90 天准时交付率</div>
+            </div>
+            <div>
+                <div class="num" data-count="4">0<small>.9</small></div>
+                <div class="lab">业主平均评分</div>
+            </div>
+            <div>
+                <div class="num" data-count="10">0<small>年</small></div>
+                <div class="lab">隐蔽工程质保</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 案例画廊 -->
+    <section class="reveal">
+        <div class="wrap">
+            <div class="sec-head">
+                <div class="kicker">RECENT PROJECTS · 近期交付</div>
+                <h2 class="sec-title">刚刚住进去的那些家</h2>
+            </div>
+            <div class="cases-grid">
+                <div class="case-card">
+                    <div class="case-cover" style="background:linear-gradient(145deg,#E4C9A8,#C89B6C);">
+                        <div class="rooms"><i class="tall"></i><i></i><i></i></div>
+                    </div>
+                    <div class="case-body">
+                        <div class="addr">CASE RN-2176 · 徐汇 · 62㎡</div>
+                        <h3>暗厅变亮厅的 62㎡</h3>
+                        <p>拆掉非承重隔墙，借光入厅；整墙收纳系统收下 128 个储物单元。</p>
+                        <div class="case-foot"><span>工期 82 天</span><b>¥21.6 万</b></div>
+                    </div>
+                </div>
+                <div class="case-card">
+                    <div class="case-cover" style="background:linear-gradient(145deg,#A9BDA9,#6E8B72);">
+                        <div class="rooms"><i></i><i class="tall"></i><i></i></div>
+                    </div>
+                    <div class="case-body">
+                        <div class="addr">CASE RN-2190 · 静安 · 89㎡</div>
+                        <h3>三代同堂的适老宅</h3>
+                        <p>双动线布局 + 全屋防滑 + 感应夜灯，父母与孩子各有安静的一半。</p>
+                        <div class="case-foot"><span>工期 96 天</span><b>¥33.8 万</b></div>
+                    </div>
+                </div>
+                <div class="case-card">
+                    <div class="case-cover" style="background:linear-gradient(145deg,#E8B7A2,#C4593A);">
+                        <div class="rooms"><i></i><i></i><i class="tall"></i></div>
+                    </div>
+                    <div class="case-body">
+                        <div class="addr">CASE RN-2204 · 普陀 · 71㎡</div>
+                        <h3>1998 砖混的厨房革命</h3>
+                        <p>烟道改位 + 开放式餐厨 + 15 天专项攻坚，告别油腻的暗厨房。</p>
+                        <div class="case-foot"><span>工期 45 天</span><b>¥15.2 万</b></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 业主评价 -->
+    <section class="voices reveal">
+        <div class="wrap">
+            <div class="sec-head">
+                <div class="kicker" style="color:var(--ochre);">HOMEOWNER STORIES</div>
+                <h2 class="sec-title">住进去之后，他们说——</h2>
+            </div>
+            <div class="voice-grid">
+                <div class="voice-card">
+                    <div class="quote">“</div>
+                    <p>最打动我的是那份闭口合同，128 项明细一条条讲。装修 20 年来头一次，结账和预算一样多。</p>
+                    <div class="voice-user">
+                        <div class="ava">许</div>
+                        <div>
+                            <b>许女士 · 徐汇 62㎡</b>
+                            <span>交付于 2026 年 8 月</span>
+                            <div class="voice-stars">★★★★★</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="voice-card">
+                    <div class="quote">“</div>
+                    <p>给我爸妈改的房子，陈工长连扶手高度都按我爸的身高算。现在他半夜起来，我终于不用绷着神经听动静了。</p>
+                    <div class="voice-user">
+                        <div class="ava">王</div>
+                        <div>
+                            <b>王先生 · 静安 89㎡</b>
+                            <span>交付于 2026 年 10 月</span>
+                            <div class="voice-stars">★★★★★</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="voice-card">
+                    <div class="quote">“</div>
+                    <p>工期比承诺的还早 6 天。工地直播我每天睡前刷一遍，比追剧还上瘾——看着家一点点变好。</p>
+                    <div class="voice-user">
+                        <div class="ava">陆</div>
+                        <div>
+                            <b>陆先生 · 普陀 71㎡</b>
+                            <span>交付于 2026 年 11 月</span>
+                            <div class="voice-stars">★★★★★</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="reveal" id="faq">
+        <div class="wrap">
+            <div class="sec-head center">
+                <div class="kicker center">FAQ</div>
+                <h2 class="sec-title">动工之前，先把话说清楚</h2>
+            </div>
+            <div class="faq-list">
+                <details class="faq" open>
+                    <summary>老房子改造，最需要注意的是什么？<span class="sign"></span></summary>
+                    <div class="faq-body">
+                        结构安全和隐蔽工程。1990 年代前的砖混结构不能随意拆墙，我们会在勘测阶段做结构排查；
+                        水电管线普遍已到使用寿命，RENEST 默认全屋重排而非局部修补，并提供 10 年质保。
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>报价会不会做着做着就超了？<span class="sign"></span></summary>
+                    <div class="faq-body">
+                        签约即闭口价，合同附 128 项工料明细。除非业主主动变更方案，
+                        增项金额超过合同价 3% 的部分由 RENEST 承担，写进合同第 7 条。
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>施工期间我需要天天去工地吗？<span class="sign"></span></summary>
+                    <div class="faq-body">
+                        不需要。工地 24 小时直播可随时查看，关键节点（水电验收、防水闭水、中期验收、
+                        竣工预验、交付）会邀请你到场，其余进度每天推送图文日志。
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>老房改造可以申请补贴吗？<span class="sign"></span></summary>
+                    <div class="faq-body">
+                        部分城市对适老化改造、节能改造有专项补贴（最高 ¥20,000）。
+                        勘测后我们的客户经理会帮你核对资格并协助准备申报材料。
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>设计不满意怎么办？<span class="sign"></span></summary>
+                    <div class="faq-body">
+                        勘测与方案阶段完全免费。3 套方案包含 2 轮免费修改，仍不满意可无条件终止合作，
+                        不收取任何费用——我们宁愿前期多花时间，也不要将就开工。
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA 登记 -->
+    <div class="cta reveal" id="register">
+        <div class="wrap">
+            <div class="cta-card">
+                <div>
+                    <div class="kicker">REGISTER INTEREST · 预约登记</div>
+                    <h2>留下地址，<br>我们带着工具箱上门</h2>
+                    <p>免费勘测包含：结构安全排查、管线检测、采光动线评估、3 套初步方案。不推销、不套路。</p>
+                    <div class="cta-perks">
+                        <div class="perk"><span class="tick">✓</span> 2 小时内电话确认，48 小时内上门</div>
+                        <div class="perk"><span class="tick">✓</span> 勘测报告 + 预算清单当场带走</div>
+                        <div class="perk"><span class="tick">✓</span> 12 月签约享焕新季直减 ¥8,800</div>
+                    </div>
+                </div>
+                <div class="form-box">
+                    <h3>预约免费勘测</h3>
+                    <div class="form-row">
+                        <label>称呼</label>
+                        <input type="text" placeholder="怎么称呼您？">
+                    </div>
+                    <div class="form-row">
+                        <label>手机号</label>
+                        <input type="tel" placeholder="用于确认上门时间">
+                    </div>
+                    <div class="form-row">
+                        <label>房屋所在区域</label>
+                        <select>
+                            <option>徐汇区</option>
+                            <option>静安区</option>
+                            <option>普陀区</option>
+                            <option>长宁区</option>
+                            <option>浦东新区</option>
+                            <option>其他区域</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label>房龄</label>
+                        <select>
+                            <option>10 年以内</option>
+                            <option selected>10–20 年</option>
+                            <option>20–30 年</option>
+                            <option>30 年以上</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary">提交预约 →</button>
+                    <div class="form-fine">提交即表示同意 RENEST 隐私政策。我们只用这些信息安排勘测，不作他用。</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="wrap">
+            <div class="foot-grid">
+                <div class="foot-brand">
+                    <a class="logo" href="#">
+                        <span class="logo-mark" style="background:var(--ochre); color:var(--pine-deep);">⌂</span>
+                        RENEST 焕新家
+                    </a>
+                    <p>旧房改造一站式服务平台。9 年，3,200 套老房，一个把「住」这件事做认真的团队。</p>
+                </div>
+                <div class="foot-col">
+                    <h4>服务</h4>
+                    <a href="#services">整屋翻新</a>
+                    <a href="#services">厨卫专项</a>
+                    <a href="#services">适老化改造</a>
+                    <a href="#services">局部扩容</a>
+                </div>
+                <div class="foot-col">
+                    <h4>了解我们</h4>
+                    <a href="#cases">改造案例</a>
+                    <a href="#team">工长团队</a>
+                    <a href="#process">施工流程</a>
+                    <a href="#faq">常见问题</a>
+                </div>
+                <div class="foot-col">
+                    <h4>联系</h4>
+                    <a href="#register">预约免费勘测</a>
+                    <a href="#">400-820-1998</a>
+                    <a href="#">hello@renest.example</a>
+                    <a href="#">在建工地参观</a>
+                </div>
+            </div>
+            <div class="foot-giant">RENEST</div>
+            <div class="foot-legal">
+                <span>© 2026 RENEST 焕新家 · OLD HOUSE, NEW LIFE</span>
+                <span>沪 ICP 备 2026-0000 号 · 家装施工资质 JZ-2026-0198</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* ── 滚动渐入 + count-up（html.js 守卫配套，无 IO 兜底） ── */
+        const revealAll = () => document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+        const counterFinals = () => document.querySelectorAll('[data-count]').forEach(el => {
+            const s = el.querySelector('small');
+            el.innerHTML = parseInt(el.dataset.count, 10).toLocaleString() + (s ? s.outerHTML : '');
+        });
+        const runCountups = () => {
+            document.querySelectorAll('[data-count]').forEach(el => {
+                if (el.dataset.done) return;
+                el.dataset.done = '1';
+                const target = parseInt(el.dataset.count, 10);
+                const suffix = el.querySelector('small');
+                const suffixHtml = suffix ? suffix.outerHTML : '';
+                const dur = 1500;
+                const start = performance.now();
+                const tick = (now) => {
+                    const p = Math.min((now - start) / dur, 1);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    el.innerHTML = Math.round(target * eased).toLocaleString() + suffixHtml;
+                    if (p < 1) requestAnimationFrame(tick);
+                };
+                requestAnimationFrame(tick);
+            });
+        };
+        if (!('IntersectionObserver' in window)) {
+            revealAll(); counterFinals();
+        } else {
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+                });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+            const cio = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) { runCountups(); cio.disconnect(); }
+                });
+            }, { threshold: 0.4 });
+            document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
+            /* 兜底：6 秒后强制显示 + count-up 落终值，防止截图/无滚动环境空白 */
+            setTimeout(() => { revealAll(); counterFinals(); }, 6000);
+        }
+
+        /* ── Before / After 滑块 ── */
+        (function () {
+            const wrap = document.getElementById('baWrap');
+            const clip = document.getElementById('baClip');
+            const handle = document.getElementById('baHandle');
+            if (!wrap) return;
+            let dragging = false;
+            const move = (clientX) => {
+                const rect = wrap.getBoundingClientRect();
+                let pct = ((clientX - rect.left) / rect.width) * 100;
+                pct = Math.max(4, Math.min(96, pct));
+                clip.style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
+                handle.style.left = pct + '%';
+            };
+            wrap.addEventListener('mousedown', (e) => { dragging = true; move(e.clientX); });
+            window.addEventListener('mousemove', (e) => { if (dragging) move(e.clientX); });
+            window.addEventListener('mouseup', () => { dragging = false; });
+            wrap.addEventListener('touchstart', (e) => { move(e.touches[0].clientX); }, { passive: true });
+            wrap.addEventListener('touchmove', (e) => { move(e.touches[0].clientX); }, { passive: true });
+        })();
+
+        /* ── 报价计算器 ── */
+        (function () {
+            const areaRange = document.getElementById('areaRange');
+            const ageRange = document.getElementById('ageRange');
+            const areaVal = document.getElementById('areaVal');
+            const ageVal = document.getElementById('ageVal');
+            const priceVal = document.getElementById('priceVal');
+            const priceLow = document.getElementById('priceLow');
+            const priceHigh = document.getElementById('priceHigh');
+            if (!areaRange) return;
+
+            let scopeMult = 1, grade = 1899;
+
+            const chipGroup = (id, cb) => {
+                const box = document.getElementById(id);
+                box.addEventListener('click', (e) => {
+                    const chip = e.target.closest('.chip');
+                    if (!chip) return;
+                    box.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    cb(chip);
+                    calc();
+                });
+            };
+            chipGroup('scopeChips', (c) => { scopeMult = parseFloat(c.dataset.mult); });
+            chipGroup('gradeChips', (c) => { grade = parseInt(c.dataset.grade, 10); });
+
+            const fmt = (n) => Math.round(n).toLocaleString();
+
+            function calc() {
+                const area = parseInt(areaRange.value, 10);
+                const age = parseInt(ageRange.value, 10);
+                areaVal.textContent = area;
+                ageVal.textContent = age;
+
+                const base = area * grade * scopeMult;
+                const ageFactor = 1 + Math.max(0, age - 10) * 0.006;
+                const total = base * ageFactor * 1.12;   // 含设计管理费与老房专项
+                const mat = total * 0.30;
+                const design = total * 0.096;
+                const old = total * 0.034;
+                const labor = total - mat - design - old;
+
+                priceVal.textContent = fmt(total);
+                priceLow.textContent = fmt(total * 0.9);
+                priceHigh.textContent = fmt(total * 1.1);
+                document.getElementById('bkBase').textContent = '¥ ' + fmt(labor);
+                document.getElementById('bkMat').textContent = '¥ ' + fmt(mat);
+                document.getElementById('bkDesign').textContent = '¥ ' + fmt(design);
+                document.getElementById('bkOld').textContent = '¥ ' + fmt(old);
+            }
+
+            areaRange.addEventListener('input', calc);
+            ageRange.addEventListener('input', calc);
+            calc();
+        })();
+
+        /* ── 表单占位提交 ── */
+        document.querySelector('.form-box .btn')?.addEventListener('click', function () {
+            this.textContent = '✓ 已收到，客户经理 2 小时内联系您';
+            this.style.background = 'var(--pine)';
+        });
+    </script>
+</body>
+</html>

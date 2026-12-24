@@ -32,6 +32,9 @@ pageDetail:
   prev:
     text: PIGMENT SUPPLY 艺术家颜料与画材商店
     link: /pages/pigment-supply.html
+  next:
+    text: RENEST 焕新家 旧房改造服务平台
+    link: /pages/renest-renovation.html
 ---
 
 <PageDetail />
