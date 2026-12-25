@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 页面灵感画廊
-description: 258 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
+description: 260 个完整页面设计展示 — 像 Awwwards 一样浏览和获取灵感
 sidebar: false
 ---
 
@@ -2368,6 +2368,24 @@ const pages = [
     rating: 9.4,
     description: '城市声音田野录音档案——数据艺术体验（灵感来自 Fine Acts · Awwwards SOTD）：ON AIR 状态栏（REC 计时）+ 滚动变色巨型 Hero（描边/实心混排 + 均衡器动画 + SVG 旋转文字徽章）+ 四格数据条 + 交互式声音地图（网格底图 + 河流/道路 + 5 个脉冲热点点击切换详情面板 + CSS 频谱图重排）+ 分类筛选声音档案 9 卡（波形条 + popIn 交错动画）+ 酸黄声音漫步路线（5 停靠点虚线时间线）+ 三章滚动叙事（84 格热力网格 / 声波环脉冲 / SVG 描边曲线绘制）+ 手风琴 FAQ + 录音师卡 + 薄荷绿 Newsletter CTA（同心圆脉冲）+ 描边字标跑马灯页脚，近黑底 × 酸性黄 × 薄荷绿深夜数据天文台美学',
   },
+  {
+    id: 'paper-trail-stationery',
+    title: 'PAPER TRAIL 纸迹 文具与纸品商店',
+    category: 'ecommerce',
+    tags: ['文具纸品', '横格纸美学', '索引卡', '纸张样品', '编辑排版'],
+    colors: ['#F6F2E9', '#17150F', '#2B4C7E'],
+    rating: 9.3,
+    description: '独立文具与纸品商店——横格纸编辑美学（设计语言来自 Baseline Studio · Awwwards SOTD）：sticky 导航 + 横格纸 Hero（衬线巨字 + 纯 CSS 产品拼贴（笔记本/方格纸/索引卡/铅笔）+ 统计条）+ 纸张样品横条 5 款 swatch（克重/纹理/产地 mono 规格 + hover 展开）+ 索引卡精选产品 6 卡（tab 标签舌 + SKU 编号 + hover 抬升影深）+ 纸的解剖图层分解（封面/内页/线装装订/封底纯 CSS 立体分层）+ 书写工具三件（钢笔/黄铜自动铅笔/墨水纯 CSS 物件）+ 深色工坊故事（count-up 统计 + SVG 环形图）+ 文具月盒订阅（旋转印章 + 表单校验）+ 四栏巨型字标页脚，暖纸白 × 墨黑 × 钢笔蓝文房目录美学',
+  },
+  {
+    id: 'herringbone-tailors',
+    title: 'HERRINGBONE 人字纹 手工定制裁缝工坊',
+    category: 'portfolio',
+    tags: ['定制裁缝', '红线叙事', '面料库', '匠人工坊', '缝线 SVG'],
+    colors: ['#0B0A08', '#F2EDE3', '#FF3A26'],
+    rating: 9.4,
+    description: '手工定制裁缝工坊——一根红线叙事（设计语言来自 Yogi Suria One Thread · Awwwards SOTD）：墨黑 Hero（衬线巨字 + SVG 缝线流动动效 + chalk 纸样粉线装饰）+ 工坊宣言（大号斜体引言 + 三句信条）+ 01–05 定制流程红线时间线（量体/选料/裁剪/试身/成品）+ 面料库 8 款 swatch（纯 CSS 织物纹理 + hover 展开 mono 规格与价格）+ 定制作品集 NO.001–006（客户/场合/面料/工时 metadata）+ 三代传承 count-up + 沿革时间线 + 预约量体表单（品类/日期/面料 + SVG 手绘街区地图）+ 巨型描边字标页脚，墨黑 × 暖米白 × 朱红裁缝红线美学',
+  },
 ]
 
 const categories = [
@@ -2425,12 +2443,12 @@ function getScoreColor(score) {
 
 <div class="gallery-page">
   <!-- SEO Meta -->
-content=\"My Design Lib 页面灵感画廊 — 258 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
+content=\"My Design Lib 页面灵感画廊 — 260 个完整页面设计展示，包含 SaaS 落地页、作品集、仪表盘、电商、创意页面、行业模板等。可预览、看源码、学设计。\"
   <meta name="keywords" content="页面模板, 前端设计, SaaS模板, 作品集模板, 仪表盘模板, 电商模板, 404页面, 设计灵感">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="🎨 页面灵感画廊 — My Design Lib">
-    <meta property="og:description" content="258 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
+    <meta property="og:description" content="260 个完整页面设计展示，像 Awwwards 一样浏览。SaaS 落地页、作品集、仪表盘等高质量页面模板。">
   <meta property="og:url" content="http://101.37.166.208:11930/pages/">
   <link rel="canonical" href="http://101.37.166.208:11930/pages/">
 
@@ -2439,7 +2457,7 @@ content=\"My Design Lib 页面灵感画廊 — 258 个完整页面设计展示�
     <h1>🎨 页面灵感画廊</h1>
     <p>完整的页面设计展示，点击即可预览实时效果，查看源码</p>
     <div class="hero-stats">
-      <span>📦 258 个完整页面</span>
+      <span>📦 260 个完整页面</span>
       <span>🏷️ 7 个分类</span>
       <span>🔄 每日自动更新</span>
     </div>

@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAPER TRAIL 纸迹 — 文具与纸品 · 独立纸品商店</title>
+<meta name="description" content="PAPER TRAIL 纸迹：独立文具与纸品商店。笔记本、信纸卡片、书写工具与纸张样品，为书写者挑选每一张值得落笔的纸。">
+<link rel="stylesheet" href="/tokens/tokens.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ============ 页面级设计变量（独立打开也完整） ============ */
+:root{
+  --paper:#F6F2E9;
+  --paper-2:#EFE9DB;
+  --paper-3:#E7DFCC;
+  --ink:#17150F;
+  --ink-soft:#4A4436;
+  --ink-faint:#8B816B;
+  --accent:#2B4C7E;          /* 钢笔蓝为主点缀 */
+  --accent-deep:#1D3557;
+  --seal:#C4452F;            /* 朱红印章色为次点缀 */
+  --hairline:#C9BFA6;
+  --card:#FBF8F1;
+
+  --font-serif:Georgia,"Times New Roman","Songti SC","Noto Serif SC",serif;
+  --font-mono:"SF Mono","IBM Plex Mono",Menlo,Consolas,"Courier New",monospace;
+  --font-sans:-apple-system,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+
+  --line:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(43,76,126,.13) 31px 32px);
+  --grid:repeating-linear-gradient(to bottom,transparent 0 23px,rgba(23,21,15,.06) 23px 24px),
+         repeating-linear-gradient(to right,transparent 0 23px,rgba(23,21,15,.06) 23px 24px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-sans);
+  line-height:1.65;
+  overflow-x:hidden;
+}
+::selection{background:var(--accent);color:var(--paper)}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+
+/* ============ 滚动入场（html.js 守卫） ============ */
+html.js .reveal:not(.in){opacity:0;transform:translateY(34px)}
+.reveal{transition:opacity .85s cubic-bezier(.22,.9,.3,1),transform .85s cubic-bezier(.22,.9,.3,1)}
+html.js .reveal.d1:not(.in){transform:translateY(34px) translateX(-24px)}
+html.js .reveal.d2:not(.in){transform:translateY(24px) scale(.97)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============ 排版基元 ============ */
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+.mono{font-family:var(--font-mono)}
+.tag{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--accent);
+  display:inline-block;
+}
+.tag::before{content:"[ "}
+.tag::after{content:" ]"}
+.tag.seal{color:var(--seal)}
+.hairline{border:0;border-top:1px solid var(--hairline);width:100%}
+.hairline.double{border-top:3px double var(--hairline)}
+.section-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:32px;
+  padding:26px 0 10px;border-top:1px solid var(--ink);
+}
+.section-num{
+  font-family:var(--font-mono);font-size:13px;letter-spacing:.22em;color:var(--seal);
+}
+.section-title{
+  font-family:var(--font-serif);font-weight:400;
+  font-size:clamp(30px,4.6vw,56px);line-height:1.08;letter-spacing:-.01em;
+}
+.section-title em{font-style:italic;color:var(--accent)}
+.section-sub{max-width:440px;font-size:14px;color:var(--ink-soft);line-height:1.8}
+
+/* ============ 顶部导航 ============ */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:rgba(246,242,233,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--ink);
+}
+.topbar-inner{
+  max-width:1240px;margin:0 auto;padding:0 40px;height:66px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:38px;height:38px;border:1.5px solid var(--ink);border-radius:6px;
+  background:
+    repeating-linear-gradient(to bottom,transparent 0 7px,rgba(43,76,126,.35) 7px 8px),
+    var(--paper-2);
+  position:relative;flex:none;
+}
+.brand-mark::after{
+  content:"PT";position:absolute;inset:0;display:grid;place-items:center;
+  font-family:var(--font-serif);font-size:13px;font-weight:700;color:var(--ink);
+}
+.brand-name{font-family:var(--font-serif);font-size:21px;letter-spacing:.04em}
+.brand-name small{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.3em;
+  display:block;color:var(--ink-faint);text-transform:uppercase;
+}
+.nav{display:flex;gap:34px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase}
+.nav a{position:relative;padding:6px 0;color:var(--ink-soft);transition:color .25s}
+.nav a::after{
+  content:"";position:absolute;left:0;bottom:0;height:1px;width:0;
+  background:var(--seal);transition:width .3s;
+}
+.nav a:hover{color:var(--ink)}
+.nav a:hover::after{width:100%}
+.topbar-cta{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  border:1px solid var(--ink);padding:9px 18px;border-radius:999px;
+  transition:background .25s,color .25s;
+}
+.topbar-cta:hover{background:var(--ink);color:var(--paper)}
+.cart-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--seal);margin-left:8px;vertical-align:1px}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;overflow:hidden;
+  background:
+    var(--line),
+    linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%);
+  border-bottom:1px solid var(--ink);
+}
+.hero-inner{
+  max-width:1240px;margin:0 auto;padding:88px 40px 0;
+  display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:end;
+  min-height:760px;
+}
+.hero-kicker{
+  display:flex;align-items:center;gap:14px;margin-bottom:26px;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-faint);
+}
+.hero-kicker .rule{flex:0 0 56px;height:1px;background:var(--ink-faint)}
+.hero h1{
+  font-family:var(--font-serif);font-weight:400;
+  font-size:clamp(56px,8.6vw,124px);line-height:.98;letter-spacing:-.02em;
+}
+.hero h1 .accent{color:var(--accent);font-style:italic}
+.hero h1 .seal{color:var(--seal)}
+.hero-cn{
+  font-family:var(--font-serif);font-size:clamp(20px,2.6vw,32px);
+  letter-spacing:.55em;color:var(--ink-soft);margin:22px 0 26px;
+}
+.hero-lead{max-width:520px;font-size:16.5px;color:var(--ink-soft);line-height:1.95}
+.hero-actions{display:flex;gap:18px;align-items:center;margin:38px 0 56px;flex-wrap:wrap}
+.btn{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  padding:16px 32px;border-radius:999px;border:1px solid var(--ink);
+  display:inline-flex;align-items:center;gap:10px;cursor:pointer;
+  transition:transform .25s,box-shadow .25s,background .25s,color .25s;
+}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(23,21,15,.28);background:var(--accent);border-color:var(--accent)}
+.btn-ghost:hover{transform:translateY(-3px);background:var(--paper-3);box-shadow:0 12px 26px rgba(23,21,15,.14)}
+.btn .arrow{transition:transform .25s}
+.btn:hover .arrow{transform:translateX(5px)}
+
+/* —— 纯 CSS 产品拼贴（笔记本 / 卡片 / 铅笔几何） —— */
+.collage{position:relative;height:560px;margin-bottom:-1px}
+.collage .sheet{
+  position:absolute;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;
+  box-shadow:10px 14px 0 rgba(23,21,15,.12);
+}
+/* 方格纸大张 */
+.collage .sheet-grid{
+  width:330px;height:430px;right:24px;top:36px;transform:rotate(4deg);
+  background:
+    repeating-linear-gradient(to bottom,transparent 0 21px,rgba(43,76,126,.18) 21px 22px),
+    repeating-linear-gradient(to right,transparent 0 21px,rgba(43,76,126,.18) 21px 22px),
+    var(--card);
+}
+.collage .sheet-grid::before{
+  content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;background:rgba(196,69,47,.5);
+}
+/* 笔记本 */
+.collage .notebook{
+  width:270px;height:350px;left:0;top:120px;transform:rotate(-7deg);
+  background:linear-gradient(160deg,var(--accent-deep),var(--accent));
+  border-color:var(--accent-deep);box-shadow:12px 16px 0 rgba(29,53,87,.25);
+  overflow:hidden;
+}
+.collage .notebook::before{ /* 装订线圈 */
+  content:"";position:absolute;left:16px;top:18px;bottom:18px;width:10px;
+  background:repeating-linear-gradient(to bottom,var(--paper) 0 7px,transparent 7px 22px);
+  border-radius:6px;opacity:.85;
+}
+.collage .notebook::after{
+  content:"FIELD NOTES";position:absolute;left:44px;top:30px;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.34em;color:rgba(246,242,233,.9);
+}
+.notebook-label{
+  position:absolute;left:44px;right:22px;top:76px;
+  border:1px solid rgba(246,242,233,.5);border-radius:6px;padding:14px 16px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;line-height:2.2;
+  color:rgba(246,242,233,.85);text-transform:uppercase;
+}
+.notebook-label b{display:block;font-family:var(--font-serif);font-size:20px;letter-spacing:.06em;color:var(--paper);text-transform:none;font-weight:400}
+/* 索引卡片 */
+.collage .card-mini{
+  width:210px;height:132px;right:0;bottom:52px;transform:rotate(6deg);
+  background:
+    repeating-linear-gradient(to bottom,transparent 0 19px,rgba(43,76,126,.16) 19px 20px),
+    var(--paper-2);
+  padding:16px 18px;
+}
+.card-mini .sku{font-family:var(--font-mono);font-size:9px;letter-spacing:.24em;color:var(--seal)}
+.card-mini .ttl{font-family:var(--font-serif);font-size:17px;margin-top:8px;line-height:1.3}
+.card-mini .sig{position:absolute;right:18px;bottom:12px;font-family:var(--font-serif);font-style:italic;font-size:13px;color:var(--accent)}
+/* 铅笔 */
+.collage .pencil{
+  width:22px;height:320px;left:250px;top:60px;transform:rotate(24deg);
+  background:linear-gradient(90deg,#D9A441 0 28%,#E8B75A 28% 62%,#B9832C 62% 100%);
+  border:1.5px solid var(--ink);border-radius:4px 4px 2px 2px;
+}
+.collage .pencil::before{ /* 笔尖 */
+  content:"";position:absolute;left:-1.5px;right:-1.5px;top:-40px;height:40px;
+  background:linear-gradient(180deg,var(--paper-3),#D9C7A2);
+  border:1.5px solid var(--ink);border-bottom:0;
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+}
+.collage .pencil::after{ /* 石墨尖 */
+  content:"";position:absolute;left:50%;top:-40px;transform:translateX(-50%);
+  width:8px;height:14px;background:var(--ink);
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+}
+.collage .clip{
+  position:absolute;left:34px;top:34px;width:56px;height:56px;border-radius:50%;
+  border:1.5px dashed var(--seal);display:grid;place-items:center;
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.18em;color:var(--seal);
+  transform:rotate(-12deg);background:rgba(246,242,233,.7);
+}
+/* Hero 底部数据条 */
+.hero-stats{
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--ink);margin-top:26px;
+}
+.hero-stats .cell{
+  padding:26px 8px 30px;border-right:1px solid var(--hairline);
+}
+.hero-stats .cell:last-child{border-right:0}
+.hero-stats .num{font-family:var(--font-serif);font-size:34px;line-height:1}
+.hero-stats .lbl{font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);margin-top:8px}
+
+/* ============ 02 纸张样品横条 ============ */
+.swatches{padding:96px 0 110px;background:var(--paper-2);border-bottom:1px solid var(--ink)}
+.swatch-rail{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:52px;
+}
+.swatch{
+  background:var(--card);border:1px solid var(--hairline);border-radius:12px;
+  padding:18px;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .35s cubic-bezier(.2,.8,.25,1),box-shadow .35s,border-color .35s;
+}
+.swatch:hover{transform:translateY(-10px) rotate(-1deg);box-shadow:0 22px 44px rgba(23,21,15,.16);border-color:var(--ink)}
+.swatch .chip{
+  height:150px;border-radius:8px;border:1px solid var(--hairline);position:relative;overflow:hidden;
+}
+.swatch .chip::after{
+  content:attr(data-fiber);position:absolute;left:12px;bottom:10px;
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(23,21,15,.55);
+}
+.chip-laid{background:
+  repeating-linear-gradient(to bottom,rgba(23,21,15,.10) 0 1px,transparent 1px 7px),
+  linear-gradient(140deg,#FBF7EE,#EFE6D2)}
+.chip-grid{background:
+  repeating-linear-gradient(to bottom,transparent 0 15px,rgba(43,76,126,.16) 15px 16px),
+  repeating-linear-gradient(to right,transparent 0 15px,rgba(43,76,126,.16) 15px 16px),
+  linear-gradient(140deg,#FDFBF5,#E9E3D3)}
+.chip-cream{background:linear-gradient(140deg,#F8EFDB,#EBD9B4)}
+.chip-cotton{background:
+  radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),
+  radial-gradient(circle at 70% 60%,rgba(255,255,255,.5) 0 2px,transparent 3px),
+  radial-gradient(circle at 45% 85%,rgba(23,21,15,.06) 0 2px,transparent 3px),
+  linear-gradient(140deg,#F5EFE4,#DCD1BA)}
+.chip-indigo{background:
+  repeating-linear-gradient(to bottom,transparent 0 21px,rgba(246,242,233,.14) 21px 22px),
+  linear-gradient(140deg,#2B4C7E,#1D3557)}
+.swatch h3{font-family:var(--font-serif);font-size:19px;font-weight:400;margin:16px 0 4px}
+.swatch .spec{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-faint);line-height:2;
+}
+.swatch .spec b{color:var(--accent);font-weight:400}
+.swatch .more{
+  max-height:0;overflow:hidden;opacity:0;
+  transition:max-height .45s ease,opacity .35s ease,margin .35s;
+  font-size:12px;color:var(--ink-soft);line-height:1.9;
+}
+.swatch:hover .more{max-height:120px;opacity:1;margin-top:12px}
+.swatch .more .tag{font-size:9.5px}
+
+/* ============ 03 精选产品网格（索引卡） ============ */
+.products{padding:110px 0 120px;background:
+  var(--grid),
+  var(--paper)}
+.product-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:56px;
+}
+.pcard{
+  background:var(--card);border:1px solid var(--ink);border-radius:14px;
+  position:relative;padding:0 0 26px;overflow:hidden;
+  transition:transform .38s cubic-bezier(.2,.8,.25,1),box-shadow .38s;
+}
+.pcard:hover{transform:translateY(-12px);box-shadow:0 28px 56px rgba(23,21,15,.22)}
+/* 顶部 tab 标签舌 */
+.pcard .tab{
+  position:absolute;top:-1px;left:28px;z-index:2;
+  background:var(--accent);color:var(--paper);
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;
+  padding:7px 16px 9px;border-radius:0 0 10px 10px;border:1px solid var(--ink);border-top:0;
+  transition:background .3s;
+}
+.pcard:nth-child(2) .tab,.pcard:nth-child(5) .tab{background:var(--seal)}
+.pcard:hover .tab{background:var(--ink)}
+.pcard .sku-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:34px 22px 10px;font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:var(--ink-faint);
+}
+.pcard .sku-row .dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--ink-faint)}
+.pcard .thumb{
+  margin:6px 22px 0;height:220px;border:1px solid var(--hairline);border-radius:10px;
+  overflow:hidden;position:relative;background:var(--paper-2);
+}
+/* —— 纯 CSS 产品缩略图形 —— */
+.thumb .obj{position:absolute;transition:transform .45s cubic-bezier(.2,.8,.25,1)}
+.pcard:hover .thumb .obj{transform:translateY(-6px) rotate(-2deg)}
+/* 缩略1：横格笔记本 */
+.thumb-note{background:
+  repeating-linear-gradient(to bottom,transparent 0 17px,rgba(43,76,126,.12) 17px 18px),
+  var(--paper-2)}
+.thumb-note .obj{
+  left:50%;top:50%;width:130px;height:168px;margin:-84px 0 0 -65px;
+  background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;
+  box-shadow:8px 8px 0 rgba(23,21,15,.16);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 15px,rgba(43,76,126,.25) 15px 16px);
+}
+.thumb-note .obj::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:1px;background:rgba(196,69,47,.55)}
+.thumb-note .obj::after{
+  content:"A5";position:absolute;right:10px;top:10px;font-family:var(--font-mono);font-size:10px;
+  letter-spacing:.18em;color:var(--ink-faint);
+}
+/* 缩略2：信纸卡片套装 */
+.thumb-cardset{background:linear-gradient(150deg,#F3ECDC,#E4D9C0)}
+.thumb-cardset .obj{
+  left:50%;top:50%;width:170px;height:112px;margin:-56px 0 0 -85px;
+  background:var(--paper);border:1.5px solid var(--ink);border-radius:8px;
+  box-shadow:6px 6px 0 var(--accent),12px 12px 0 rgba(23,21,15,.18);
+}
+.thumb-cardset .obj::before{
+  content:"";position:absolute;inset:14px;border:1px solid var(--hairline);border-radius:4px;
+  background:repeating-linear-gradient(to bottom,transparent 0 13px,rgba(43,76,126,.18) 13px 14px);
+}
+.thumb-cardset .obj::after{
+  content:"☞";position:absolute;right:-14px;bottom:-18px;width:40px;height:40px;border-radius:50%;
+  background:var(--seal);color:var(--paper);display:grid;place-items:center;font-size:16px;
+  border:1.5px solid var(--ink);
+}
+/* 缩略3：方格速写本 */
+.thumb-grid{background:
+  repeating-linear-gradient(to bottom,transparent 0 19px,rgba(23,21,15,.07) 19px 20px),
+  repeating-linear-gradient(to right,transparent 0 19px,rgba(23,21,15,.07) 19px 20px),
+  var(--paper-2)}
+.thumb-grid .obj{
+  left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;transform:rotate(-4deg);
+  background:
+    repeating-linear-gradient(to bottom,transparent 0 14px,rgba(43,76,126,.22) 14px 15px),
+    repeating-linear-gradient(to right,transparent 0 14px,rgba(43,76,126,.22) 14px 15px),
+    var(--paper);
+  border:1.5px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 rgba(23,21,15,.15);
+}
+.thumb-grid .obj::after{
+  content:"5mm";position:absolute;left:12px;bottom:10px;font-family:var(--font-mono);
+  font-size:9px;letter-spacing:.22em;color:var(--accent);
+}
+/* 缩略4：蜡封信封 */
+.thumb-envelope{background:linear-gradient(150deg,#EFE3CA,#DCCBA6)}
+.thumb-envelope .obj{
+  left:50%;top:50%;width:190px;height:120px;margin:-60px 0 0 -95px;
+  background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;overflow:visible;
+}
+.thumb-envelope .obj::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 49.4%,var(--hairline) 49.4% 50.6%,transparent 50.6%),
+             linear-gradient(-120deg,transparent 49.4%,var(--hairline) 49.4% 50.6%,transparent 50.6%);
+}
+.thumb-envelope .obj::after{
+  content:"PT";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-8deg);
+  width:44px;height:44px;border-radius:50%;background:var(--seal);color:var(--paper);
+  display:grid;place-items:center;font-family:var(--font-serif);font-size:15px;
+  border:1.5px solid var(--ink);
+}
+/* 缩略5：墨水与钢笔 */
+.thumb-pen{background:
+  repeating-linear-gradient(to bottom,transparent 0 21px,rgba(43,76,126,.10) 21px 22px),
+  var(--paper-2)}
+.thumb-pen .obj{
+  left:50%;top:50%;width:16px;height:190px;margin:-95px 0 0 -8px;transform:rotate(32deg);
+  background:linear-gradient(90deg,#12233C,#2B4C7E 45%,#16294a);border:1.5px solid var(--ink);border-radius:8px;
+}
+.thumb-pen .obj::before{
+  content:"";position:absolute;left:-1.5px;right:-1.5px;top:-34px;height:34px;
+  background:linear-gradient(180deg,#D9C9A8,#B99E6E);border:1.5px solid var(--ink);
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+}
+.thumb-pen .obj::after{
+  content:"";position:absolute;right:-9px;top:44%;width:22px;height:9px;
+  background:var(--paper-3);border:1.5px solid var(--ink);border-radius:3px;
+}
+/* 缩略6：纸样束 */
+.thumb-swatchbook{background:linear-gradient(150deg,#F1E9D6,#D9CDB2)}
+.thumb-swatchbook .obj{
+  left:50%;top:50%;width:120px;height:170px;margin:-85px 0 0 -60px;
+  border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--paper);
+  box-shadow:8px 8px 0 rgba(23,21,15,.15);
+}
+.thumb-swatchbook .obj i{
+  display:block;height:20%;border-bottom:1px solid rgba(23,21,15,.18);
+}
+.thumb-swatchbook .obj i:nth-child(1){background:#FBF7EE}
+.thumb-swatchbook .obj i:nth-child(2){background:#F3E7CB}
+.thumb-swatchbook .obj i:nth-child(3){background:#E9D9B4}
+.thumb-swatchbook .obj i:nth-child(4){background:#D8C7A2}
+.thumb-swatchbook .obj i:nth-child(5){background:var(--accent);border-bottom:0}
+.thumb-swatchbook .obj::after{
+  content:"";position:absolute;left:50%;top:8px;width:12px;height:12px;margin-left:-6px;
+  border-radius:50%;background:var(--paper-2);border:1.5px solid var(--ink);
+}
+
+.pcard .p-name{font-family:var(--font-serif);font-size:23px;font-weight:400;margin:20px 22px 6px;line-height:1.3}
+.pcard .p-desc{margin:0 22px 14px;font-size:13px;color:var(--ink-soft);line-height:1.8;min-height:47px}
+.pcard .p-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 22px 18px}
+.pcard .p-tags .tag{font-size:9.5px;border:1px solid var(--hairline);padding:4px 9px;border-radius:999px;color:var(--ink-soft)}
+.pcard .p-tags .tag::before,.pcard .p-tags .tag::after{content:""}
+.pcard .p-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:0 22px;padding-top:16px;border-top:1px solid var(--hairline);
+}
+.pcard .price{font-family:var(--font-serif);font-size:25px}
+.pcard .price small{font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);letter-spacing:.12em;margin-left:6px}
+.pcard .add{
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+  border:1px solid var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer;
+  background:transparent;color:var(--ink);
+  transition:background .28s,color .28s,transform .28s;
+}
+.pcard .add:hover{background:var(--ink);color:var(--paper);transform:translateY(-2px)}
+
+/* ============ 04 纸的解剖 ============ */
+.anatomy{
+  padding:112px 0 120px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
+  background:
+    var(--line),
+    linear-gradient(180deg,var(--paper-2),var(--paper));
+}
+.anatomy-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:64px;align-items:center;margin-top:56px}
+.explode{
+  position:relative;height:520px;perspective:1400px;
+}
+.explode .layer{
+  position:absolute;left:50%;width:330px;height:220px;margin-left:-165px;
+  border:1.5px solid var(--ink);border-radius:10px;
+  transform:rotateX(52deg) rotateZ(-32deg);
+  transition:transform .5s cubic-bezier(.2,.8,.25,1),box-shadow .5s;
+  box-shadow:0 18px 34px rgba(23,21,15,.18);
+}
+.explode:hover .layer{transform:rotateX(52deg) rotateZ(-32deg) translateY(-10px)}
+.explode .layer .llabel{
+  position:absolute;right:-138px;top:50%;transform:translateY(-50%) rotateZ(32deg) rotateX(-52deg);
+  transform-origin:left center;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ink-soft);white-space:nowrap;display:flex;align-items:center;gap:10px;
+}
+.explode .layer .llabel::before{content:"";width:44px;height:1px;background:var(--ink-faint)}
+.layer-cover{top:20px;background:linear-gradient(150deg,var(--accent-deep),var(--accent))}
+.layer-cover::after{
+  content:"PAPER TRAIL · 内页 120gsm";position:absolute;left:24px;top:22px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.26em;color:rgba(246,242,233,.85);
+}
+.layer-pages{top:130px;background:
+  repeating-linear-gradient(to bottom,transparent 0 15px,rgba(43,76,126,.22) 15px 16px),
+  var(--paper)}
+.layer-thread{top:240px;background:var(--paper-3)}
+.layer-thread::before{
+  content:"";position:absolute;left:20px;right:20px;top:50%;height:2px;
+  background:repeating-linear-gradient(to right,var(--seal) 0 12px,transparent 12px 20px);
+}
+.layer-back{top:345px;background:
+  repeating-linear-gradient(to bottom,rgba(23,21,15,.05) 0 21px,transparent 21px 22px),
+  #E3D8BE}
+.anatomy-list{margin-top:8px}
+.anatomy-item{
+  display:grid;grid-template-columns:52px 1fr;gap:20px;
+  padding:22px 0;border-bottom:1px solid var(--hairline);
+}
+.anatomy-item:first-child{border-top:1px solid var(--ink)}
+.anatomy-item .idx{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;color:var(--seal);padding-top:5px}
+.anatomy-item h4{font-family:var(--font-serif);font-size:21px;font-weight:400;margin-bottom:6px}
+.anatomy-item p{font-size:13.5px;color:var(--ink-soft);line-height:1.9}
+.anatomy-item .spec{margin-top:8px}
+
+/* ============ 05 书写工具 ============ */
+.writing{padding:112px 0 120px;background:var(--paper)}
+.writing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:56px}
+.wtool{
+  border:1px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--card);
+  transition:transform .35s,box-shadow .35s;
+}
+.wtool:hover{transform:translateY(-10px);box-shadow:0 26px 52px rgba(23,21,15,.18)}
+.wtool .w-visual{
+  height:250px;position:relative;border-bottom:1px solid var(--ink);
+  display:grid;place-items:center;overflow:hidden;
+}
+.wtool:nth-child(1) .w-visual{background:
+  repeating-linear-gradient(to bottom,transparent 0 25px,rgba(43,76,126,.10) 25px 26px),
+  linear-gradient(160deg,#EFE7D4,#DCCFAE)}
+.wtool:nth-child(2) .w-visual{background:
+  repeating-linear-gradient(to right,transparent 0 25px,rgba(196,69,47,.08) 25px 26px),
+  linear-gradient(160deg,#F2E9D8,#E2CFA6)}
+.wtool:nth-child(3) .w-visual{background:
+  repeating-linear-gradient(to bottom,transparent 0 25px,rgba(23,21,15,.06) 25px 26px),
+  linear-gradient(160deg,#E9E2CE,#CBBB95)}
+/* 钢笔 */
+.pen-fp{width:20px;height:180px;transform:rotate(28deg);
+  background:linear-gradient(90deg,#101F36,#2B4C7E 45%,#142a4c);border:1.5px solid var(--ink);border-radius:10px;position:relative;
+  transition:transform .45s cubic-bezier(.2,.8,.25,1);}
+.wtool:hover .pen-fp{transform:rotate(20deg) translateY(-8px)}
+.pen-fp::before{content:"";position:absolute;left:-1.5px;right:-1.5px;top:-42px;height:42px;
+  background:linear-gradient(180deg,#DCCDA9,#B99E6E);border:1.5px solid var(--ink);
+  clip-path:polygon(50% 0,100% 100%,0 100%);}
+.pen-fp::after{content:"";position:absolute;left:50%;top:-42px;transform:translateX(-50%);
+  width:7px;height:15px;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%);}
+/* 自动铅笔 */
+.mp{width:14px;height:190px;transform:rotate(-22deg);
+  background:linear-gradient(90deg,#8C8577,#C7BCA6 45%,#77705f);border:1.5px solid var(--ink);border-radius:7px;position:relative;
+  transition:transform .45s cubic-bezier(.2,.8,.25,1);}
+.wtool:hover .mp{transform:rotate(-14deg) translateY(-8px)}
+.mp::before{content:"";position:absolute;left:-1.5px;right:-1.5px;top:-26px;height:26px;
+  background:linear-gradient(180deg,#B99E6E,#8C7448);border:1.5px solid var(--ink);
+  clip-path:polygon(50% 0,100% 100%,0 100%);}
+.mp::after{content:"";position:absolute;left:50%;top:-26px;transform:translateX(-50%);
+  width:5px;height:11px;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%);}
+/* 墨水瓶 */
+.inkbottle{width:120px;height:130px;position:relative;
+  background:linear-gradient(180deg,rgba(43,76,126,.28),rgba(29,53,87,.85));
+  border:1.5px solid var(--ink);border-radius:8px 8px 14px 14px;
+  transition:transform .45s;}
+.wtool:hover .inkbottle{transform:translateY(-8px) rotate(-3deg)}
+.inkbottle::before{content:"";position:absolute;left:50%;top:-30px;width:52px;height:30px;margin-left:-26px;
+  background:var(--paper-3);border:1.5px solid var(--ink);border-radius:5px;}
+.inkbottle::after{content:"INK No.7";position:absolute;left:12px;right:12px;top:38px;
+  border:1px solid rgba(246,242,233,.55);border-radius:5px;padding:8px 0;text-align:center;
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:.26em;color:rgba(246,242,233,.9);}
+.wtool .w-body{padding:26px 26px 28px}
+.wtool .w-cat{margin-bottom:10px}
+.wtool h3{font-family:var(--font-serif);font-size:22px;font-weight:400;margin-bottom:10px}
+.wtool p{font-size:13px;color:var(--ink-soft);line-height:1.9;min-height:66px}
+.wtool .w-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;
+  padding-top:14px;border-top:1px solid var(--hairline);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+.wtool .w-foot b{font-family:var(--font-serif);font-size:21px;letter-spacing:0;color:var(--ink);text-transform:none;font-weight:400}
+
+/* ============ 06 品牌/工坊故事 ============ */
+.story{
+  padding:118px 0 124px;border-top:1px solid var(--ink);
+  background:
+    var(--grid),
+    linear-gradient(180deg,#17150F 0%,#211E15 100%);
+  color:var(--paper);
+}
+.story .section-head{border-top-color:rgba(246,242,233,.6)}
+.story .section-title{color:var(--paper)}
+.story .section-title em{color:#9DB8DE}
+.story .section-sub{color:rgba(246,242,233,.68)}
+.story .section-num{color:#E0806B}
+.story-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:start;margin-top:60px}
+.story-text p{color:rgba(246,242,233,.8);font-size:15.5px;line-height:2.1;margin-bottom:26px}
+.story-text .lead{
+  font-family:var(--font-serif);font-size:clamp(24px,2.9vw,34px);line-height:1.55;color:var(--paper);
+  margin-bottom:34px;
+}
+.story-text .lead em{color:#9DB8DE}
+.story-quote{
+  border-left:3px solid var(--seal);padding:8px 0 8px 26px;margin:36px 0 8px;
+  font-family:var(--font-serif);font-style:italic;font-size:19px;line-height:1.85;color:rgba(246,242,233,.9);
+}
+.story-quote .by{
+  display:block;margin-top:14px;font-style:normal;font-family:var(--font-mono);
+  font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#E0806B;
+}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(246,242,233,.22);
+  border:1px solid rgba(246,242,233,.22);border-radius:14px;overflow:hidden}
+.counter{background:#1B1810;padding:36px 30px;position:relative;overflow:hidden}
+.counter::after{
+  content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;
+  border:1px dashed rgba(246,242,233,.16);
+}
+.counter .c-num{
+  font-family:var(--font-serif);font-size:clamp(44px,5vw,62px);line-height:1;color:var(--paper);
+}
+.counter .c-num .suffix{font-size:.5em;color:#9DB8DE;margin-left:4px;font-family:var(--font-mono)}
+.counter .c-label{margin-top:12px;font-family:var(--font-mono);font-size:10px;letter-spacing:.24em;
+  text-transform:uppercase;color:rgba(246,242,233,.6);line-height:1.9}
+/* 环形进度装饰 */
+.ring-row{display:flex;gap:26px;margin-top:26px;align-items:center}
+.ring{
+  width:92px;height:92px;flex:none;position:relative;
+}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .track{stroke:rgba(246,242,233,.18)}
+.ring .bar{
+  stroke:var(--seal);stroke-linecap:round;
+  stroke-dasharray:251.2;stroke-dashoffset:251.2;
+  transition:stroke-dashoffset 1.6s cubic-bezier(.25,.8,.3,1);
+}
+.ring.filled .bar{stroke-dashoffset:var(--ring-off,60)}
+.ring .r-label{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;color:var(--paper);
+}
+.ring-note{font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;line-height:2.1;
+  text-transform:uppercase;color:rgba(246,242,233,.6)}
+.ring-note b{color:#9DB8DE;font-weight:400}
+
+/* ============ 07 Newsletter ============ */
+.subscribe{
+  padding:120px 0 128px;border-top:1px solid var(--ink);
+  background:
+    repeating-linear-gradient(to bottom,transparent 0 31px,rgba(43,76,126,.10) 31px 32px),
+    linear-gradient(180deg,var(--paper-2),var(--paper-3));
+}
+.sub-\boxed{
+  max-width:880px;margin:56px auto 0;background:var(--card);
+  border:1.5px solid var(--ink);border-radius:20px;position:relative;
+  box-shadow:14px 16px 0 rgba(23,21,15,.14);
+  padding:58px 64px 54px;
+}
+.sub-box .stamp{
+  position:absolute;right:-26px;top:-26px;width:104px;height:104px;border-radius:50%;
+  background:var(--seal);color:var(--paper);border:1.5px solid var(--ink);
+  display:grid;place-items:center;transform:rotate(10deg);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;line-height:1.8;text-align:center;
+  text-transform:uppercase;
+}
+.sub-box .stamp::before{content:"";position:absolute;inset:7px;border:1px dashed rgba(246,242,233,.55);border-radius:50%}
+.sub-box h2{font-family:var(--font-serif);font-size:clamp(28px,3.6vw,42px);font-weight:400;line-height:1.25}
+.sub-box h2 em{color:var(--accent);font-style:italic}
+.sub-box p{margin:18px 0 30px;color:var(--ink-soft);font-size:14.5px;line-height:1.95;max-width:560px}
+.sub-form{display:flex;gap:14px;flex-wrap:wrap}
+.sub-form input{
+  flex:1 1 320px;font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;
+  padding:17px 22px;border:1px solid var(--ink);border-radius:999px;background:var(--paper);
+  color:var(--ink);outline:none;transition:box-shadow .25s;
+}
+.sub-form input:focus{box-shadow:0 0 0 3px rgba(43,76,126,.25)}
+.sub-form input::placeholder{color:var(--ink-faint)}
+.sub-note{margin-top:20px;font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink-faint)}
+.sub-perks{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:38px}
+.perk{border-top:1px solid var(--hairline);padding-top:16px}
+.perk .p-i{font-family:var(--font-mono);font-size:10px;letter-spacing:.24em;color:var(--seal)}
+.perk h4{font-family:var(--font-serif);font-size:17px;font-weight:400;margin:8px 0 6px}
+.perk p{margin:0;font-size:12.5px;line-height:1.85}
+
+/* ============ 08 页脚 ============ */
+.footer{
+  background:var(--ink);color:var(--paper);padding:96px 0 0;overflow:hidden;
+}
+.footer-top{
+  display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:48px;
+  padding-bottom:64px;border-bottom:1px solid rgba(246,242,233,.2);
+}
+.footer .f-brand-name{font-family:var(--font-serif);font-size:28px;letter-spacing:.05em}
+.footer .f-tagline{margin-top:18px;color:rgba(246,242,233,.62);font-size:13.5px;line-height:2;max-width:300px}
+.footer .f-meta{margin-top:26px;font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(246,242,233,.45);line-height:2.2}
+.footer h5{
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;
+  color:#9DB8DE;margin-bottom:22px;
+}
+.footer .f-col li{margin-bottom:13px}
+.footer .f-col a{color:rgba(246,242,233,.72);font-size:13.5px;transition:color .25s,padding-left .25s;display:inline-block}
+.footer .f-col a:hover{color:var(--paper);padding-left:8px}
+.footer .f-col a::after{content:" ↗";font-family:var(--font-mono);font-size:9px;opacity:0;transition:opacity .25s}
+.footer .f-col a:hover::after{opacity:.8}
+.footer-word{
+  padding:52px 0 0;user-select:none;
+}
+.footer-word .big{
+  font-family:var(--font-serif);font-weight:400;
+  font-size:clamp(72px,13.5vw,196px);line-height:.92;letter-spacing:-.015em;
+  color:var(--paper);white-space:nowrap;
+}
+.footer-word .big em{font-style:italic;color:var(--seal)}
+.footer-word .cn{
+  font-family:var(--font-serif);letter-spacing:.95em;font-size:clamp(15px,2vw,24px);
+  color:rgba(246,242,233,.4);margin:10px 0 26px;
+}
+.footer-bottom{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+  padding:22px 0 30px;border-top:1px solid rgba(246,242,233,.2);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(246,242,233,.45);
+}
+.footer-bottom a:hover{color:var(--paper)}
+
+/* ============ 响应式 ============ */
+@media (max-width:1080px){
+  .hero-inner{grid-template-columns:1fr;min-height:0;padding-top:64px}
+  .collage{height:480px;margin-top:20px}
+  .product-grid,.writing-grid{grid-template-columns:repeat(2,1fr)}
+  .swatch-rail{grid-template-columns:repeat(3,1fr)}
+  .anatomy-grid,.story-grid{grid-template-columns:1fr;gap:52px}
+}
+@media (max-width:760px){
+  .wrap{padding:0 22px}
+  .topbar-inner{padding:0 22px}
+  .nav{display:none}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .hero-stats .cell:nth-child(2){border-right:0}
+  .product-grid,.writing-grid,.swatch-rail,.counters,.sub-perks,.footer-top{grid-template-columns:1fr}
+  .sub-\boxed{padding:44px 26px 40px}
+  .explode .layer{width:260px;margin-left:-130px}
+  .explode .layer .llabel{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html.js .reveal:not(.in){opacity:1;transform:none}
+  .reveal,.pcard,.swatch,.btn,.wtool{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== 顶部导航 ========== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="PAPER TRAIL 纸迹 首页">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">PAPER TRAIL<small>纸迹 · est. 2016</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#swatches">纸样</a>
+      <a href="#products">精选</a>
+      <a href="#anatomy">工艺</a>
+      <a href="#writing">书写工具</a>
+      <a href="#story">工坊故事</a>
+      <a href="#subscribe">月盒订阅</a>
+    </nav>
+    <a class="topbar-cta" href="#products">购物袋 (2)<span class="cart-dot"></span></a>
+  </div>
+</header>
+
+<!-- ========== ① HERO ========== -->
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-kicker reveal">
+        <span class="rule"></span>
+        <span>01 / Independent Paper Goods · 独立纸品商店</span>
+        <span class="rule"></span>
+      </div>
+      <h1 class="reveal">
+        Every sheet<br>
+        tells a <span class="accent">story</span><span class="seal">.</span>
+      </h1>
+      <div class="hero-cn reveal">纸 迹 之 间 · 落 笔 成 章</div>
+      <p class="hero-lead reveal">
+        PAPER TRAIL 纸迹只做一件事：为书写者挑选每一张值得落笔的纸。
+        从日本巴川的轻量书写纸，到英国画材工坊的棉浆卡纸——笔记本、信纸卡片、
+        书写工具与纸张样品，皆经手工试写、墨水渗透与钢笔阻尼测试后，才进入我们的货架。
+      </p>
+      <div class="hero-actions reveal">
+        <a class="btn btn-primary" href="#products">浏览本季纸品 <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href="#swatches">免费索取纸样册 <span class="arrow">↓</span></a>
+      </div>
+    </div>
+
+    <!-- 纯 CSS 产品拼贴 -->
+    <div class="collage reveal d2" aria-hidden="true">
+      <div class="sheet sheet-grid"></div>
+      <div class="sheet notebook">
+        <div class="notebook-label">
+          <b>Field Notebook</b>
+          A5 · 192 pages<br>
+          120 gsm ivory<br>
+          Thread-bound
+        </div>
+      </div>
+      <div class="sheet card-mini">
+        <div class="sku">SKU · PT-CARD-041</div>
+        <div class="ttl">Correspondence<br>Card Set</div>
+        <div class="sig">— 纸迹</div>
+      </div>
+      <div class="pencil"></div>
+      <div class="clip">TESTED<br>INK-SAFE</div>
+    </div>
+
+    <!-- Hero 数据条 -->
+    <div class="hero-stats reveal">
+      <div class="cell"><div class="num">42</div><div class="lbl">Paper Stocks · 在售纸款</div></div>
+      <div class="cell"><div class="num">7</div><div class="lbl">Partner Mills · 合作纸坊</div></div>
+      <div class="cell"><div class="num">100%</div><div class="lbl">Ink Tested · 钢笔实测</div></div>
+      <div class="cell"><div class="num">72h</div><div class="lbl">Dispatch · 手工包装出货</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ② 纸张样品横条 ========== -->
+<section class="swatches" id="swatches">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-num">02 / SWATCH BAR</div>
+        <h2 class="section-title">纸张样品 <em>横条</em></h2>
+      </div>
+      <p class="section-sub">
+        悬停展开每款纸的完整规格。所有样品均可加购 A6 试写片，
+        或随任意订单免费附赠两片。
+      </p>
+    </div>
+
+    <div class="swatch-rail">
+      <div class="swatch reveal">
+        <div class="chip chip-laid" data-fiber="100% Sulfite"></div>
+        <h3>帘纹书写纸</h3>
+        <div class="spec">
+          <b>90 gsm</b> · 帘纹 Laid<br>
+          日本 · 巴川造纸
+        </div>
+        <div class="more">
+          <span class="tag">Paper Weight · 90gsm</span><br>
+          轻透而坚韧的帘纹纸面，钢笔阻尼适中，背面透墨极少。适合日常笔记与信笺。
+        </div>
+      </div>
+
+      <div class="swatch reveal">
+        <div class="chip chip-grid" data-fiber="Acid-Free"></div>
+        <h3>5mm 方格纸</h3>
+        <div class="spec">
+          <b>80 gsm</b> · 方格 Grid<br>
+          瑞士 · Paper-Village
+        </div>
+        <div class="more">
+          <span class="tag">Grid · 5mm</span><br>
+          蓝灰双色印刷方格，扫描与影印时格线自然隐去。制图、手账排版首选。
+        </div>
+      </div>
+
+      <div class="swatch reveal">
+        <div class="chip chip-cream" data-fiber="Wood-Free"></div>
+        <h3>象牙轻涂纸</h3>
+        <div class="spec">
+          <b>120 gsm</b> · 微涂 Ivory<br>
+          意大利 · Fedrigoni
+        </div>
+        <div class="more">
+          <span class="tag">Surface · Satin</span><br>
+          微涂哑面让墨色更显饱满，色彩还原准确。适合钢笔速写与拼贴手账。
+        </div>
+      </div>
+
+      <div class="swatch reveal">
+        <div class="chip chip-cotton" data-fiber="Cotton Rag"></div>
+        <h3>棉浆卡纸</h3>
+        <div class="spec">
+          <b>300 gsm</b> · 棉浆 Rag<br>
+          英国 · Stone Mill
+        </div>
+        <div class="more">
+          <span class="tag">Cotton · 100%</span><br>
+          全棉浆手工抄造，毛边自然。蜡封、印章与水彩淡彩皆表现温润。
+        </div>
+      </div>
+
+      <div class="swatch reveal">
+        <div class="chip chip-indigo" data-fiber="Dyed Pulp"></div>
+        <h3>靛蓝染浆纸</h3>
+        <div class="spec">
+          <b>160 gsm</b> · 染浆 Dyed<br>
+          日本 · 越前和纸
+        </div>
+        <div class="more">
+          <span class="tag">Pulp-Dyed · Indigo</span><br>
+          纸浆整体染色，久不褪色。纤维中散布银箔碎片，作封面与衬纸极佳。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ③ 精选产品网格 ========== -->
+<section class="products" id="products">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-num">03 / SELECTED GOODS</div>
+        <h2 class="section-title">本季精选 <em>纸品</em></h2>
+      </div>
+      <p class="section-sub">
+        六件常备纸品，皆为工坊小批量制作。
+        索引卡式规格一目了然——克重、开本、装订方式，全部写在卡上。
+      </p>
+    </div>
+
+    <div class="product-grid">
+
+      <!-- 产品 1 -->
+      <article class="pcard reveal">
+        <div class="tab">Notebooks</div>
+        <div class="sku-row"><span>PT-NB-112</span><span class="dot"></span></div>
+        <div class="thumb thumb-note"><div class="obj"></div></div>
+        <h3 class="p-name">「日课」横格笔记本</h3>
+        <p class="p-desc">A5 装口袋本，192 页象牙内页，可 180° 平摊的锁线装订。</p>
+        <div class="p-tags">
+          <span class="tag">A5 · 148×210</span>
+          <span class="tag">120 gsm</span>
+          <span class="tag">锁线平摊</span>
+        </div>
+        <div class="p-foot">
+          <div class="price">¥ 128<small>/ 本</small></div>
+          <button class="add" type="button">加入购物袋</button>
+        </div>
+      </article>
+
+      <!-- 产品 2 -->
+      <article class="pcard reveal">
+        <div class="tab">Cards</div>
+        <div class="sku-row"><span>PT-CARD-041</span><span class="dot"></span></div>
+        <div class="thumb thumb-cardset"><div class="obj"></div></div>
+        <h3 class="p-name">「往来」信纸卡片套装</h3>
+        <p class="p-desc">棉浆卡纸 6 卡 6 信封，配朱红蜡封印，附赠两支封蜡。</p>
+        <div class="p-tags">
+          <span class="tag">300 gsm 棉浆</span>
+          <span class="tag">6 卡 6 封</span>
+          <span class="tag">蜡封印</span>
+        </div>
+        <div class="p-foot">
+          <div class="price">¥ 96<small>/ 套</small></div>
+          <button class="add" type="button">加入购物袋</button>
+        </div>
+      </article>
+
+      <!-- 产品 3 -->
+      <article class="pcard reveal">
+        <div class="tab">Sketch</div>
+        <div class="sku-row"><span>PT-GD-078</span><span class="dot"></span></div>
+        <div class="thumb thumb-grid"><div class="obj"></div></div>
+        <h3 class="p-name">「格物」方格速写本</h3>
+        <p class="p-desc">5mm 蓝灰方格，160gsm 微涂内页，钢笔与淡彩皆宜。</p>
+        <div class="p-tags">
+          <span class="tag">B6 · 128×182</span>
+          <span class="tag">160 gsm</span>
+          <span class="tag">5mm 方格</span>
+        </div>
+        <div class="p-foot">
+          <div class="price">¥ 158<small>/ 本</small></div>
+          <button class="add" type="button">加入购物袋</button>
+        </div>
+      </article>
+
+      <!-- 产品 4 -->
+      <article class="pcard reveal">
+        <div class="tab">Letters</div>
+        <div class="sku-row"><span>PT-ENV-023</span><span class="dot"></span></div>
+        <div class="thumb thumb-envelope"><div class="obj"></div></div>
+        <h3 class="p-name">「归鸿」蜡封信封组</h3>
+        <p class="p-desc">靛蓝染浆信封 10 只，内衬棉纸，配定制「纸迹」黄铜蜡封章。</p>
+        <div class="p-tags">
+          <span class="tag">160 gsm 染浆</span>
+          <span class="tag">10 只装</span>
+          <span class="tag">黄铜印章</span>
+        </div>
+        <div class="p-foot">
+          <div class="price">¥ 88<small>/ 组</small></div>
+          <button class="add" type="button">加入购物袋</button>
+        </div>
+      </article>
+
+      <!-- 产品 5 -->
+      <article class="pcard reveal">
+        <div class="tab">Ink &amp; Pen</div>
+        <div class="sku-row"><span>PT-INK-007</span><span class="dot"></span></div>
+        <div class="thumb thumb-pen"><div class="obj"></div></div>
+        <h3 class="p-name">「墨池」书写钢笔 · 试写套装</h3>
+        <p class="p-desc">EF 尖树脂钢笔，配 30ml 钢笔蓝墨水与三款纸样试写片。</p>
+        <div class="p-tags">
+          <span class="tag">EF 0.38mm</span>
+          <span class="tag">30ml 墨水</span>
+          <span class="tag">附试写片</span>
+        </div>
+        <div class="p-foot">
+          <div class="price">¥ 268<small>/ 套</small></div>
+          <button class="add" type="button">加入购物袋</button>
+        </div>
+      </article>
+
+      <!-- 产品 6 -->
+      <article class="pcard reveal">
+        <div class="tab">Swatches</div>
+        <div class="sku-row"><span>PT-SW-001</span><span class="dot"></span></div>
+        <div class="thumb thumb-swatchbook"><div class="obj"></div></div>
+        <h3 class="p-name">「纸谱」全系样品册</h3>
+        <p class="p-desc">24 款在售纸样装订成册，标注克重、纹理、产地与试写评级。</p>
+        <div class="p-tags">
+          <span class="tag">24 款纸样</span>
+          <span class="tag">A6 试写片</span>
+          <span class="tag">附评级表</span>
+        </div>
+        <div class="p-foot">
+          <div class="price">¥ 68<small>/ 册</small></div>
+          <button class="add" type="button">加入购物袋</button>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========== ④ 纸的解剖 ========== -->
+<section class="anatomy" id="anatomy">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-num">04 / ANATOMY OF A BOOK</div>
+        <h2 class="section-title">纸的 <em>解剖</em></h2>
+      </div>
+      <p class="section-sub">
+        一本好笔记本由四层构成。我们把「日课」笔记本逐层拆开——
+        从封面纸板到锁线针脚，每一层都可被触摸与验证。
+      </p>
+    </div>
+
+    <div class="anatomy-grid">
+      <!-- CSS 图层分解 -->
+      <div class="explode reveal d2" aria-hidden="true">
+        <div class="layer layer-cover"><span class="llabel">01 · 封面 Cover Board</span></div>
+        <div class="layer layer-pages"><span class="llabel">02 · 内页 Writing Stock</span></div>
+        <div class="layer layer-thread"><span class="llabel">03 · 锁线 Thread Binding</span></div>
+        <div class="layer layer-back"><span class="llabel">04 · 封底 Back Board</span></div>
+      </div>
+
+      <div class="anatomy-list">
+        <div class="anatomy-item reveal">
+          <div class="idx">01</div>
+          <div>
+            <h4>封面 · 染浆纸板</h4>
+            <p>2.0mm 灰纸板裱糊靛蓝染浆外封，边角经压圆处理，长期翻折不起毛。书脊烫哑金标识，丝印横格母题。</p>
+            <div class="spec"><span class="tag">Cover · 2.0mm Board</span></div>
+          </div>
+        </div>
+        <div class="anatomy-item reveal">
+          <div class="idx">02</div>
+          <div>
+            <h4>内页 · 120gsm 象牙书写纸</h4>
+            <p>日本巴川造纸的无酸书写纸，克重 120gsm，两面皆可钢笔书写。透墨率低于 3%，快干性评级 A-。</p>
+            <div class="spec"><span class="tag">Paper Weight · 120gsm</span></div>
+          </div>
+        </div>
+        <div class="anatomy-item reveal">
+          <div class="idx">03</div>
+          <div>
+            <h4>装订 · 裸脊锁线</h4>
+            <p>16 页一帖、共 12 帖锁线成册，裸脊露背可见朱红棉线针脚。可 180° 平摊，书写不再与书脊搏斗。</p>
+            <div class="spec"><span class="tag">Binding · Smyth-Sewn</span></div>
+          </div>
+        </div>
+        <div class="anatomy-item reveal">
+          <div class="idx">04</div>
+          <div>
+            <h4>封底 · 5mm 方格衬纸</h4>
+            <p>封底内衬瑞士方格纸，附一页可撕式索引卡与三条丝带书签（钢笔蓝 / 象牙 / 朱红）。</p>
+            <div class="spec"><span class="tag">Endpaper · 5mm Grid</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ⑤ 书写工具精选 ========== -->
+<section class="writing" id="writing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-num">05 / WRITING INSTRUMENTS</div>
+        <h2 class="section-title">书写工具 <em>精选</em></h2>
+      </div>
+      <p class="section-sub">
+        纸要与笔相配。三件书写工具经我们纸品的逐款试写，
+        阻尼、出墨与快干表现均记录在案。
+      </p>
+    </div>
+
+    <div class="writing-grid">
+      <article class="wtool reveal">
+        <div class="w-visual"><div class="pen-fp"></div></div>
+        <div class="w-body">
+          <div class="w-cat"><span class="tag">Fountain Pen · EF</span></div>
+          <h3>「墨池」树脂钢笔</h3>
+          <p>德制钢尖 EF（0.38mm），树脂笔杆轻至 18g。上墨器 + 墨囊两用，出墨稳定，适合长时间书写。</p>
+          <div class="w-foot"><span>PT-PEN-002</span><b>¥ 268</b></div>
+        </div>
+      </article>
+
+      <article class="wtool reveal">
+        <div class="w-visual"><div class="mp"></div></div>
+        <div class="w-body">
+          <div class="w-cat"><span class="tag">Mechanical · 0.5mm</span></div>
+          <h3>「刻度」黄铜自动铅</h3>
+          <p>全黄铜车削笔杆，随使用氧化出温润包浆。低重心设计，配 0.5mm 2B 芯，速写与制图两相宜。</p>
+          <div class="w-foot"><span>PT-MP-005</span><b>¥ 196</b></div>
+        </div>
+      </article>
+
+      <article class="wtool reveal">
+        <div class="w-visual"><div class="inkbottle"></div></div>
+        <div class="w-body">
+          <div class="w-cat"><span class="tag">Ink · No.7</span></div>
+          <h3>「夜航」钢笔墨水 No.7</h3>
+          <p>我们调制的深钢笔蓝，30ml 方瓶。防水配方，干后遇水字迹不散；在 120gsm 纸上快干约 8 秒。</p>
+          <div class="w-foot"><span>PT-INK-007</span><b>¥ 88</b></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ⑥ 品牌/工坊故事 ========== -->
+<section class="story" id="story">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-num">06 / THE WORKSHOP</div>
+        <h2 class="section-title">工坊 <em>故事</em></h2>
+      </div>
+      <p class="section-sub">
+        PAPER TRAIL 纸迹从一间十平方米的装订工作室开始，
+        到今天仍坚持每一份订单由手工包裹、蜡封、附手写卡片出货。
+      </p>
+    </div>
+
+    <div class="story-grid">
+      <div class="story-text">
+        <p class="lead reveal">
+          我们相信纸不是耗材，而是<em>思想发生的场地</em>。
+          一支笔落在纸上的阻尼、墨水洇开的边界、翻页时的声响——
+          这些细节决定了一个想法是否愿意留下来。
+        </p>
+        <p class="reveal">
+          2016 年冬天，创始人林澈在一间旧印刷厂的仓库里发现了一批被遗忘的越前和纸。
+          那些纸张的帘纹在灯下像水波一样起伏——「纸迹」由此开始：
+          我们走访七家纸坊，从巴川到 Stone Mill，只做一件事，
+          把值得书写的纸带到书写者面前。
+        </p>
+        <p class="reveal">
+          每一款纸进入货架前，都要经过我们的「三重试写」：
+          钢笔渗透测试、快干评级、以及最重要的——盲写手感评分。
+          不合格的纸，无论来源多有名，都会退回纸坊。
+        </p>
+        <blockquote class="story-quote reveal">
+          「纸张会记住落笔的犹豫与笃定。我们只是替书写者，把值得记住的纸挑出来。」
+          <span class="by">— 林澈 · 纸迹主理人</span>
+        </blockquote>
+      </div>
+
+      <div>
+        <div class="counters reveal">
+          <div class="counter">
+            <div class="c-num"><span class="countup" data-target="2016" data-plain="1">0</span></div>
+            <div class="c-label">Founded · 创立年份</div>
+          </div>
+          <div class="counter">
+            <div class="c-num"><span class="countup" data-target="42">0</span><span class="suffix">款</span></div>
+            <div class="c-label">Paper Stocks · 在库纸款</div>
+          </div>
+          <div class="counter">
+            <div class="c-num"><span class="countup" data-target="7">0</span><span class="suffix">坊</span></div>
+            <div class="c-label">Partner Mills · 合作纸坊</div>
+          </div>
+          <div class="counter">
+            <div class="c-num"><span class="countup" data-target="12800">0</span><span class="suffix">+</span></div>
+            <div class="c-label">Orders Wrapped · 手工包裹订单</div>
+          </div>
+        </div>
+
+        <!-- 环形图填充 -->
+        <div class="ring-row reveal">
+          <div class="ring" style="--ring-off:42">
+            <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
+              <circle class="track" cx="46" cy="46" r="40"></circle>
+              <circle class="bar" cx="46" cy="46" r="40"></circle>
+            </svg>
+            <div class="r-label">83%</div>
+          </div>
+          <div class="ring-note">
+            <b>Repeat Customers · 83%</b><br>
+            老客回购率（2024 年度）<br>
+            <b>Acid-Free Stock · 100%</b><br>
+            全线无酸纸基，可长期保存
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ⑦ Newsletter / 文具月盒 ========== -->
+<section class="subscribe" id="subscribe">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-num">07 / MONTHLY BOX</div>
+        <h2 class="section-title">文具 <em>月盒</em> 订阅</h2>
+      </div>
+      <p class="section-sub">
+        每月一只纸盒：一款当月纸品、两支书写工具、一张手写卡片，
+        以及一页「本月纸谱」插页。
+      </p>
+    </div>
+
+    <div class="sub-box reveal">
+      <div class="stamp">PAPER<br>TRAIL<br>月盒</div>
+      <h2>让每个月，都有一封<em>来自纸迹的信</em>。</h2>
+      <p>
+        订阅「纸迹月盒」，每月 15 日手工出货。可随时暂停或取消，
+        首月附赠「纸谱」全系样品册（24 款纸样）。
+      </p>
+      <form class="sub-form" onsubmit="return false;">
+        <input type="email" placeholder="your@email.com — 留下邮箱，先寄一份纸样" aria-label="邮箱地址" required>
+        <button class="btn btn-primary" type="submit">订阅月盒 <span class="arrow">→</span></button>
+      </form>
+      <div class="sub-note">¥ 168 / 月 · 含运费 · 随时可退订 · 我们不发送垃圾邮件</div>
+
+      <div class="sub-perks">
+        <div class="perk">
+          <div class="p-i">[ 01 ]</div>
+          <h4>当月纸品</h4>
+          <p>每月一款限定纸品：笔记本、信纸或纸样束，价值不低于 ¥150。</p>
+        </div>
+        <div class="perk">
+          <div class="p-i">[ 02 ]</div>
+          <h4>书写工具</h4>
+          <p>两支精选书写工具或墨水小样，与当月纸品的试写表现严格匹配。</p>
+        </div>
+        <div class="perk">
+          <div class="p-i">[ 03 ]</div>
+          <h4>本月纸谱</h4>
+          <p>一页手工排版的纸张知识插页：纸坊故事、克重科普与试写评级。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ⑧ 页脚 ========== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="f-brand-name">PAPER TRAIL 纸迹</div>
+        <p class="f-tagline">
+          独立文具与纸品商店。为书写者挑选每一张值得落笔的纸。
+          全线纸品经钢笔实测，手工包装出货。
+        </p>
+        <div class="f-meta">
+          Studio · 杭州拱墅区丝联 166 创意园 B3<br>
+          Open · 周二至周日 11:00 – 19:00<br>
+          Mail · hello@papertrail.studio
+        </div>
+      </div>
+      <div class="f-col">
+        <h5>Shop · 商店</h5>
+        <ul>
+          <li><a href="#products">笔记本</a></li>
+          <li><a href="#products">信纸与卡片</a></li>
+          <li><a href="#writing">书写工具</a></li>
+          <li><a href="#swatches">纸张样品</a></li>
+          <li><a href="#subscribe">月盒订阅</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h5>Studio · 关于</h5>
+        <ul>
+          <li><a href="#story">工坊故事</a></li>
+          <li><a href="#anatomy">装订工艺</a></li>
+          <li><a href="#swatches">合作纸坊</a></li>
+          <li><a href="#top">线下门店</a></li>
+          <li><a href="#top">批发与合作</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h5>Support · 服务</h5>
+        <ul>
+          <li><a href="#top">配送与包装</a></li>
+          <li><a href="#top">退换货政策</a></li>
+          <li><a href="#top">常见问题</a></li>
+          <li><a href="#top">隐私条款</a></li>
+          <li><a href="#subscribe">联系我们</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-word">
+      <div class="big">PAPER <em>TRAIL</em></div>
+      <div class="cn">纸 迹 之 间</div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2026 PAPER TRAIL STUDIO · ALL RIGHTS RESERVED</div>
+      <div>
+        <a href="#top">回到顶部 ↑</a> &nbsp;·&nbsp;
+        <a href="#subscribe">月盒订阅</a> &nbsp;·&nbsp;
+        <span>MADE ON PAPER</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- count-up 数字滚动 ---------- */
+  function runCountup(scope) {
+    var nodes = (scope || document).querySelectorAll('.countup:not([data-done])');
+    nodes.forEach(function (el) {
+      el.setAttribute('data-done', '1');
+      var target = parseFloat(el.getAttribute('data-target')) || 0;
+      var plain = el.getAttribute('data-plain') === '1'; /* 年份等不加千分位 */
+      var duration = 1500;
+      var start = null;
+      function fmt(n) {
+        n = Math.round(n);
+        return plain ? String(n) : n.toLocaleString('en-US');
+      }
+      function step(ts) {
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / duration, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(target * eased);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = fmt(target);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ---------- 环形图填充 ---------- */
+  function runRings(scope) {
+    var rings = (scope || document).querySelectorAll('.ring:not(.filled)');
+    rings.forEach(function (r) {
+      r.classList.add('filled');
+    });
+  }
+
+  /* ---------- 横条/卡进度类（未来扩展：任何 .bar-fill 元素） ---------- */
+  function runBars(scope) {
+    var bars = (scope || document).querySelectorAll('.bar-fill:not(.filled)');
+    bars.forEach(function (b) { b.classList.add('filled'); });
+  }
+
+  /* ---------- 一次性：全部动效兜底 ---------- */
+  function runAll() {
+    document.querySelectorAll('.reveal').forEach(function (el) {
+      el.classList.add('in');
+    });
+    runCountup(document);
+    runRings(document);
+    runBars(document);
+  }
+
+  var hasIO = typeof IntersectionObserver !== 'undefined';
+
+  if (!hasIO) {
+    /* 无 IntersectionObserver：直接全量呈现 + 跑所有动效 */
+    runAll();
+    return;
+  }
+
+  /* IntersectionObserver 渐进入场 */
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var el = entry.target;
+      el.classList.add('in');
+      /* 区块入场时联动：countup / 环形图 / 横条填充 */
+      if (el.querySelector && el.querySelector('.countup')) runCountup(el);
+      if (el.querySelector && el.querySelector('.ring')) runRings(el);
+      if (el.querySelector && el.querySelector('.bar-fill')) runBars(el);
+      if (el.classList.contains('countup')) runCountup(el.parentNode);
+      if (el.classList.contains('ring')) runRings(el.parentNode);
+      io.unobserve(el);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+
+  /* 兜底：3 秒后若仍未全部呈现（滚动过快 / IO 异常 / 打印等），全量运行 */
+  setTimeout(function () {
+    var pending = document.querySelectorAll('.reveal:not(.in)');
+    if (pending.length) {
+      pending.forEach(function (el) {
+        var rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) el.classList.add('in');
+      });
+    }
+    /* 无论是否滚动到底，超时后确保数字与图表动效全部跑完 */
+    runCountup(document);
+    runRings(document);
+    runBars(document);
+  }, 3000);
+
+  /* 打印 / 离开页面前强制全量呈现 */
+  window.addEventListener('beforeprint', runAll);
+})();
+</script>
+</body>
+</html>

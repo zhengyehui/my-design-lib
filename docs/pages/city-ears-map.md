@@ -26,6 +26,9 @@ pageDetail:
   prev:
     text: RENEST 焕新家 旧房改造服务平台
     link: /pages/renest-renovation.html
+  next:
+    text: PAPER TRAIL 纸迹 文具与纸品商店
+    link: /pages/paper-trail-stationery.html
 ---
 
 <PageDetail />

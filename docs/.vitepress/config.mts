@@ -63,7 +63,7 @@ export default defineConfig({
 
   head: [
     // SEO 基础 meta
-    ['meta', { name: 'description', content: 'My Design Lib — 为 AI 编程助手优化的前端设计库。25 个纯 HTML+CSS 组件，258 个完整页面灵感，Design Tokens，零框架依赖，复制即用。' }],
+    ['meta', { name: 'description', content: 'My Design Lib — 为 AI 编程助手优化的前端设计库。25 个纯 HTML+CSS 组件，260 个完整页面灵感，Design Tokens，零框架依赖，复制即用。' }],
     ['meta', { name: 'keywords', content: '前端组件库, AI设计库, HTML CSS组件, 页面模板, 设计系统, Design Tokens, 免费组件, SaaS模板' }],
     ['meta', { name: 'author', content: 'My Design Lib' }],
     ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large' }],
@@ -71,7 +71,7 @@ export default defineConfig({
     // Open Graph（社交分享）
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'My Design Lib — 你的设计，AI 来加速' }],
-    ['meta', { property: 'og:description', content: '为 AI 编程助手优化的前端设计库。25 个组件 + 258 个完整页面，纯 HTML+CSS，零依赖。' }],
+    ['meta', { property: 'og:description', content: '为 AI 编程助手优化的前端设计库。25 个组件 + 260 个完整页面，纯 HTML+CSS，零依赖。' }],
     ['meta', { property: 'og:url', content: 'http://101.37.166.208:11930' }],
     ['meta', { property: 'og:site_name', content: 'My Design Lib' }],
     ['meta', { property: 'og:locale', content: 'zh_CN' }],
@@ -79,14 +79,14 @@ export default defineConfig({
     // Twitter Card
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:title', content: 'My Design Lib — 你的设计，AI 来加速' }],
-    ['meta', { name: 'twitter:description', content: '为 AI 编程助手优化的前端设计库。25 个组件 + 258 个完整页面，纯 HTML+CSS，零依赖。' }],
+    ['meta', { name: 'twitter:description', content: '为 AI 编程助手优化的前端设计库。25 个组件 + 260 个完整页面，纯 HTML+CSS，零依赖。' }],
 
     // Schema.org 结构化数据
     ['script', { type: 'application/ld+json' }, JSON.stringify({
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "name": "My Design Lib",
-"description": "为 AI 编程助手优化的前端设计库，包含 25 个组件和 258 个完整页面",
+"description": "为 AI 编程助手优化的前端设计库，包含 25 个组件和 260 个完整页面",
       "url": "http://101.37.166.208:11930",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Web",
@@ -101,7 +101,7 @@ export default defineConfig({
 
     // AI 爬虫友好
     ['meta', { name: 'ai-content-type', content: 'design-library' }],
-    ['meta', { name: 'ai-description', content: '前端设计库：25个HTML+CSS组件，258个完整页面模板，Design Tokens。可直接复制使用。' }],
+    ['meta', { name: 'ai-description', content: '前端设计库：25个HTML+CSS组件，260个完整页面模板，Design Tokens。可直接复制使用。' }],
 
     ['link', { rel: 'stylesheet', href: '/tokens/tokens.css' }],
     ...componentCSS.map(name => [
@@ -308,7 +308,8 @@ export default defineConfig({
             { text: 'DATUM 数据叙事作品集', link: '/pages/datum-dataviz' },
             { text: 'MATEO SILVA 足球运动员官网', link: '/pages/athlete-portfolio' },
             { text: 'HEARTWOOD 精工木作', link: '/pages/heartwood-joinery' },
-            { text: 'YUZHEN 余真 时装设计师作品集', link: '/pages/yuzhen-atelier' }
+            { text: 'YUZHEN 余真 时装设计师作品集', link: '/pages/yuzhen-atelier' },
+            { text: 'HERRINGBONE 人字纹裁缝工坊', link: '/pages/herringbone-tailors' }
           ]
         },
         {
@@ -395,7 +396,8 @@ export default defineConfig({
             { text: 'HALLOWAY 当代艺术拍卖行', link: '/pages/halloway-auctions' },
             { text: 'Harvest Market 都市生鲜超市', link: '/pages/harvest-market' },
             { text: 'Playform 设计积木玩具商店', link: '/pages/playform-toys' },
-            { text: 'PIGMENT SUPPLY 画材商店', link: '/pages/pigment-supply' }
+            { text: 'PIGMENT SUPPLY 画材商店', link: '/pages/pigment-supply' },
+            { text: 'PAPER TRAIL 纸迹文具纸品', link: '/pages/paper-trail-stationery' }
           ]
         },
         {
